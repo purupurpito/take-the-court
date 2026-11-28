@@ -1672,6 +1672,7 @@
     }
     if (r && r.status === 'ended' && net.recRes && net.recRes.cap) msg += '. Nuevo en tu vestuario: la gorra «Estuve en la beta»';
     var key = msg + who + name;
+    h.classList.toggle('mini', !!(net.multi && net.hudMini && !btn));   // (en pleno partido: pequeña y los toques pasan a través)
     netHudPlace(h);
     // (auditoría: los botones solo se rehacen si cambian; la cuenta atrás del texto no les quita el foco del mando o del teclado)
     if (h._b !== btn || !h.firstChild) {
@@ -1733,6 +1734,7 @@
   /** Textos del HUD del online de varios → [msg (HTML con los nombres escapados), botones]. Las plazas que espera la sesión: r.waitFor. */
   function netHudMulti(r, s) {
     var msg = '', btn = '', v = net.view, k, quit = '<button data-n="quit">Salir</button>';
+    net.hudMini = false;
     if (!r || r.status === 'connecting') { msg = s.back ? 'Volviendo a la partida…' : net.epoch > 0 ? 'Empezando la revancha…' : s.host ? 'Esperando a que entren todos…' : 'Conectando…'; btn = quit; }
     else if (r.status === 'starting') { msg = netTeamsHtml() + ' | empieza en ' + (r.startIn / 1000).toFixed(1).replace('.', ',') + ' s'; btn = quit; }
     else if (r.status === 'ended') {
@@ -1755,24 +1757,28 @@
       }
     } else {
       if (net.hostAway && performance.now() - net.hostAway > 3000) net.hostAway = 0;   // (ya se juega: el anfitrión volvió aunque su aviso se perdiera)
+      // (28-nov-2026, aviso de un jugador con captura: en el móvil «Tu equipo contra Equipo de… | 163 ms (peor 767 ms) | Jugador 1… y
+      //  Jugador 4…: los lleva la IA» ocupaba media pista y no dejaba jugar. En pleno partido, pegatina pequeña solo con lo que hace falta
+      //  —ping y avisos cortos—, sin nombres de equipos (ya los dice el marcador y salen en la cuenta atrás) y sin tapar toques: .mini)
+      net.hudMini = true;
       var pg = netPings(r), amb = function (ms) { return ms > 150 ? 'var(--amber,#ffb238)' : 'inherit'; };
-      msg = netTeamsHtml() + ' | <span style="color:' + amb(pg[0]) + '">' + pg[0] + ' ms</span>' +
-        (pg[1] > pg[0] ? ' <span style="opacity:.7;font-weight:500">(peor <span style="color:' + amb(pg[1]) + '">' + pg[1] + ' ms</span>)</span>' : '') + (r.unstable ? ' | Conexión inestable' : '');
+      msg = '<span style="color:' + amb(pg[0]) + '">' + pg[0] + ' ms</span>' +
+        (pg[1] > pg[0] + 50 ? ' <span style="opacity:.7;font-weight:500">(peor <span style="color:' + amb(pg[1]) + '">' + pg[1] + '</span>)</span>' : '') + (r.unstable ? ' | Inestable' : '');
       // (como en el 1 contra 1: los rivales no volvieron y se sigue contra la IA con el partido ya ganado; o ya no cuenta)
       var rw = r.result && r.result.why;
-      if ((rw === 'rivalGone' || rw === 'rivalQuit') && r.valid !== false) msg += ' | Los rivales no han vuelto: ganáis (contra la IA)';
+      if ((rw === 'rivalGone' || rw === 'rivalQuit') && r.valid !== false) msg += ' | Rivales fuera: ganáis';
       else if (r.solo || r.valid === false) msg += ' | Contra la IA (no cuenta)';
       // plazas de los demás que lleva la IA (se ha ido o tiene la pestaña oculta: vuelve en el siguiente balón muerto)
       var ai = []; if (v && v.hum) for (k = 0; k < v.hum.length; k++) if (k !== net.seat && v.hum[k].ai) ai.push(k);
-      if (ai.length) msg += ' | ' + netNamesHtml(ai) + (ai.length > 1 ? ': los lleva la IA' : ': lo lleva la IA');
+      if (ai.length) msg += ' | IA: ' + (ai.length > 1 ? ai.length + ' plazas' : netNamesHtml(ai));
       // pausa de 10 s entre sets: «Continuar» por plaza (se salta cuando han pulsado todas las humanas, sim g.skipS)
       if (v && v.pendingSet && v.mode === 'point' && ctx.state === 'playing') {
         var left = Math.max(0, Math.ceil(v.timer || 0)), mine = !!(v.skipS && v.skipS[net.seat]), wt = [];
         if (v.skipS && v.hum) for (k = 0; k < v.hum.length; k++) if (k !== net.seat && !v.skipS[k] && !v.hum[k].ai) wt.push(k);
-        msg = 'Siguiente set en ' + left + ' s' + (mine && wt.length ? ', esperando a: ' + netNamesHtml(wt) : '');
+        net.hudMini = false; msg = 'Siguiente set en ' + left + ' s' + (mine && wt.length ? ', esperando a: ' + netNamesHtml(wt) : '');
         if (!mine) btn = '<button data-n="skip">Continuar</button>';
-      } else if (net.away0) msg += ' (tu jugador lo lleva la IA)';
-      else if (r.meAI) msg += ' | Tu conexión va lenta: te lleva la IA un rato';   // (Precisa-N: el anfitrión te deja de espectador y vuelves solo)
+      } else if (net.away0) msg += ' | Te lleva la IA';
+      else if (r.meAI) msg += ' | Conexión lenta: te lleva la IA';   // (Precisa-N: el anfitrión te deja de espectador y vuelves solo)
       if (net.menu) btn = netQuitBtn(r);
     }
     return [msg, btn];

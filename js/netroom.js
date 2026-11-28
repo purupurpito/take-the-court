@@ -428,13 +428,16 @@
           });
         }).then(function () { }, function () { });
       },
-      /** Esquema v3: el anfitrión levanta a un invitado de su sala (y late). null si la sala ya no existe. */
-      kick: function (uid) {
+      /** Esquema v3: el anfitrión levanta a un invitado de su sala (y late). null si la sala ya no existe. noBan: solo levantarle (no
+       *  conectó a tiempo, se cayó, la sala ya empieza…): puede volver a probar. Sin noBan (lo saca el anfitrión o lo tiene bloqueado),
+       *  vetado en esta sala. (28-nov-2026, aviso de un jugador: a quien tardaba en conectar desde el móvil le salía al reintentar «Te ha
+       *  sacado el que ha creado la sala» y ya no podía entrar.) */
+      kick: function (uid, noBan) {
         if (!mine || !me || !uid) return Promise.resolve(null);
         known[uid] = 1; pairsSave();
         // (en la misma escritura, ban.<uid> = true: las reglas no le dejan volver a sentarse en esta sala; la sala nueva empieza sin ban)
         var ban = mine.ban && typeof mine.ban === 'object' ? mine.ban : {}, f = {}, mask = [seatPath(uid)];
-        if (!ban[uid] && Object.keys(ban).length < BAN_MAX) { f.ban = {}; f.ban[uid] = true; mask.push(banPath(uid)); }
+        if (!noBan && !ban[uid] && Object.keys(ban).length < BAN_MAX) { f.ban = {}; f.ban[uid] = true; mask.push(banPath(uid)); }
         var gone = function (e) {
           if (e.code === 'gone' || e.code === 'conflict' || /NOT_FOUND|no entity/i.test(e.message)) { mine = null; return null; }
           throw e;

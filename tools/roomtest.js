@@ -514,6 +514,10 @@ async function emuMulti(base) {
     (await sit('mG2', 'mH', { mG2: seat('Gala') }, { extra: { ban: { mapValue: { fields: {} } } }, mask: ['ban'] })).status === 403
     && (await sit('mG5', 'mH', { mG5: seat('Goya') }, { extra: { ban: { mapValue: { fields: { mG4: { booleanValue: true } } } } }, mask: ['ban.`mG4`'] })).status === 403);
   await G[2].joinMulti('mH', 'Gus');   // (la plaza que dejó G2: siguen 3 invitados)
+  const rnb = await H.kick('mG3', true);
+  check('levantar sin veto (no conectó a tiempo, se cayó): fuera de la sala pero sin ban', rnb && !rnb.seats.mG3 && !(rnb.ban && rnb.ban.mG3), rnb && [Object.keys(rnb.seats), rnb.ban]);
+  const rbk = await G[2].joinMulti('mH', 'Gus');
+  check('y puede volver a sentarse (antes le salía «Te ha sacado el que ha creado la sala»)', rbk && rbk.seats.mG3 && rbk.seats.mG3.n === 'Gus', rbk && Object.keys(rbk.seats));
 
   // --- señalización por pareja ---
   zero('mH'); zero('mG4');

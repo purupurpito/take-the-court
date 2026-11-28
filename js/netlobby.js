@@ -1864,7 +1864,7 @@
     //  ida y vuelta de un sondeo: una lectura que ya iba de camino aún lo trae sentado y no hay que ofrecerle otra vez)
     //  A quien saca el anfitrión, el veto dura toda la sala (además, rooms.kick lo apunta en ban y las reglas no le dejan sentarse)
     E.ban[u] = why === 'kick' ? Infinity : Date.now() + (why === 'left' ? LEFT_BAN_MS : BAN_MS);
-    if (!E.mock && !E.closed) { if (!noKick) api().kick(u).catch(noop); api().delSig(E.room.id, u).catch(noop); }
+    if (!E.mock && !E.closed) { if (!noKick) api().kick(u, why !== 'kick').catch(noop); api().delSig(E.room.id, u).catch(noop); }   // (solo el «Sacar» del anfitrión veta: quien no conectó a tiempo puede reintentar)
     if ((why === 'noconn' || why === 'gone') && E.o.onNote) E.o.onNote((m ? m.n : 'Alguien') + (why === 'noconn' ? ' no ha podido conectar: su sitio lo lleva la IA.' : ' se ha desconectado.'), true, E);
     if (E.closed) return;
     if (E.coop) { mxEnd(E, why === 'left' ? 'mateLeft' : why); return; }   // (coop: sin compañero no hay sala)
@@ -2165,7 +2165,7 @@
     //  lectura que devuelve el latido trae los sentados de verdad; los que no juegan se levantan, y su lobby lo ve en mxGuestPoll)
     if (!E.mock) api().beat({ state: 'play', cnt: links.length }).then(function (r2) {
       var st2 = (r2 && r2.seats) || {};
-      for (var u2 in st2) if (u2 !== E.myU && us.indexOf(u2) < 0) api().kick(u2).catch(noop);
+      for (var u2 in st2) if (u2 !== E.myU && us.indexOf(u2) < 0) api().kick(u2, true).catch(noop);
     }).catch(noop);
     return { humans: hum.map(function (h, s) { return { team: h.team, idx: h.idx, name: h.name, look: looks[s] }; }), links: links, us: us, opts: opts, model: go.model, fmt: go.fmt };
   }
