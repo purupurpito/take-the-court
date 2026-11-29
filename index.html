@@ -4580,8 +4580,8 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #netHud button:focus{outline:none;box-shadow:0 0 0 2.5px var(--sp-ink),0 0 0 6px var(--sp-gold)!important}
 :root.ph:not(#_):not(#_):not(#_) #netTag{font-size:var(--ph-label)!important}
 /* (28-nov-2026) online de varios en pleno partido: solo el ping y avisos cortos en una pegatina pequeña que no recoge toques */
-#netHud.mini{pointer-events:none!important;padding:2px 10px!important;font-size:12px!important;opacity:.88}
-:root.ph:not(#_):not(#_):not(#_) #netHud.mini{padding:2px 10px!important;font:600 var(--ph-cap)/1.2 var(--sp-ui)!important;box-shadow:0 0 0 2px var(--sp-cream)!important;max-width:min(360px,calc(100vw - 2 * var(--ph-g)))!important}
+#netHud.mini{pointer-events:none!important;padding:1px 8px!important;font:600 12px/1.25 var(--ui,system-ui)!important;opacity:.8;flex-wrap:nowrap!important;white-space:nowrap;border-radius:9px!important;background:rgba(9,14,26,.55)!important}
+:root.ph:not(#_):not(#_):not(#_) #netHud.mini{padding:1px 8px!important;font:600 12px/1.25 var(--sp-ui)!important;box-shadow:none!important;border-radius:9px!important;background:rgba(9,14,26,.55)!important;color:var(--sp-cream)!important}
 /* ==== fin SPLAT · CUENTA Y VARIOS ==== */
 /* =====================================================================
    SPLAT · PAUSA Y HOJA FINAL (#pause, #end con sus pestañas Resumen / Estadísticas / Jugadas, #gymEnd y la Estadística del partido
