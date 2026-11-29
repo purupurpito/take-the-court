@@ -4064,7 +4064,10 @@
      *  el récord que son los primeros partidos del jugador). Devuelve false si no ha entrado. */
     slowmo: function (scale, realSeconds, easeOut, aid) {
       if (RP.on) return false;   // (repetición: su ritmo lo lleva VB.Replay)
-      if (aid && !this.aidOk(aid === 'novice')) return false;
+      // (29-nov-2026, Ferran: «el slow-mo también» fuera): sin cámara lenta en el partido, ni la de ayuda ni la del punto de set/partido.
+      //  Las repeticiones van aparte (VB.Replay) y la congelación corta del golpe (hitStop) se queda.
+      return false;
+      if (aid && !this.aidOk(aid === 'novice')) return false;   // eslint-disable-line no-unreachable
       scale = mn(mx(+scale || 1, 0.05), 1);
       if (slow.t > 0 && slow.scale < scale && slow.t > slow.out) return false; // no pisar una más intensa en curso
       slow.scale = scale; slow.total = slow.t = mx(0.01, +realSeconds || 0.5);

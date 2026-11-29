@@ -2071,8 +2071,8 @@ async function enduiReport() {
         p = P(); arr(1).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })); await w(150); out.hover = d(p, P());
         document.getElementById('btnSettings').click(); await w(700);
         const row = k => document.querySelector('#optList .opt[data-opt="' + k + '"]');
-        p = P(); row('showHelp').click(); await w(250); out.toggle1 = d(p, P());
-        p = P(); row('showHelp').click(); await w(250); out.toggle2 = d(p, P());
+        p = P(); row('coachCalls').click(); await w(250); out.toggle1 = d(p, P());
+        p = P(); row('coachCalls').click(); await w(250); out.toggle2 = d(p, P());
         p = P(); row('quality').click(); await w(250); out.select = d(p, P());
         p = P(); row('quality').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })); await w(150); out.rowHover = d(p, P());
         VB.ctx.actions.setSetting('quality', 'auto'); VB.ctx.actions.setSetting('difficulty', 'normal');

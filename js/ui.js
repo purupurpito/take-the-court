@@ -2747,7 +2747,7 @@
     var aimOn = !!(g.aim3 && g.aim3.on && g.aim3.kind !== 'serve');
     if (last.coachAim !== aimOn) { last.coachAim = aimOn; el.coach.classList.toggle('aimtip', aimOn); }
     // ---- aviso contextual + consejo ----
-    var help = ctx.settings.showHelp !== false, gl = G(), touchDev = device() === 'touch';
+    var help = ctx.settings.showHelp !== false || ctx.params.coach === '1', gl = G(), touchDev = device() === 'touch';
     // consejos (franja de arriba): ajuste propio, Ajustes · Juego · Consejos (se apaga solo al ganar el 1r partido)
     var tips = ctx.settings.coachTips !== false || ctx.params.coach === '1';
     var pk = '', ptext = '', pcls = '', coach = '', progress = 0, clockF = -1;
@@ -2866,7 +2866,7 @@
         if (g.size === 6 && guideT > 0.3 && el.guide.className === 'show' && !(g.jobs && g.jobs[0] === p)) guideHide();
       }
     }
-    if (!help && pcls.indexOf('go') >= 0) { pk = ''; } // sin ayudas: solo el aviso de saque
+    if (!help && !(pk === 'wait' || /^Saca ya/.test(ptext))) { pk = ''; } // sin ayudas (29-nov-2026: siempre): solo «Espera al pito» y el reloj de saque
     if (!(myServe && tossed)) serveT0 = 0;
     // el aviso se mantiene un mínimo para que no parpadee, pero SOLO si el mismo aviso vuelve para el
     // mismo jugador (un golpe o un cambio de jugador lo borran al momento: ver clearPrompt)
@@ -6875,7 +6875,7 @@
   }
   /** E3: claves de cada apartado para «Restablecer este apartado» (ctx.actions.resetSettings). keys / pad: los de Controles. */
   var TAB_KEYS = { audio: ['volume', 'sfxVol', 'crowdVol', 'musicVol', 'xarVol', 'toonSfx', 'onoma'], image: ['quality', 'resScale', 'fpsCap', 'showFps', 'beachLight', 'mapHall', 'mapBeach'], cam: ['camSens', 'camZoom', 'camCuts', 'cam6'],
-    game: ['showHelp', 'coachTips', 'coachCalls', 'ambient', 'aimSet', 'jsetAim', 'jsetNote', 'hitMeter', 'msTiming', 'replays', 'subs6', 'zone', 'serveSig', 'serveGest', 'hideNames', 'netReport'], a11y: ['camStable', 'rumble', 'hudScale', 'softFlash', 'lessMotion', 'cbColors', 'ballStyle', 'ctrlMark', 'ctrlMarkCol', 'landAid'],
+    game: ['coachCalls', 'ambient', 'aimSet', 'jsetAim', 'jsetNote', 'hitMeter', 'msTiming', 'replays', 'subs6', 'zone', 'serveSig', 'serveGest', 'hideNames', 'netReport'], a11y: ['camStable', 'rumble', 'hudScale', 'softFlash', 'lessMotion', 'cbColors', 'ballStyle', 'ctrlMark', 'ctrlMarkCol', 'landAid'],
     kit: ['kitShirt', 'kitAccent', 'kitShorts', 'kitPattern'], keys: ['keys'], pad: ['padKeys', 'padDead'] };
   var resetArm = { b: null, t: 0, to: 0 };
   function resetDisarm() {

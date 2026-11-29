@@ -139,7 +139,9 @@
     if (o && !(o.mapV >= 1) && !Q.debug && s.mapHall === 'palau') s.mapHall = 'rand';
     s.mapV = 1;
     // ajustes de antes de existir coachTips: quien ya ha ganado algún partido empieza sin consejos (como si acabara de ganar)
-    if (!Q.debug && rec && rec.wins > 0 && !(o && 'coachTips' in o)) s.coachTips = false;
+    // (29-nov-2026, Ferran: «Quita las ayudas en general, que se miren el tutorial»): sin ayudas ni consejos en el partido, para todos
+    //  y sin ajuste (?coach=1 los enseña en depuración)
+    s.showHelp = false; s.coachTips = false;
     if (DIFFS.indexOf(s.difficulty) < 0) s.difficulty = 'normal';
     if (s.subs6 !== 'manual') s.subs6 = 'auto';
     if (['auto', 'end', 'off'].indexOf(s.replays) < 0) s.replays = 'auto';   // S3-C1 (sin migración: lo que falte o no valga, 'auto')   // 6v6: cambios de tu equipo (ui.js «Cambios de tu equipo»: Automáticos / Solo los míos)
