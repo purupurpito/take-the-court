@@ -7353,6 +7353,8 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu #pfTabs.sp-vtabs:has(>.tb-row.sp-more)::after{content:"";position:absolute;left:50%;bottom:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;pointer-events:none;z-index:3;
   background:var(--sp-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9.5l6 6 6-6' fill='none' stroke='%23fff4dc' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px 18px no-repeat;
   box-shadow:0 0 0 2px var(--sp-cream),2px 3px 0 2px var(--sp-ink)}
+/* (revisión de menús 30-nov-2026) la flecha pisaba la última pestaña que asoma («Sedes»): hueco propio debajo de la lista */
+:root.ph:not(#_):not(#_):not(#_) #menu #pfTabs.sp-vtabs:has(>.tb-row.sp-more){padding-bottom:36px;box-sizing:border-box}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;gap:12px 10px;padding:6px 12px 16px 8px}
 :root.ph.ph-w:not(#_):not(#_):not(#_) #menu .pf-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-s{min-height:72px;padding:8px 4px 6px;gap:4px;font-size:13px;line-height:1.12}
@@ -8656,6 +8658,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 /* revisión de menús 30-nov-2026: la fila sobre el muñeco eran 6 botones de 4 colores. Como en apaisado, en táctil solo queda «Dar la
    vuelta» (girar ya se hace arrastrando) y «Al azar» pasa a tinta: «Probar» es el único acento */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #app.is-touch #lkSpin .lk-rot .sp-btn:not(.lk-turn){display:none}
+/* (revisión de menús 30-nov-2026) sin los giros, «Dar la vuelta» quedaba solo a la izquierda con ~170 px de hueco: Probar, Al azar y Más
+   se reparten desde él hasta el borde (el ::before de ancho 0 hace de borde de «Dar la vuelta») y los cuatro quedan a la misma distancia */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #app.is-touch #menu #mpLook .lk-foot{left:calc(var(--pv-g) + 44px);justify-content:space-between}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #app.is-touch #menu #mpLook .lk-foot::before{content:"";flex:none;width:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #mpLook .lk-foot [data-lkf="rand"]{--sp-c:var(--sp-ink);--sp-tc:var(--sp-cream);--sp-d:var(--sp-kit);--sp-icc:var(--sp-gold);--sp-cf:var(--sp-gold);--sp-tcf:var(--sp-ink);--sp-icf:var(--sp-ink)}
 :root.pv #lkSpin{--lky:38dvh}
 /* lista: una línea por pieza «Etiqueta · Valor» (13 dorada / 15) con flechas de 44, sin el contador «▦ 32»; ocupa lo que queda */

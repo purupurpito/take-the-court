@@ -802,7 +802,30 @@
     '#account .ac-legal a{display:inline-block;min-height:44px;padding:0 1px;color:var(--sp-gold,#ffcb3d);font-weight:700;line-height:44px;text-underline-offset:3px}',
     // (con la hoja de la cuenta abierta, el pie de la portada —Legal y la versión— no asoma por debajo)
     'html.ac-open .menu-foot{visibility:hidden}',   // (clase y no :has(): un :has() en body recalcula estilos con cada cambio del DOM)
-    PP + '#account .ac-legal{font-size:var(--ph-label)}'
+    PP + '#account .ac-legal{font-size:var(--ph-label)}',
+    // (revisión de menús 30-nov-2026) en apaisado Crear cuenta no cabía (478 px en una hoja de 374) y la barra fija de abajo tapaba
+    // los dos campos: la casilla de 14 años al lado de «Crear con Google» y la línea legal a renglón normal (los enlaces siguen con
+    // 44 px para el dedo, con relleno que no agranda el renglón)
+    PP + '#account .ac-sheet:has(>.ac-age){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center;grid-auto-flow:row dense}',
+    PP + '#account .ac-sheet:has(>.ac-age)>*{grid-column:1/-1}',
+    PP + '#account .ac-sheet:has(>.ac-age)>.ac-age{grid-column:1;margin:0 0 8px -9px}',
+    PP + '#account .ac-sheet:has(>.ac-age)>.ac-g{grid-column:2;min-height:44px;margin:0 0 8px}',
+    // (y para que quepa también en 667 × 375 y 740 × 360: pestañas de 44, sin la raya «o con tu correo» —los rótulos de los campos ya lo
+    // dicen—, el hueco del error solo cuando hay error y menos relleno encima de la barra de abajo)
+    PP + '#account .ac-sheet:has(>.ac-age) .ac-tabs .sp-tab{--sp-tbh:44px}',
+    PP + '#account .ac-sheet:has(>.ac-age)>.ac-or{display:none}',
+    PP + '#account .ac-sheet:has(>.ac-age) .ac-err:empty{min-height:0}',
+    PP + '#account .ac-sheet:has(>.ac-age) .ac-acts{padding-top:4px}',
+    // (iPhone SE apaisado, alto ≤ 345: aún sobraban 28 px; «Ahora no» repite la ✕ y se va, la principal de 48 y huecos más prietos)
+    ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age){padding-top:6px}',
+    ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age) .ac-tabs{margin-bottom:8px}',
+    ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age) .ac-legal{margin-bottom:3px}',
+    ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age) #acForm label{margin-bottom:3px}' + ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age) #acForm input{margin-bottom:6px}',
+    ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age) .ac-acts{padding-bottom:6px}',
+    ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age) .ac-acts .ac-link{display:none}',
+    ':root.ph.ph-s' + P.slice(5) + '#account .ac-sheet:has(>.ac-age) .ac-acts .sp-btn.pri{--sp-h:48px}',
+    PP + '#account .ac-legal{margin:6px 0 6px;line-height:1.45}',   // (los 6 px de arriba + los 8 de la fila: el relleno del enlace no pisa Google)
+    PP + '#account .ac-legal a{display:inline;min-height:0;padding:15px 1px;line-height:inherit}'
   ].join('');
   var root = null, view = 'enter', tab = 'in', busy = false, msg = '', pending = null, lastFocus = null, ageOk = false;
   /** Páginas legales: al lado en la web publicada (window.__vbBuild), la de takethecourt.com en local (como ui.js privacyUrl). */
