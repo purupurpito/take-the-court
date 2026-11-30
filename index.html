@@ -3634,14 +3634,15 @@ body #account input:focus{box-shadow:inset 0 0 0 3px #ffb238}
 #menu.sp-full .mn-tr>.fs-btn{position:relative;top:auto;right:auto;flex:none;pointer-events:auto}
 #menu.sp-full .fs-btn span{display:none}
 .is-touch #menu.sp-full .fs-btn{height:44px;width:44px;padding:0;justify-content:center}
-/* táctil: los tres, círculo de tinta SPLAT de 48 con icono dorado (el mismo de la tira de ayuda en apaisado estrecho); en PC, solo la posición */
-.is-touch #menu.sp-full .mn-tr>.fs-btn{width:48px;height:48px;min-height:48px;padding:0;gap:0;border:0;border-radius:50% 46% 52% 48%/48% 52% 46% 50%;background:var(--sp-ink);color:var(--sp-gold);
+/* los tres, círculo de tinta SPLAT con icono dorado (el mismo de la tira de ayuda en apaisado estrecho), de --tr-h: 48 en táctil, 38 con ratón.
+   Revisión de menús 30-nov-2026: también en PC (antes solo táctil y en PC, primera vez, Cuenta y Pantalla completa quedaban cuadrados morados junto al Ajustes de tinta) */
+#menu.sp-full .mn-tr>.fs-btn{width:var(--tr-h);height:var(--tr-h);min-height:var(--tr-h);padding:0;justify-content:center;gap:0;border:0;border-radius:50% 46% 52% 48%/48% 52% 46% 50%;background:var(--sp-ink);color:var(--sp-gold);
   box-shadow:0 0 0 2.5px var(--sp-cream),0 0 0 5px var(--sp-ink),3px 4px 0 5px var(--sp-ink);transform:rotate(-4deg);-webkit-tap-highlight-color:transparent}
-.is-touch #menu.sp-full .mn-tr>#btnAcc{border-radius:46% 52% 48% 50%/52% 46% 50% 48%;transform:rotate(3deg)}
-.is-touch #menu.sp-full .mn-tr>.fs-btn svg{width:22px;height:22px;stroke:var(--sp-gold)}
-.is-touch #menu.sp-full .mn-tr>.fs-btn:is(.kf,:focus-visible){outline:none;background:var(--sp-gold);box-shadow:0 0 0 2.5px var(--sp-ink),0 0 0 5.5px var(--sp-cream),3px 4px 0 5.5px var(--sp-ink)}
-.is-touch #menu.sp-full .mn-tr>.fs-btn:is(.kf,:focus-visible) svg{stroke:var(--sp-ink)}
-.is-touch #menu.sp-full .mn-tr>#btnAcc .ac-dot{position:absolute;right:1px;top:1px;width:11px;height:11px;box-shadow:0 0 0 2px var(--sp-ink)}
+#menu.sp-full .mn-tr>#btnAcc{border-radius:46% 52% 48% 50%/52% 46% 50% 48%;transform:rotate(3deg)}
+#menu.sp-full .mn-tr>.fs-btn svg{width:calc(var(--tr-h) * .46);height:calc(var(--tr-h) * .46);stroke:var(--sp-gold)}
+#menu.sp-full .mn-tr>.fs-btn:is(.kf,:focus-visible),#app:not(.is-touch) #menu.sp-full .mn-tr>.fs-btn:hover{outline:none;background:var(--sp-gold);box-shadow:0 0 0 2.5px var(--sp-ink),0 0 0 5.5px var(--sp-cream),3px 4px 0 5.5px var(--sp-ink)}
+#menu.sp-full .mn-tr>.fs-btn:is(.kf,:focus-visible) svg,#app:not(.is-touch) #menu.sp-full .mn-tr>.fs-btn:hover svg{stroke:var(--sp-ink)}
+#menu.sp-full .mn-tr>#btnAcc .ac-dot{position:absolute;right:1px;top:1px;width:11px;height:11px;box-shadow:0 0 0 2px var(--sp-ink)}
 #menu.sp-full .menu-foot{zoom:1;left:calc(var(--sp-pad) * 1.3 + var(--sl));right:calc(var(--sp-pad) + var(--sr));bottom:calc(var(--sp-pad) * .55 + var(--sbm));font:600 12px var(--sp-ui);color:rgba(255,244,220,.78);text-shadow:0 1px 2px rgba(21,16,42,.9)}
 #menu.sp-full .menu-foot .ver{font-family:var(--sp-ui);font-variant-numeric:tabular-nums}
 /* REV-19: la versión, en una pastilla de tinta (morada sobre el parqué no se leía). Revisión de menús 30-nov-2026: pegatina pequeña de tinta
@@ -4233,6 +4234,11 @@ html.sp-kb [data-kb-hide]{display:none!important}
 :root.ph:not(#_):not(#_):not(#_) #btnProf .pf-ring{width:36px;height:36px}
 :root.ph:not(#_):not(#_):not(#_) #btnProf .pf-ring b{font-size:var(--ph-label)}
 :root.ph:not(#_):not(#_):not(#_) #btnProf .pf-ring small{font-size:max(12px,var(--ph-cap))}
+/* revisión de menús 30-nov-2026: «NV» se salía del aro y pisaba el trazo (13-14 px en absoluto arriba, más ancho que el hueco del aro):
+   aro de 40 en el chip de 44 y «NV» + número apilados al centro, en la letra estrecha, a 12 px; también en vertical (más abajo) */
+:root.ph:not(#_):not(#_):not(#_) #btnProf .pf-ring{width:40px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+:root.ph:not(#_):not(#_):not(#_) #btnProf .pf-ring small{position:static;font:800 12px/.8 var(--sp-pop);letter-spacing:.02em}
+:root.ph:not(#_):not(#_):not(#_) #btnProf .pf-ring b{margin-top:1px;font-size:15px;line-height:.9}
 /* REV-1: el chip no pisa la ayuda de la portada: sin la vitrina (y sin «Álbum» si no hay ancho) queda a la derecha de AJUSTES */
 :root.ph:not(#_):not(#_):not(#_) #btnProf .pf-vi{display:none}
 :root.ph:not(.ph-w):not(#_):not(#_):not(#_) #btnProf .pf-al{display:none}
@@ -8043,6 +8049,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot .ver.legal+.ver{margin-left:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #btnProf.pf-chip{height:44px;padding:0 14px 0 5px;font-size:13px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #btnProf .pf-ring small{font-size:12px}
+/* «NV» dentro del aro, sin pisar el trazo (revisión de menús 30-nov-2026; ver el apaisado) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #btnProf .pf-ring{width:40px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #btnProf .pf-ring small{position:static;font:800 12px/.8 var(--sp-pop);letter-spacing:.02em}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #btnProf .pf-ring b{margin-top:1px;font-size:15px;line-height:.9}
 /* — rótulos de parche en vertical (portada, Jugar, Partido rápido, Entreno, Online, Cómo se juega, Primer partido): hasta 2 líneas, nunca «…»;
    el parche crece con su texto (el gajo y el triángulo van en absoluto) — */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) :is(#menu,#panel) .sp-patch{height:auto;min-height:var(--sp-ph);padding-top:8px;padding-bottom:8px}
