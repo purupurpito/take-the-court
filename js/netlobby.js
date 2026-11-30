@@ -772,6 +772,10 @@
     'background:var(--sp-gold);color:var(--sp-ink);box-shadow:0 0 0 2.5px var(--sp-ink),2px 3px 0 2.5px var(--sp-ink);font:400 24px/1 var(--sp-pop);text-shadow:none;cursor:pointer;rotate:-6deg;-webkit-tap-highlight-color:transparent}',
     PP + '#mpOnline .ol-hq:is(.kf,:focus-visible){outline:none;background:var(--sp-cream);box-shadow:0 0 0 2.5px var(--sp-ink),0 0 0 6px var(--sp-gold),2px 3px 0 6px var(--sp-ink)}',
     PP + '#mpOnline .ol-hq:active{translate:1px 2px}',
+    // (revisión de menús 30-nov-2026) «Denunciar nombre» en la cabecera: el círculo de tinta con anillo crema de Volver
+    PP + '#mpOnline .ol-hq.ol-hrep{background:var(--sp-ink);color:var(--sp-cream);box-shadow:0 0 0 2.5px var(--sp-cream),2px 3px 0 2.5px var(--sp-ink);rotate:4deg;padding:0}',
+    PP + '#mpOnline .ol-hq.ol-hrep svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}',
+    PP + '#mpOnline .ol-hq.ol-hrep:is(.kf,:focus-visible){background:var(--sp-gold);color:var(--sp-ink)}',
     ':root.ph:has(#mpOnline:not([hidden]) .ol-hsal)' + P.slice(5) + '#spToasts{top:calc(var(--ph-gt) + 58px)}',   // (los avisos, bajo tu nombre y el «?», sin taparlos)
     PP + '#mpOnline .ol-recl{display:block;flex:none;margin:2px 4px 0 10px;font:700 var(--ph-cap)/1.3 var(--sp-ui);color:rgba(255,244,220,.85);text-shadow:0 1px 2px rgba(21,16,42,.9),1px 1px 0 var(--sp-ink)}',
     PP + '#mpOnline .ol-who{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;margin:0;padding:4px 12px 4px 10px;box-sizing:border-box;border:0;border-radius:12px 16px 12px 18px/14px 12px 18px 12px;',
@@ -1276,6 +1280,8 @@
         (L.listAt && n0 ? '<b class="ol-n">' + n0 + '</b> ' + (n0 === 1 ? 'sala' : 'salas') + '<span class="ol-hx"> ' + (n0 === 1 ? 'abierta' : 'abiertas') + '</span>'
           : srch0 ? 'Buscando…' : 'Salas') + '</span>' +
         '<button class="ol-who" type="button" data-a="name" aria-label="' + esc('Tu nombre: ' + nm + '. Cambiar') + '"><span class="ow-t"><small>Juegas como</small><b>' + esc(nm) + '</b></span>' + IC.pen + '</button>' +
+        // (revisión de menús 30-nov-2026: «Denunciar nombre» sube aquí, redondo de 44 junto al «?»; en la barra de abajo flotaba solo)
+        (n0 ? '<button class="ol-hq ol-hrep" type="button" data-a="report" aria-label="Denunciar nombre">' + IC.rep + '</button>' : '') +
         '<button class="ol-hq" type="button" data-a="help" aria-label="Cómo funciona">?</button>';
     }
     if (v === 'room' && L.mx && L.room) return mHeadHTML();   // (sala de varios: formato, cambiar de lado y código arriba)
@@ -1317,8 +1323,7 @@
       });
       if (L.listAt) L.seenAt = now;
       if (rl) h += '<p class="ol-rec ol-recl">Tu récord online: <b>' + esc(rl) + '</b></p>';   // (al final de la cartelera: no quita sitio a las salas)
-      h += '</div><div class="ol-bar ol-bar2 ol-dock" data-nav>' +
-        (n ? '<button class="ol-act ol-ico sp-btn sp-ink sp-sq" data-shape="2" data-a="report" aria-label="Denunciar nombre">' + ic('rep') + '</button>' : '') +
+      h += '</div><div class="ol-bar ol-bar2 ol-dock" data-nav>' +   // («Denunciar nombre» va en la cabecera: headHTML)
         '<button class="ol-act sp-btn sp-alt" data-shape="1" data-a="code" aria-label="Entrar con código">' + ic('hash') + '<span class="sp-t">Código</span></button>' +
         '<button class="ol-act ol-new sp-btn sp-kit" data-shape="0" data-a="new"' + (L.busy ? ' disabled' : '') + '>' + ic('plus') + '<span class="sp-t">Crear sala</span></button></div>';
       if (L.edit === 'name' || L.edit === 'code') h += editHTML(myName());

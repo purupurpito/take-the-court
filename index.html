@@ -5649,7 +5649,11 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpGym,#mpRetos,#mpProf,#mpLook,#mpQuick) .mp-head .sp-k{display:none}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpGym,#mpRetos,#mpProf,#mpLook) .mp-head{min-height:var(--ph-hh)}
 /* V-SUBS: «ENTRENAMIENTO» (largo y torcido) asomaba por arriba del borde (y < 0 a 844/915) */
-:root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpGym,#mpRetos) .mp-head{padding-top:5px}
+:root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpGym,#mpRetos,#mpPlay,#mpQuick) .mp-head{padding-top:5px}
+/* cabecera a la misma altura en todas las páginas de Jugar (revisión de menús 30-nov-2026): Jugar y Partido rápido iban centrados y el ‹
+   bajaba a y=38 y y=73; arriba como Entreno y Retos, y lo de debajo centrado en el hueco que queda */
+:root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpPlay,#mpQuick){justify-content:flex-start}
+:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpQuick>.qlist,:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay>.sp-modes{margin-block:auto}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpRetos,#mpGym){--sp-colw:min(var(--ph-ffw),max(var(--ph-colw),520px));justify-content:flex-start;gap:var(--ph-s2)}
 :root.ph:not(#_):not(#_):not(#_) #menu :is(#rtBody,#gymList){flex:1 1 auto;gap:var(--ph-hit-gap);padding:8px 18px 10px 12px}
 :root.ph:not(#_):not(#_):not(#_) #menu :is(#gymFoot,#rtFoot){display:none}
@@ -6783,6 +6787,8 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-pair.ph-stk-host{margin-right:0;padding-right:calc(var(--ph-stk) * .3);margin-top:8px}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-pair>.sp-patch{--sp-pr:calc(var(--ph-stk) * .7)}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-pair #btnRetos.ph-sticker{top:-16px;right:-6px;margin:0}
+/* el anillo «RETOS DEL DÍA» salía a 7 px en el móvil (revisión de menús 30-nov-2026): solo este sello y solo en .ph/.pv */
+:root.ph:not(#_):not(#_):not(#_) #menu #btnRetos .sp-st .st2,:root.pv:not(#_):not(#_):not(#_) #menu #btnRetos .sp-st .st2{font-size:15px;letter-spacing:.03em;dominant-baseline:central}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full .sp-modes{gap:12px}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #btnCareer{margin-right:0;margin-bottom:6px}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #btnCareer .sp-s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none}
@@ -6960,8 +6966,8 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:has(#mpOnline:not([hidden]) .ol-hsal):not(#_):not(#_):not(#_):not(#_) #spToasts{top:calc(var(--ph-gt) + var(--ph-hh) + 12px);bottom:auto;left:auto;right:var(--ph-g);translate:none;align-items:stretch;width:150px;max-width:150px}
 :root.ph.ph-w:has(#mpOnline:not([hidden]) .ol-hsal):not(#_):not(#_):not(#_):not(#_) #spToasts{width:clamp(212px,26vw,240px);max-width:240px}
 :root.ph:has(#mpOnline:not([hidden]) .ol-hsal):not(#_):not(#_):not(#_):not(#_) .sp-toast{max-width:none;-webkit-line-clamp:5;font-size:var(--ph-cap)}
-/* ---- VERTICAL (html.pv): los dos sellos de pegatina (en vertical no había .ph: aquí van todas sus medidas) y «Volver» de Jugar abajo
-   a la izquierda, a 48, en la zona del pulgar ---- */
+/* ---- VERTICAL (html.pv): los dos sellos de pegatina (en vertical no había .ph: aquí van todas sus medidas). «Volver» de Jugar ya no va
+   abajo a la izquierda: es el ‹ redondo de las otras páginas, en la cabecera (revisión de menús 30-nov-2026, bloque JUGAR de .pv) ---- */
 :root.pv:not(#_):not(#_):not(#_) #menu.mj .mj-go.ph-stk-host{padding-right:calc(var(--ph-stk) * .3)}
 :root.pv:not(#_):not(#_):not(#_) #menu.mj .mj-go>.sp-patch,:root.pv:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-pair>.sp-patch{--sp-pr:calc(var(--ph-stk) * .7)}
 :root.pv:not(#_):not(#_):not(#_) #menu.mj .mj-go>#btnMjReto.ph-sticker,:root.pv:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-pair #btnRetos.ph-sticker{top:-18px;right:-6px;bottom:auto;margin:0}
@@ -6969,7 +6975,6 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-pair>.sp-patch{--sp-pr:14px}
 :root.pv:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-pair #btnRetos.ph-sticker{top:calc(-1 * var(--ph-stk) + 12px);right:-4px}
 :root.pv:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-modes{margin-bottom:64px}
-:root.pv:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .mp-head .sp-back{position:fixed;left:max(16px,var(--sl,0px));bottom:max(12px,var(--sbm,0px));top:auto;z-index:5;min-height:48px;--sp-h:48px}
 /* ==== fin «con aire» · MENÚS ==== */
 /* =====================================================================================================================================
    — móvil (.ph) — «con aire» · paquete CARRERA-FLUJO (movil-aire, 24-nov-2026; notes/movil-aire.md §5.5 y §7.5). Hojas de partido de la
@@ -7998,7 +8003,8 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 /* — común: la versión solo en la portada y con toque de 44 — */
 /* fila Cuenta | Pantalla completa (| Ajustes): arriba a la derecha a la altura del logo (.mj-side lo pone en --pv-gt + 4) (revisión de menús 30-nov-2026) */
 :root.pv #menu{--tr-t:calc(var(--pv-gt) + 4px);--tr-r:var(--pv-g)}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full[data-page]:not([data-page="main"]) .menu-foot #btnVer{display:none}
+/* Legal tampoco fuera de la portada, como en apaisado (revisión de menús 30-nov-2026): pisaba ¡A JUGAR! y Código; sigue en la portada y en Ajustes › Info */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full[data-page]:not([data-page="main"]) .menu-foot #btnVer,:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full[data-page]:not([data-page="main"]) .menu-foot #btnLegal{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot{left:var(--pv-g);right:var(--pv-g);bottom:var(--pv-gb);align-items:center;gap:12px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot .ver{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0 0 0 auto;padding:0 10px;
   font-size:13px;color:var(--sp-cream);box-sizing:border-box}
@@ -8048,9 +8054,20 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 /* ================= JUGAR ================= */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay{left:var(--pv-g);right:var(--pv-g);padding-top:calc(var(--pv-gt) + 4px)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-row .sp-t{font-size:13px;line-height:1.1;white-space:normal;overflow:visible;text-overflow:clip}
+/* Entreno y Online: rótulo legible y su frase en 2 líneas como mucho, sin la pastilla de medallas (revisión de menús 30-nov-2026: una palabra
+   de 13 px se perdía en una mancha de 170x110) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-row .sp-t{font-size:clamp(17px,5vw,20px)}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-row .sp-l{min-width:0;max-width:100%;padding-inline:6px;box-sizing:border-box}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-row .sp-s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;font-size:12px;line-height:1.2;text-align:center;max-width:100%}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .sp-row .sp-s .chip{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay #btnCareer .sp-s{font-size:13px;-webkit-line-clamp:unset;display:block;overflow:visible}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay #btnOnline .sp-chip{font-size:12px}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .mp-head .sp-back{bottom:var(--pv-gb);left:var(--pv-g)}
+/* revisión de menús 30-nov-2026: cabecera (‹ redondo, «Jugar» y 2v2 | 6v6) abajo, pegada a las tarjetas, en la zona del pulgar; el formato
+   al lado del título, lejos del sello de Retos (a la derecha, encima del Partido rápido) y a dos pasos de lo que cambia */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay{justify-content:flex-end}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay>.mp-head{display:flex;align-items:center;gap:12px;margin:0 0 calc(var(--ph-stk) - 4px)}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay>.mp-head .mp-tt{flex:none;margin:0}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpPlay .pl-fmt{margin:0 0 0 auto;padding-right:0}
 
 /* ================= CABECERA COMPACTA de Partido rápido, Entreno y Online: ‹ redondo de 44 + título de 1 línea, sobre una franja de
    tinta que llega al notch (el marcador 3D del pabellón no se lee detrás) ================= */
@@ -8058,12 +8075,12 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>:not(.mp-head){width:auto;max-width:none;align-self:stretch;box-sizing:border-box;margin-left:var(--pv-g);margin-right:var(--pv-g)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head{position:relative;z-index:4;flex:none;display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:calc(var(--pv-bar) + var(--pv-gt) + 10px);
   margin:0;padding:var(--pv-gt) var(--pv-g) 10px;background:linear-gradient(var(--sp-ink) calc(100% - 14px),rgba(21,16,42,0))}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back{position:relative;flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpPlay,#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back{position:relative;flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;
   background:var(--sp-ink);color:var(--sp-cream);box-shadow:0 0 0 2.5px var(--sp-cream),2px 3px 0 2.5px var(--sp-ink);transform:none}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back>:not(svg),
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back>.sp-blob{display:none}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back>svg:not(.sp-blob){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back:is(.kf,:focus-visible){outline:none;background:var(--sp-gold);color:var(--sp-ink)}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpPlay,#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back>:not(svg),
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpPlay,#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back>.sp-blob{display:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpPlay,#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back>svg:not(.sp-blob){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpPlay,#mpQuick,#mpGym,#mpOnline)>.mp-head>.sp-back:is(.kf,:focus-visible){outline:none;background:var(--sp-gold);color:var(--sp-ink)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head .mp-tt{flex:1 1 auto;min-width:0;margin:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head .kicker{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full :is(#mpQuick,#mpGym,#mpOnline)>.mp-head .sp-h{--sp-hs:var(--pv-head);font-size:var(--sp-hs);line-height:1.15;white-space:nowrap;transform:rotate(var(--tape-rot,-1deg));
@@ -8112,23 +8129,30 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-chip[hidden]{display:none}
 /* el contador «0 de 15» deja sitio a Pantalla completa en la esquina (revisión de menús 30-nov-2026) */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full:has(#btnFs:not([hidden])) #mpGym .gy-chip{margin-right:calc(var(--tr-h) + 12px)}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain;margin-top:-6px;padding:10px 2px 8px;scrollbar-width:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:safe center;gap:12px;overflow-y:auto;overscroll-behavior:contain;margin-top:-6px;padding:10px 2px 8px;scrollbar-width:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-list::-webkit-scrollbar{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-list>*{flex:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:12px;row-gap:3px;align-items:center;justify-items:start;
   height:auto;min-height:0;width:100%;padding:12px 14px 14px 12px;text-align:left;--sp-tilt:0deg}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d>.sp-medal{grid-column:1;grid-row:1/5;align-self:center;width:48px;height:48px;margin:0}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d>.sp-medal{grid-column:1;grid-row:1/6;align-self:center;width:48px;height:48px;margin:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d>:is(.sp-l,.gy-rec){display:contents}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .sp-t{grid-column:2;grid-row:1;max-width:100%;padding-right:84px;box-sizing:border-box;font-size:clamp(17px,5vw,20px);line-height:1.1;white-space:normal;overflow:visible;text-overflow:clip}
+/* revisión de menús 30-nov-2026: con .sp-l en display:contents la regla de .sp-dec ya no ponía el título delante de la mancha y no se veía;
+   sin el padding-right de 84 que guardaba sitio a la pegatina NUEVO (ahora va en línea, abajo) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d :is(.sp-t,.sp-s,.gy-rec>small){position:relative;z-index:1}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .sp-t{grid-column:2;grid-row:1;max-width:100%;box-sizing:border-box;font-size:clamp(17px,5vw,20px);line-height:1.1;white-space:normal;overflow:visible;text-overflow:clip}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .sp-s{grid-column:2;grid-row:2;display:block;max-width:100%;font-size:13px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;-webkit-line-clamp:unset}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .sp-bar{grid-column:2;grid-row:3;width:100%;margin:4px 0 0}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .gy-rec>b{position:absolute;z-index:2;top:-8px;right:10px;margin:0;padding:3px 9px 2px;border-radius:8px 10px 7px 11px;background:var(--sp-gold);color:var(--sp-ink);
-  box-shadow:0 0 0 2px var(--sp-ink),2px 3px 0 2px var(--sp-ink);font:800 13px/1.2 var(--sp-pop);letter-spacing:.04em;text-transform:uppercase;text-shadow:none;transform:rotate(3deg);white-space:nowrap}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .gy-rec>small{grid-column:2;grid-row:4;font-size:12px;line-height:1.2;white-space:normal;opacity:.9}
+/* NUEVO / Récord: etiqueta pequeña en línea debajo de la frase, como en apaisado (revisión de menús 30-nov-2026: eran 5 pegatinas iguales
+   apiladas en el borde derecho) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .gy-rec>b{position:relative;z-index:2;display:inline-flex;align-self:center;grid-column:2;grid-row:4;margin:2px 0 0;padding:3px 9px 2px;border-radius:8px 10px 7px 11px;background:var(--sp-gold);color:var(--sp-ink);
+  box-shadow:0 0 0 2px var(--sp-ink),2px 3px 0 2px var(--sp-ink);font:800 12px/1.2 var(--sp-pop);letter-spacing:.04em;text-transform:uppercase;text-shadow:none;transform:rotate(3deg);white-space:nowrap}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .gy-rec>small{grid-column:2;grid-row:5;font-size:12px;line-height:1.2;white-space:normal;opacity:.9}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-d .gy-rec.gy-new>small{display:none}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-free{order:9;--sp-ph:68px;--sp-pr:16px;margin-top:4px}
+/* Peloteo libre arriba como en apaisado y la lista centrada en el hueco (revisión de menús 30-nov-2026) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-free{--sp-ph:68px;--sp-pr:16px;margin-top:4px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-free .sp-t{font-size:clamp(21px,6.6vw,26px)}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-foot{flex:none;display:block;margin-top:0;font-size:13px;line-height:1.3}
+/* el recuento ya va en la pastilla de la cabecera (ui.js renderGym): sin el pie repetido, como en apaisado (revisión de menús 30-nov-2026) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpGym .gy-foot{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #mpQuick #playSub{display:none}
 /* portada: lo principal en la zona del pulgar — de arriba abajo, ayuda · Jugadores/Vestuario · billete (Carrera, ¡Jugar ya!, Seguir) · JUGAR */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.mj .mlist>.mj-strip{order:1}
@@ -8283,6 +8307,15 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act:is([data-a="refresh"],[data-a="help"]){position:fixed;z-index:6;top:calc(var(--pv-gt) + 4px);width:44px;min-width:44px;height:44px;min-height:44px;--sp-h:44px;margin:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="help"]{right:var(--pv-g)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="refresh"]{right:calc(var(--pv-g) + 56px)}
+/* revisión de menús 30-nov-2026: ↻ y ? con el círculo de Volver (la mancha de tinta desaparecía sobre la franja de tinta y el «?» era un bocadillo);
+   «Denunciar» en la fila de tu nombre, a la derecha (solo ocupaba una fila entera) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act:is([data-a="refresh"],[data-a="help"])>.sp-blob{display:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act:is([data-a="refresh"],[data-a="help"],[data-a="report"]){border-radius:50%;background:var(--sp-ink);color:var(--sp-cream);box-shadow:0 0 0 2.5px var(--sp-cream),2px 3px 0 2.5px var(--sp-ink);padding:0;justify-content:center}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="help"]{background:var(--sp-gold);color:var(--sp-ink)}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="help"] .ol-q{font-size:22px;line-height:1}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="report"]{grid-area:nm;justify-self:end;align-self:start;width:44px;min-width:44px;height:44px;min-height:44px;--sp-h:44px;margin:0 0 12px}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="report"]>.sp-blob{display:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"]:has(.ol-act[data-a="report"]) .ol-act[data-a="name"]{max-width:calc(100% - 56px)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-edit{grid-area:ed;margin:0 0 12px;padding:4px 4px 6px 2px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-board{grid-area:bd;min-height:0;display:flex;flex-direction:column;gap:10px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-bh{font-size:15px}
@@ -8386,7 +8419,7 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #install .ix-acts>.sp-btn{width:100%;min-width:0;min-height:var(--pv-cta-h);--sp-h:var(--pv-cta-h);--sp-fs:16px;justify-content:center}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #install .ix-acts>.sp-btn:only-of-type{grid-column:1/-1}
 /* (mientras el aviso está a la vista ocupa el sitio de tu nombre, que vuelve al cerrarse) */
-:root.pv:has(#spToasts .sp-toast):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="name"]{visibility:hidden}
+:root.pv:has(#spToasts .sp-toast):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="name"],:root.pv:has(#spToasts .sp-toast):not(#_):not(#_):not(#_):not(#_) #mpOnline .ol-body[data-v="list"] .ol-act[data-a="report"]{visibility:hidden}
 /* ==== fin RONDA 2 · menus-v ==== */
 /* ==== RONDA 2 · paquete «paneles-v» (24-nov-2026; notes/movil-aire.md §8.4 «Ajustes, controles, vestuario, perfil, retos, cuenta» y §8.6.8):
    Ajustes, Controles (el editor táctil pide girar), Vestuario, Perfil, Retos y Cuenta en VERTICAL (html.pv). Prefijo :root.pv + 5 :not(#_)
@@ -9165,7 +9198,7 @@ html #mpLook .lk-r[aria-disabled=true]{cursor:url("data:image/svg+xml,%3Csvg xml
          dorado entre flechas (.sp-opt + .sp-select) y ¡A JUGAR! en parche cosido. En 6 contra 6, Controlar queda fijo (.lock) y en el sitio de
          Escenario (siempre el pabellón en 6 contra 6) sale Cámara: 3ª persona o Televisión, el ajuste cam6 -->
     <div class="mpage sp-page" id="mpQuick" data-page="quick" data-sp-full hidden>
-      <div class="mp-head sp-head">
+      <div class="mp-head sp-head ph-bar">
         <button class="mp-back sp-back" id="btnQuickBack" aria-label="Volver a los modos de juego" data-shape="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Volver</span></button>
         <div class="mp-tt"><p class="kicker sp-k">Jugar</p><h2 class="mp-t sp-h">Partido rápido</h2></div>
       </div>
@@ -9183,7 +9216,7 @@ html #mpLook .lk-r[aria-disabled=true]{cursor:url("data:image/svg+xml,%3Csvg xml
     <!-- ONLINE (especialista net): lobby con la lista de salas, crear sala y sala de espera (js/netlobby.js pinta .ol-body y su CSS; ui.js la abre).
          Sistema SPLAT (notes/splat.md «Online»): cabecera fija con Volver y lo de dentro se desplaza solo, sin velo -->
     <div class="mpage sp-page" id="mpOnline" data-page="online" data-sp-full hidden>
-      <div class="mp-head sp-head">
+      <div class="mp-head sp-head ph-bar">
         <button class="mp-back sp-back" id="btnOnlineBack" aria-label="Volver a los modos de juego" data-shape="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Volver</span></button>
         <div class="mp-tt"><p class="kicker sp-k">Jugar</p><h2 class="mp-t sp-h">Online</h2></div>
       </div>
