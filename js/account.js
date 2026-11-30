@@ -859,6 +859,13 @@
       '<button type="button" class="ac-g ac-go" data-ac="gOpen"' + (busy ? ' disabled' : '') + '>' + GSVG + (busy ? 'Un momento…' : 'Abrir Google') + '</button></div></div>' +
       '<button type="button" class="ac-x sp-btn sp-cream sp-sq" data-shape="1" data-ac="close" aria-label="Cerrar"' + (busy ? ' hidden' : '') + '>' + XIC + '</button></div>';
   }
+  /** «Probar la beta» (js/betakey.js, 30-nov-2026): la misma hoja que la confirmación de Google; lo de dentro lo da VB.BetaKey.html. */
+  function betaHTML() {
+    return '<div class="ac-wrap ac-gcw"><div class="ac-sheet sp-panel ac-gc"><p class="ac-k sp-k">Tu cuenta</p><h2 class="ac-h sp-h" id="acTitle">Probar la beta</h2>' +
+      VB.BetaKey.html(spb, esc) + '</div>' +
+      '<button type="button" class="ac-x sp-btn sp-cream sp-sq" data-shape="1" data-ac="close" aria-label="Cerrar">' + XIC + '</button></div>';
+  }
+  function betaOn() { return !!(acc && VB.BetaKey && VB.BetaKey.show()); }
   /** Móvil (html.ph; spec «Cuenta»): otra disposición con los mismos data-ac (act() no cambia). null = sin rama de móvil (conflicto). */
   function phHTML() {
     if (view === 'conflict') return null;
@@ -874,6 +881,7 @@
           ? '<div class="ac-del" role="alert"><h3>¿Borrar la cuenta?</h3><p>Se borran la cuenta y todo lo guardado en ella (jugadores, Carreras, perfil, Vestuario, récord y ajustes). No se puede deshacer. Lo de este dispositivo se queda.</p></div>' +
 ''
           : '<p>Tu progreso se guarda solo en tu cuenta. Entra igual en otro dispositivo' + (acc.kind === 'google' ? ' (con Google)' : '') + ' para seguir donde lo dejaste.</p>' +
+            (betaOn() ? spb('beta', 'Probar la beta', 'sp-gold sp-sm ac-beta', 1) : '') +
             '<button type="button" class="ac-quiet" data-ac="del">Borrar la cuenta</button>') + '</div>' +
         (view === 'del' ? '<div class="ac-acts ac-dacts">' + spb('cancel', 'No, volver', 'sp-cream pri ac-l', 2) + spb('delYes', 'Sí, borrar la cuenta', 'sp-danger', 3) + '</div>' : '') + '</div>';
     } else {
@@ -893,7 +901,7 @@
     return h + '<button type="button" class="ac-x sp-btn sp-cream sp-sq" data-shape="1" data-ac="close" aria-label="Cerrar"' + (busy ? ' hidden' : '') + '>' + XIC + '</button></div>';
   }
   function render() {
-    var hp = view === 'gconfirm' ? gcHTML() : mob() ? phHTML() : null;   // (ronda 2: la disposición del móvil también en vertical)
+    var hp = view === 'gconfirm' ? gcHTML() : view === 'beta' ? betaHTML() : mob() ? phHTML() : null;   // (ronda 2: la disposición del móvil también en vertical)
     var h = '<div class="ac-wrap"><div class="ac-sheet sp-panel">';
     if (hp) h = '';
     else if (view === 'conflict' && pending) {
@@ -908,6 +916,7 @@
         '<div class="ac-user"><span class="ac-av" aria-hidden="true">' + esc(acc.user.charAt(0).toUpperCase()) + '</span><span><b>' + esc(acc.user) + '</b><small>' + esc(st) + '</small></span></div></div>' +
         '<div class="ac-c2"><p>Tu progreso (jugadores, Carreras, perfil, Vestuario, récord y ajustes) se guarda solo en tu cuenta. Entra igual en otro dispositivo' + (acc.kind === 'google' ? ' (con Google)' : '') + ' para seguir donde lo dejaste.</p>' +
         '<div class="ac-row">' + spb('sync', 'Sincronizar ahora', 'sp-teal', 0) + spb('out', 'Cerrar sesión', 'sp-cream', 1) + '</div>' +
+        (betaOn() ? '<div class="ac-row">' + spb('beta', 'Probar la beta', 'sp-gold sp-sm ac-beta', 1) + '</div>' : '') +
         (view === 'del' ? '<p class="ac-warn">¿Seguro? Se borra la cuenta y lo guardado en ella, y no se puede deshacer. Lo de este dispositivo se queda.</p><div class="ac-acts">' + spb('cancel', 'No, volver', 'sp-cream sp-sm', 2) + spb('delYes', 'Sí, borrar la cuenta', 'sp-danger', 3) + '</div>'
           : '<div class="ac-acts">' + spb('del', 'Borrar la cuenta', 'sp-danger sp-sm', 2) + spb('close', 'Hecho', 'sp-kit', 3) + '</div>') + '</div>';
     } else {
@@ -932,6 +941,8 @@
     root.querySelectorAll('[data-ac]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); act(b.getAttribute('data-ac')); }); });
     var f = root.querySelector('#acForm');
     if (f) f.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); act('submit'); });
+    var bf = root.querySelector('#bkForm');
+    if (bf) bf.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); act('bkSubmit'); });
     // (móvil, Crear cuenta: el aviso de recuperar la contraseña solo sale si lo escrito no lleva @)
     var ag = root.querySelector('#acAge'); if (ag) ag.addEventListener('change', function () { ageOk = ag.checked; if (ageOk && msg === AGE_MSG) { msg = ''; var er = root.querySelector('.ac-err'); if (er) er.textContent = ''; } });
     var hn = root.querySelector('#acHint'), ui = root.querySelector('#acUser');
@@ -940,6 +951,11 @@
   function act(a) {
     if (busy && a !== 'close') return;
     if (a === 'close') { if (!busy) close(); return; }
+    if (a === 'beta') { view = 'beta'; VB.BetaKey.start(function () { if (view === 'beta' && root && !root.hidden) render(); }); render(); return; }
+    if (view === 'beta') {
+      if (VB.BetaKey.act(a === 'bkSubmit' ? 'submit' : a, root, function () { if (view === 'beta') render(); }) === 'back') { view = 'in'; render(); }
+      return;
+    }
     if (a === 'tabIn' || a === 'tabNew') { tab = a === 'tabNew' ? 'new' : 'in'; msg = ''; render(); focusFirst(); return; }
     if ((a === 'submit' || a === 'google') && tab === 'new' && view === 'enter' && !acc && !ageOk) { msg = AGE_MSG; render(); var ab = root.querySelector('#acAge'); if (ab) { try { ab.focus(); } catch (e) { } } return; }
     if (a === 'submit') {
@@ -1063,6 +1079,7 @@
     // ONLINE (especialista net, js/netroom.js / js/netlobby.js): token de la sesión para las salas de Firestore (rooms/…). netInfo
     // nunca da el correo: user solo es el nombre de usuario de las cuentas «usuario y contraseña» (las de correo y Google dan '').
     netAuth: function () { if (!acc) return Promise.reject(err('unauthenticated')); return token().then(function (t) { return { uid: acc.uid, token: t }; }); },
+    toast: function (m) { toast(m); },   // js/betakey.js
     netInfo: function () { return acc ? { uid: acc.uid, kind: acc.kind || 'user', user: acc.kind === 'user' || !acc.kind ? acc.user : '' } : null; },
     FS_BASE: FS,
     // pruebas (tools/cuentatest.js): entrar sin la interfaz y borrar la cuenta al acabar
