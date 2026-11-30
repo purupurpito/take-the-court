@@ -145,7 +145,8 @@
     'background:var(--sp-cream);color:var(--sp-ink);box-shadow:0 0 0 3px #000,4px 5px 0 3px #000}',
     '#install .ix-steps svg{width:100%;max-width:112px;height:auto;max-height:32vh}',
     '#install .ix-n{position:absolute;left:-8px;top:-10px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--sp-gold);color:var(--sp-ink);',
-    'font:400 16px/1 var(--sp-pop);box-shadow:0 0 0 3px var(--sp-ink),2px 3px 0 3px var(--sp-ink)}',
+    // (revisión de menús 30-nov-2026) con la letra condensada a peso 400 el «1» salía como un palo: el número va en la letra de texto, gruesa
+    'font:800 16px/1 var(--sp-ui);box-shadow:0 0 0 3px var(--sp-ink),2px 3px 0 3px var(--sp-ink)}',
     '#install .ix-steps p{margin:0;font:600 13px/1.38 var(--sp-ui);text-align:center;color:var(--sp-ink)}',
     '#install .ix-steps b{color:var(--sp-ink);background:linear-gradient(transparent 55%,rgba(255,203,61,.75) 55%)}',
     '#install .ix-acts{position:sticky;bottom:-16px;z-index:2;display:flex;flex-wrap:wrap;gap:12px 14px;justify-content:flex-end;align-items:center;margin:10px -22px -16px;padding:12px 22px 16px;',

@@ -4224,6 +4224,9 @@ html.sp-kb [data-kb-hide]{display:none!important}
 /* pie: perfil y versión abajo a la derecha; la versión, solo en la portada */
 :root.ph:not(#_):not(#_):not(#_) #menu.mj.sp-full .menu-foot{left:auto;right:var(--ph-g);bottom:var(--ph-gb);gap:var(--ph-hit-gap);align-items:center}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full[data-page]:not([data-page="main"]) .menu-foot #btnVer,:root.ph:not(#_):not(#_):not(#_) #menu.sp-full[data-page]:not([data-page="main"]) .menu-foot #btnLegal{display:none}
+/* revisión de menús 30-nov-2026: Cuenta, Instalar y la ayuda de la app se abren ENCIMA de la portada (sin cambiar data-page) y el pie
+   (Legal, versión) asomaba suelto junto a la hoja; se esconde mientras haya una hoja abierta, en todos los tamaños */
+:root:has(#account:not([hidden])) #menu .menu-foot,:root:has(#install:not([hidden])) #menu .menu-foot,:root:has(#inappHelp:not([hidden])) #menu .menu-foot{visibility:hidden}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full .menu-foot .ver{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:0 8px;font-size:var(--ph-cap);color:var(--sp-cream);
   text-shadow:1.5px 1.5px 0 var(--sp-ink),-1px -1px 0 var(--sp-ink),1px -1px 0 var(--sp-ink),-1px 1px 0 var(--sp-ink)}
 :root.ph:not(#_):not(#_):not(#_) #btnProf.pf-chip{height:44px;padding:0 14px 0 5px;font-size:var(--ph-label)}
@@ -5743,9 +5746,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-s .pf-si{width:30px;height:30px}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-s.off .pf-si{width:22px;height:22px}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-s .pf-sn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;hyphens:auto}
-/* (bloqueadas: tinta opaca y crema al 80 %, no gris translúcido sobre la pista) */
-:root.ph:not(#_):not(#_):not(#_) #menu .pf-s.off{background:var(--sp-ink);color:rgba(255,244,220,.8)}
-:root.ph:not(#_):not(#_):not(#_) #menu .pf-s.off .pf-si{color:rgba(255,244,220,.7)}
+/* (bloqueadas: tinta opaca y crema al 80 %, no gris translúcido sobre la pista; revisión de menús 30-nov-2026: también en vertical, donde
+   salían baldosas grises rayadas que parecían deshabilitadas por error, y con un borde discontinuo crema de «hueco por llenar») */
+:root:is(.ph,.pv):not(#_):not(#_):not(#_) #menu .pf-s.off{background:var(--sp-ink);color:rgba(255,244,220,.8);outline:1.5px dashed rgba(255,244,220,.45);outline-offset:-5px}
+:root:is(.ph,.pv):not(#_):not(#_):not(#_) #menu .pf-s.off .pf-si{color:rgba(255,244,220,.7)}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-foot{min-height:44px;gap:12px;padding:0}
 :root.ph:not(#_):not(#_):not(#_) #menu #pfFoot{flex:0 1 auto;font-size:var(--ph-body);line-height:1.25;background:var(--sp-ink);padding:4px 10px;border-radius:8px;text-shadow:none}
 /* avisos (VB.Splat.toast) en el móvil: de uno en uno (el más nuevo), 44 px de toque, y en Perfil abajo a la derecha (no tapan
@@ -7261,6 +7265,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu #mpLook .mp-head{min-height:44px;height:44px}
 :root.ph:not(#_):not(#_):not(#_) #menu #mpLook .mp-head .mp-t{display:none}
 :root.ph:not(#_):not(#_):not(#_) #menu #mpLook .lk-tchip{margin-left:6px}
+/* revisión de menús 30-nov-2026: el chip de la pieza («PELO») era una pastilla oro igual que la de jugador elegida y se leía como una
+   opción más; ahora es el título de la pantalla: letra de rótulo crema con contorno tinta, sin pastilla, y aire antes de los jugadores */
+:root.ph:not(#_):not(#_):not(#_) #menu #mpLook .lk-tchip{background:none;box-shadow:none;padding:0;margin:0 14px 0 10px;--sp-chs:20px;color:var(--sp-cream);letter-spacing:.02em;
+  text-shadow:2px 2px 0 var(--sp-ink),-1px -1px 0 var(--sp-ink),1px -1px 0 var(--sp-ink),-1px 1px 0 var(--sp-ink)}
 :root.ph:not(#_):not(#_):not(#_) #menu #mpLook .lk-top{justify-content:flex-end;min-width:0;gap:8px}
 :root.ph:not(#_):not(#_):not(#_) #menu #mpLook .lk-sx{display:none}
 :root.ph:not(#_):not(#_):not(#_) #menu #mpLook #lkGrid{grid-column:1/-1}
@@ -7290,9 +7298,11 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 /* ---- PERFIL (#mpProf): el raíl empieza arriba (sin «PERFIL» encima) y, a su derecha, una franja de 44: ‹ · nivel y XP en tira · «Vitrina»
    con sus 3 huecos. Pestañas de una línea («Vestuario 6/91», el contador como chip) de 40-44 con 4 de hueco; rejilla de 4 columnas
    (6 a .ph-w) de baldosas de 64-80; «Elige un hueco…» como texto vacío del pie; avisos arriba en el centro ---- */
-:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpProf{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:44px auto minmax(0,1fr) auto;grid-template-areas:"rail head top" "rail ro ro" "rail grid grid" "rail foot foot";gap:6px 10px}
-:root.ph:not(#_):not(#_):not(#_) #menu #mpProf .mp-head{min-height:44px;height:44px;margin:0;padding:0}
-:root.ph:not(#_):not(#_):not(#_) #menu #mpProf .mp-head .mp-tt{display:none}
+/* (revisión de menús 30-nov-2026) Volver quedaba flotando en medio, a la derecha del raíl, y sin título: ahora ‹ y «Perfil» van en la
+   esquina, encima del raíl, como en el resto de pantallas; nivel/XP y la Vitrina siguen a su derecha */
+:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpProf{grid-template-columns:auto minmax(0,1fr);grid-template-rows:44px auto minmax(0,1fr) auto;grid-template-areas:"head top" "rail ro" "rail grid" "rail foot";gap:6px 10px}
+:root.ph:not(#_):not(#_):not(#_) #menu #mpProf .mp-head{min-height:44px;height:44px;margin:0;padding:0;min-width:0}
+:root.ph:not(#_):not(#_):not(#_) #menu #mpProf .mp-head .mp-tt{display:flex;align-items:center;min-width:0;--sp-hs:var(--ph-head);white-space:nowrap}
 :root.ph:not(#_):not(#_):not(#_) #menu #mpProf .pf-top{gap:10px;height:44px;align-items:center;justify-content:space-between}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-card.sp-ticket{min-height:44px;height:44px;max-width:300px;padding:0 14px 0 4px;align-items:center;align-content:center}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-card.sp-ticket>.sp-tail,:root.ph:not(#_):not(#_):not(#_) #menu .pf-card.sp-ticket::after{display:none}
@@ -7310,6 +7320,12 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu #pfTabs.sp-vtabs .tab{flex-wrap:nowrap;align-items:center;min-height:44px;height:44px;padding:0 8px 0 11px;gap:6px;white-space:nowrap;line-height:1.1}
 :root.ph:not(#_):not(#_):not(#_) #menu #pfTabs.sp-vtabs .tab .tb-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 :root.ph:not(#_):not(#_):not(#_) #menu #pfTabs.sp-vtabs .tab .tb-b{flex:none;margin:0;padding:1px 6px;font-size:var(--ph-micro)}
+/* (revisión de menús 30-nov-2026) el raíl no cabe entero (8 pestañas de 44 con 8 de hueco) y el desvanecido de abajo solo tapaba hueco:
+   una flecha de tinta avisa de que hay más pestañas; se va sola al llegar al final o cuando caben todas (sin .sp-more) */
+:root.ph:not(#_):not(#_):not(#_) #menu #pfTabs.sp-vtabs{position:relative}
+:root.ph:not(#_):not(#_):not(#_) #menu #pfTabs.sp-vtabs:has(>.tb-row.sp-more)::after{content:"";position:absolute;left:50%;bottom:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;pointer-events:none;z-index:3;
+  background:var(--sp-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9.5l6 6 6-6' fill='none' stroke='%23fff4dc' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px 18px no-repeat;
+  box-shadow:0 0 0 2px var(--sp-cream),2px 3px 0 2px var(--sp-ink)}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;gap:12px 10px;padding:6px 12px 16px 8px}
 :root.ph.ph-w:not(#_):not(#_):not(#_) #menu .pf-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 :root.ph:not(#_):not(#_):not(#_) #menu .pf-s{min-height:72px;padding:8px 4px 6px;gap:4px;font-size:13px;line-height:1.12}
@@ -7332,7 +7348,8 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_):has(#mpProf:not([hidden])):has(#spToasts>.sp-toast) #pfFoot{visibility:visible}
 /* Cuaderno: pictogramas de 28; con una regla elegida (pf-rule) el detalle va en una hoja a la derecha (~40 %) y no tapa la rejilla */
 :root.ph:not(#_):not(#_):not(#_) #menu #mpProf .pf-grid:has(.pf-s[data-aid^="sen:"]) .pf-si{width:28px;height:28px}
-:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule){grid-template-columns:auto auto minmax(0,1fr) minmax(0,40%);grid-template-areas:"rail head top top" "rail ro ro ro" "rail grid grid foot" "rail grid grid foot"}
+/* (revisión de menús 30-nov-2026: con una regla del Cuaderno elegida, la cabecera también encima del raíl) */
+:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule){grid-template-columns:auto minmax(0,1fr) minmax(0,40%);grid-template-areas:"head top top" "rail ro ro" "rail grid foot" "rail grid foot"}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule) .pf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 :root.ph.ph-w:not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule) .pf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 :root.ph:not(#_):not(#_):not(#_) #menu #mpProf:has(#pfFoot.pf-rule) .pf-foot{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;align-self:start;max-height:100%;overflow-y:auto}
@@ -7692,7 +7709,7 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_):not(#_) #menu #pfFoot.pf-empty{justify-self:start;width:max-content;max-width:100%;padding:4px 12px;border-radius:10px 12px 9px 11px;background:rgba(21,16,42,.88);font-style:normal;color:var(--sp-cream);text-shadow:none}
 :root.ph:not(#_):not(#_):not(#_):not(#_) #menu .pf-s{padding-left:2px;padding-right:2px}
 :root.ph:not(#_):not(#_):not(#_):not(#_) #menu .pf-s .pf-sn{letter-spacing:-.01em;overflow-wrap:normal;word-break:normal}
-:root.ph:not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule){grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"rail head top" "rail ro ro" "rail grid grid" "rail foot foot"}
+:root.ph:not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule){grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head top" "rail ro" "rail grid" "rail foot"}   /* (revisión de menús 30-nov-2026: cabecera encima del raíl) */
 :root.ph:not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule) .pf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 :root.ph.ph-w:not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpProf:has(#pfFoot.pf-rule) .pf-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 :root.ph:not(#_):not(#_):not(#_):not(#_) #menu #mpProf:has(#pfFoot.pf-rule) .pf-foot{flex-direction:row;align-items:center;gap:12px;align-self:stretch;max-height:none;overflow:visible}
@@ -8206,6 +8223,9 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="tut"] .pn-head .pn-ph:empty{display:none}
 /* hojas que se desplazan: lo que queda, con degradado y flecha (el de los paneles) */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn:is([data-pn="tut"],[data-pn="squad"],[data-pn="about"],[data-pn="fb"],[data-pn="set"],[data-pn="ctl"]) .sp-scroll{flex:1 1 auto;min-height:0;margin:0}
+/* revisión de menús 30-nov-2026: en Jugadores la caja de stats crecía hasta abajo con ~180 px vacíos; mide lo que su contenido (y sigue
+   pudiendo encoger y desplazarse). El resto de paneles de la lista se quedan estirados porque llevan su barra o su «Vale» abajo */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="squad"] .sp-scroll{flex:0 1 auto}
 
 /* ---- CÓMO SE JUEGA: la tarjeta ocupa lo que queda; barra fija abajo [‹ redondo de 56][SIGUIENTE] con los puntos encima ---- */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #tutBody{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px 14px 16px}
@@ -8586,6 +8606,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #mpLook .lk-foot .sp-btn{width:44px;height:44px;min-width:44px;min-height:44px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #lkSpin .lk-rot{position:fixed;z-index:3;left:var(--pv-g);right:auto;top:calc(var(--lky,38dvh) + 4px);bottom:auto;display:flex;flex-direction:row;gap:8px;transform:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #lkSpin .lk-rot .sp-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+/* revisión de menús 30-nov-2026: la fila sobre el muñeco eran 6 botones de 4 colores. Como en apaisado, en táctil solo queda «Dar la
+   vuelta» (girar ya se hace arrastrando) y «Al azar» pasa a tinta: «Probar» es el único acento */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #app.is-touch #lkSpin .lk-rot .sp-btn:not(.lk-turn){display:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #mpLook .lk-foot [data-lkf="rand"]{--sp-c:var(--sp-ink);--sp-tc:var(--sp-cream);--sp-d:var(--sp-kit);--sp-icc:var(--sp-gold);--sp-cf:var(--sp-gold);--sp-tcf:var(--sp-ink);--sp-icf:var(--sp-ink)}
 :root.pv #lkSpin{--lky:38dvh}
 /* lista: una línea por pieza «Etiqueta · Valor» (13 dorada / 15) con flechas de 44, sin el contador «▦ 32»; ocupa lo que queda */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #mpLook #lkHelp{flex:none;font-size:13px}

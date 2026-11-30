@@ -718,17 +718,17 @@
     PP + '#account .ac-c1 .ac-row2 .sp-btn{--sp-h:44px;min-height:44px;--sp-fs:var(--ph-label);--sp-px:16px}',
     PP + '#account .ac-c1 .ac-row2 .sp-btn>.sp-blob .sp-f circle{display:none}',
     PP + '#account .ac-two .ac-c2 .ac-quiet{margin-top:auto;align-self:flex-start}',
+    // (revisión de menús 30-nov-2026) la gota de «Probar la beta» caía sobre «Borrar la cuenta» (el margin-top:auto vale 0 sin alto de
+    // sobra): sin gota en esa mancha y un hueco fijo debajo que el auto no anula
+    PP + '#account .ac-two .ac-c2 .ac-beta{margin-bottom:12px}',
+    PP + '#account .ac-c2 .ac-beta>.sp-blob .sp-f circle{display:none}',
     PP + '#account .ac-user{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px}',
     PP + '#account .ac-user>span:nth-child(2){min-width:0}',
-    PP + '#account .ac-user .ac-syncb{margin-left:0}',
-    // (ronda final: «↻ Sincronizar» como píldora de 44 con su palabra, junto a Cerrar sesión; en la tarjeta del nombre partía «jugador / a7»)
-    PP + '#account .ac-c1 .ac-row2 .ac-syncb{width:auto;min-width:44px;margin:0;padding:0 16px 0 12px;display:inline-flex;align-items:center;gap:8px;border-radius:14px 18px 13px 17px/16px 13px 18px 14px;font:700 var(--ph-label)/1 var(--sp-ui);white-space:nowrap}',
     PP + '#account .ac-user b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}',
     PP + '#account .ac-user .ac-sync{white-space:nowrap}',
-    PP + '#account .ac-syncb{flex:none;margin-left:auto;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--sp-kit,#ff5a2c);color:var(--sp-ink);box-shadow:0 0 0 2.5px var(--sp-ink),2px 3px 0 2.5px var(--sp-ink);cursor:pointer}',
-    PP + '#account .ac-syncb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}',
-    PP + '#account .ac-syncb:disabled{opacity:.5}',
-    'body #account .ac-syncb:focus-visible{outline:2.5px solid var(--sp-gold);outline-offset:3px}',
+    // (revisión de menús 30-nov-2026) «Sincronizar» es una mancha spb() como Cerrar sesión y Probar la beta, no un botón a mano con
+    // otro estilo; aquí solo queda el icono dentro del texto de la mancha (apaisado y vertical)
+    PP + '#account .ac-row2 .sp-t svg,' + PV + '#account .ac-row2 .sp-t svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:8px}',
     PP + '#account .ac-two .ac-sheet:has(.ac-del) .ac-c2{grid-column:1/-1;padding-right:0;min-height:0}',
     PP + '#account .ac-two .ac-sheet:has(.ac-del) .ac-c1{padding-bottom:10px;max-width:min(100%,420px)}',
     // — móvil en VERTICAL (ronda 2, paneles-v; notes/movil-aire.md §8.4 y §8.6.8): hoja a pantalla casi completa anclada abajo, velo opaco
@@ -736,7 +736,10 @@
     // acción principal abajo a todo el ancho con la barra de gestos. Con sesión: Sincronizar principal, Cerrar sesión secundaria y «Borrar
     // la cuenta» como enlace al final. Borrar: «No, volver» y «Sí, borrar la cuenta» apilados (primero el seguro)
     PV + '#account{align-items:flex-end;justify-content:center;padding:calc(var(--pv-gt) + 24px) 0 0;background:rgba(10,6,24,.7)}',
-    PV + '#account .ac-wrap,' + PV + '#account .ac-wrap.ac-two{width:100%;max-width:none;height:calc(100dvh - var(--pv-gt) - 24px);max-height:none}',
+    // (revisión de menús 30-nov-2026) la hoja mide lo que su contenido, con tope de la pantalla casi completa (antes siempre a tope y
+    // con 300-400 px de morado vacío); la propia hoja lleva el tope para desplazarse por dentro cuando es larga (Crear cuenta)
+    PV + '#account .ac-wrap,' + PV + '#account .ac-wrap.ac-two{width:100%;max-width:none;height:auto;max-height:calc(100dvh - var(--pv-gt) - 24px)}',
+    PV + '#account .ac-sheet{max-height:calc(100dvh - var(--pv-gt) - 24px);box-sizing:border-box}',
     PV + '#account .ac-sheet{display:flex;flex-direction:column;padding:18px var(--pv-g) 0;border-radius:20px 20px 0 0;background:#1b1534;box-shadow:0 -2px 0 rgba(255,244,220,.18)}',
     PV + '#account .ac-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     PV + '#account .ac-x{position:absolute;top:12px;right:12px;z-index:3;width:44px;--sp-h:44px;--sp-px:0}',
@@ -770,12 +773,9 @@
     PV + '#account .ac-sync::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#1cc4b4;box-shadow:0 0 0 1.5px var(--sp-ink)}',
     PV + '#account .ac-sync.busy::before{background:var(--sp-gold)}' + PV + '#account .ac-sync.err::before{background:#ff6a5a}',
     PV + '#account .ac-row2{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%}',
-    PV + '#account .ac-row2 .ac-syncb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;margin:0;padding:0 16px;border:0;border-radius:16px 20px 15px 19px/18px 15px 20px 16px;background:var(--sp-kit,#ff5a2c);color:var(--sp-ink);' +
-      'box-shadow:0 0 0 2.5px var(--sp-ink),3px 4px 0 2.5px var(--sp-ink);font:400 18px/1 var(--sp-pop);letter-spacing:.03em;text-transform:uppercase;cursor:pointer}',
-    PV + '#account .ac-row2 .ac-syncb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}',
-    PV + '#account .ac-row2 .ac-syncb:disabled{opacity:.55}',
+    PV + '#account .ac-row2 .sp-btn.pri{--sp-h:56px;--sp-fs:18px}',   // (revisión de menús 30-nov-2026) Sincronizar sigue siendo la principal
     PV + '#account .ac-row2 .sp-btn{width:100%;--sp-h:48px;margin:0 0 10px;justify-content:center}',
-    PV + '#account .ac-quiet{margin:auto 0 0;align-self:center;min-height:44px;padding:0 8px;border:0;background:none;color:#ffa3ad;font:700 14px/1.2 var(--sp-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+    PV + '#account .ac-quiet{margin:16px 0 0;align-self:center;min-height:44px;padding:0 8px;border:0;background:none;color:#ffa3ad;font:700 14px/1.2 var(--sp-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
     PV + '#account .ac-del{margin:0 0 4px;padding:12px 14px;border-radius:12px 16px 11px 15px/14px 11px 16px 12px;background:#2a1530;box-shadow:0 0 0 3px var(--sp-danger),3px 4px 0 3px var(--sp-ink)}',
     PV + '#account .ac-del h3{margin:0 0 6px;font:400 20px/1.1 var(--sp-pop);color:#ffb3bc;text-shadow:2px 2px 0 var(--sp-ink)}',
     PV + '#account .ac-del p{margin:0}',
@@ -876,7 +876,7 @@
       h ='<div class="ac-wrap ac-two"><div class="ac-sheet sp-panel"><div class="ac-c1"><h2 class="ac-sr" id="acTitle">Tu cuenta</h2>' +
         '<div class="ac-user"><span class="ac-av" aria-hidden="true">' + esc(acc.user.charAt(0).toUpperCase()) + '</span><span><b>' + esc(acc.user) + '</b><small class="ac-sync' + cls + '">' + esc(st) + '</small></span>' +
         '</div>' +
-        (view === 'del' ? '' : '<div class="ac-row2">' + '<button type="button" class="ac-syncb" data-ac="sync"' + (status === 'busy' ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3"/><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3"/><path d="M17.8 3v4.2h-4.2"/><path d="M6.2 21v-4.2h4.2"/></svg><span>Sincronizar</span></button>' + spb('out', 'Cerrar sesión', 'sp-cream', 1) + '</div>') + '</div><div class="ac-c2">' +
+        (view === 'del' ? '' : '<div class="ac-row2">' + spb('sync', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3"/><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3"/><path d="M17.8 3v4.2h-4.2"/><path d="M6.2 21v-4.2h4.2"/></svg>Sincronizar', 'sp-kit pri', 0, status === 'busy' ? ' disabled' : '') + spb('out', 'Cerrar sesión', 'sp-cream', 1) + '</div>') + '</div><div class="ac-c2">' +
         (view === 'del'
           ? '<div class="ac-del" role="alert"><h3>¿Borrar la cuenta?</h3><p>Se borran la cuenta y todo lo guardado en ella (jugadores, Carreras, perfil, Vestuario, récord y ajustes). No se puede deshacer. Lo de este dispositivo se queda.</p></div>' +
 ''
