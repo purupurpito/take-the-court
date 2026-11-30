@@ -1730,6 +1730,15 @@
       { opacity: 0, transform: 'translate(-50%,-50%) translateY(-30px) scale(.97)' }];
   }
   var STAMP_KF = null, STAMP_KF_RM = [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }];
+  // (30-nov-2026, Ferran: «que el medidor se quede un poco más, como en el NBA la calidad del tiro»): con medidor el sello dura 2 s,
+  // entra en 0,14 s, se queda quieto hasta el 85 % y se funde en el último 15 %
+  var STAMP_KF_LONG = [
+    { opacity: 0, transform: 'translate(-50%,-50%) translateY(6px) scale(.8)' },
+    { opacity: 1, transform: 'translate(-50%,-50%) translateY(-7px) scale(1.07)', offset: 0.07 },
+    { opacity: 1, transform: 'translate(-50%,-50%) translateY(-12px) scale(1)', offset: 0.15 },
+    { opacity: 1, transform: 'translate(-50%,-50%) translateY(-16px) scale(1)', offset: 0.85 },
+    { opacity: 0, transform: 'translate(-50%,-50%) translateY(-22px) scale(.97)' }],
+    STAMP_KF_LONG_RM = [{ opacity: 0 }, { opacity: 1, offset: 0.07 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], STAMP_LONG = 2.0;
   function stampDbg(g) { return ctx.params.stamp === '1' && g && g.autopilot; }
   function sproj(x, y, z, out) {
     VB.toThree(x, y, z, _sv); _sv.project(ctx.camera);
@@ -1820,7 +1829,7 @@
       if (c < bc - 0.01) { bc = c; best = d; }
     }
     stp.ox = STAMP_DIRS[best][0] * STAMP_R; stp.oy = STAMP_DIRS[best][1] * STAMP_R * 0.8;
-    stp.pl = null; stp.wx = e.x; stp.wy = e.y; stp.wz = e.z; stp.t = meter ? 0.92 : 0.62; stp.born = performance.now(); stp.cost = bc; stp.dir = best;
+    stp.pl = null; stp.wx = e.x; stp.wy = e.y; stp.wz = e.z; stp.t = meter ? STAMP_LONG : 0.62; stp.born = performance.now(); stp.cost = bc; stp.dir = best; stp.fz = false; stp.placed = false;
     // salto con impulso (v1.12.0): pipe o remate con impulso (e.mom ≥ 0,5) en el rótulo y la nota debajo. Orden: jugada perfecta, finta,
     // pipe, con impulso (el al filo va en el rótulo del punto)
     var djT = !chainOk && !e.feint && e.kind === 'spike' && e.shot !== 'tip' ? (e.pipe ? '¡Pipe!' : (+e.mom || 0) >= 0.5 ? '¡Con impulso!' : '') : '';
@@ -1839,7 +1848,7 @@
     el.stamp.className = 'on ' + (wt ? 'ms' : pf ? 'pf' : 'gd');
     stampPlace();
     stampKF();
-    try { if (el.stampIn.animate) el.stampIn.animate(rm() ? STAMP_KF_RM : STAMP_KF, { duration: meter ? 900 : 600, easing: 'linear', fill: 'both' }); } catch (er) { }
+    try { if (el.stampIn.animate) el.stampIn.animate(meter ? (rm() ? STAMP_KF_LONG_RM : STAMP_KF_LONG) : (rm() ? STAMP_KF_RM : STAMP_KF), { duration: meter ? Math.round(STAMP_LONG * 1000) : 600, easing: 'linear', fill: 'both' }); } catch (er) { }
   }
   /** 6v6 «¡Pídela!» (sim evento 'ask'): el mismo sello, sobre la cabeza del humano. Aceptado: «¡Aquí!» (el colocador te busca);
    *  fuera de su ventana (sim askOk): «Ahora no» y por qué (zaguero, colocación ya hecha o saque). */
@@ -1851,7 +1860,7 @@
     // (D5: el zaguero que no es líbero sí puede pedir el pipe; si la sim aún no lo admite, el motivo es el fondo. El colocador nunca pide:
     //  el 2º toque es suyo, D3)
     var hint = e.ok ? '' : g.mode === 'serve' ? 'tras el saque' : p.role === 'L' ? 'el líbero no remata' : p.role === 'S' ? (!p.front ? 'en el fondo no rematas' : g.touchTeam === 0 && g.touches === 1 && g.lastPlayer === p ? 'ya han colocado' : 'tú colocas') : (g.touchTeam === 0 && g.touches >= 2) || (VB.Sim.atkPhase && VB.Sim.atkPhase(g, 0)) ? 'ya han colocado' : !p.front ? 'en el fondo no rematas' : 'ya han colocado';
-    stp.pl = p; stp.ox = 0; stp.oy = 0; stp.wx = p.x; stp.wy = p.y; stp.wz = (p.z || 0) + 2.5; stp.t = e.ok ? 0.62 : 0.8; stp.born = performance.now(); stp.cost = 0; stp.dir = 0;
+    stp.pl = p; stp.ox = 0; stp.oy = 0; stp.wx = p.x; stp.wy = p.y; stp.wz = (p.z || 0) + 2.5; stp.t = e.ok ? 0.62 : 0.8; stp.born = performance.now(); stp.cost = 0; stp.fz = false; stp.placed = false; stp.dir = 0;
     el.stampT.textContent = e.ok ? '¡Aquí!' : 'Ahora no';
     el.stampS.textContent = hint; el.stampS.hidden = !hint;
     el.stamp.className = 'on gd';
@@ -1862,10 +1871,14 @@
   var _bp3 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   /** Cada frame mientras vive: sigue al punto del mundo (la cámara se mueve) con su desplazamiento. */
   function stampPlace() {
+    if (stp.fz) return;   // (30-nov-2026) tras un corte de cámara el sello se queda quieto en pantalla hasta fundirse
     if (stp.pl) { stp.wx = stp.pl.x; stp.wy = stp.pl.y; stp.wz = (stp.pl.z || 0) + 2.5; }   // «¡Aquí!» (6v6): sigue al jugador
     var C = sproj(stp.wx, stp.wy, stp.wz, _sp);
-    if (!C.ok) { el.stamp.className = ''; stp.t = 0; return; }
-    stp.x = C.x + stp.ox; stp.y = C.y + stp.oy;
+    if (!C.ok) { if (stp.placed && !stp.pl) { stp.fz = true; return; } el.stamp.className = ''; stp.t = 0; return; }
+    var nx = C.x + stp.ox, ny = C.y + stp.oy;
+    if (stp.placed && !stp.pl && Math.abs(nx - stp.x) + Math.abs(ny - stp.y) > 90) { stp.fz = true; return; }   // corte de cámara
+    stp.placed = true;
+    stp.x = nx; stp.y = ny;
     el.stamp.style.transform = 'translate3d(' + stp.x.toFixed(1) + 'px,' + stp.y.toFixed(1) + 'px,0)';
   }
   function stampTick(rdt) {
@@ -8305,7 +8318,7 @@
     if (!_sv) _sv = new ctx.THREE.Vector3();
     ctx.camera.updateMatrixWorld();
     if (!sproj(x, y, z, _sp).ok) return;
-    stp.pl = null; stp.ox = 0; stp.oy = -46; stp.wx = x; stp.wy = y; stp.wz = z; stp.t = dur; stp.born = performance.now(); stp.cost = 0; stp.dir = 2;
+    stp.pl = null; stp.ox = 0; stp.oy = -46; stp.wx = x; stp.wy = y; stp.wz = z; stp.t = dur; stp.born = performance.now(); stp.cost = 0; stp.fz = false; stp.placed = false; stp.dir = 2;
     el.stampT.textContent = title; el.stampS.textContent = sub || ''; el.stampS.hidden = !sub;
     el.stamp.className = 'on ' + cls;
     stampPlace();
