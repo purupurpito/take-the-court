@@ -3,11 +3,17 @@
   'use strict';
   var VB = window.VB = window.VB || {};
 
-  VB.VERSION = '1.24.0';
-  VB.VERSION_DATE = '2026-11-27';
+  VB.VERSION = '1.24.1';
+  VB.VERSION_DATE = '2026-11-30';
 
   /** Novedades: {v, d:'AAAA-MM-DD', t (título corto), items[] (frases de 90 caracteres como mucho)}. La más nueva primero. */
   VB.CHANGELOG = [
+    {
+      v: '1.24.1', d: '2026-11-30', t: 'Probar la beta',
+      items: [
+        'Probar la beta: pide acceso desde Cuenta y tu Beta Key aparecerá allí.'
+      ]
+    },
     {
       v: '1.24.0', d: '2026-11-27', t: 'Un final al día',
       items: [
