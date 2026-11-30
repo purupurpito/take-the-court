@@ -124,9 +124,6 @@
     if (!bg) return;
     bg.__out = true; el.app.classList.remove('bt-wait');
     var dry = ctx.state !== 'menu' || !!wp.ph;
-    // mosca «DIRECTO» solo cuando se ve la demo (TV D6)
-    var lv = el.menu && el.menu.querySelector('.live');
-    if (lv && lv.animate && !dry) { try { lv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, easing: 'ease-out', fill: 'backwards' }); } catch (e) { } }
     if (dry) { if (bg.parentNode) bg.parentNode.removeChild(bg); bootBg = null; return; }
     bg.style.opacity = '0';
     setTimeout(function () { if (bg.parentNode) bg.parentNode.removeChild(bg); if (bootBg === bg) bootBg = null; }, 650);
@@ -3344,7 +3341,7 @@
   // Vestuario (la clave del retrato) y tras una bajada de la cuenta (VB.UI.refreshMenu); nunca por frame.
   var heroDirty = true, heroOn = false, contOpen = false, crWasOpen = false, nowOn = false, segOn = false;
   // «Seguir el partido» (1.22.0, informe 4.9; js/resume.js): con un partido a medias guardado, #btnSeguir ocupa el sitio del billete
-  // (tapa a «Jugar ya» y a «Continuar carrera», que sigue en Jugar) con el marcador y el set: «18-15 · 2º set». En depuración no sale
+  // (tapa a «Jugar ya» y a «Continuar carrera», que sigue en Jugar) con el marcador y el set: «18-15 | 2º set». En depuración no sale
   // (capturas: &seguir=1 lo deja salir si hay algo guardado)
   function segPeek() { var R = VB.Resume; if (!R || !R.peek || (ctx.debug && ctx.params.seguir !== '1')) return null; try { return R.peek(); } catch (e) { return null; } }
   // «Jugar ya» (1.22.0, informe 4.3): #btnNow solo para quien no ha jugado nunca un partido rápido (récord a 0) y sin Carrera activa; un

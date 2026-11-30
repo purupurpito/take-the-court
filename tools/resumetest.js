@@ -8,7 +8,7 @@
  *     lo que cuentan insignias, retos y la Estadística del partido idéntico. Además: nada antes del primer punto, gameOver borra, otra
  *     versión se descarta, una foto tocada no se aplica, ordinales «1r/2º/3r set», plain/unplain con jugadores.
  *  B) navegador (Chrome headless, perfil nuevo, UNA página; sin depuración): Partido rápido → 2 puntos → make-the-cut.resume con el
- *     marcador → recarga → billete «Seguir el partido a-b · 1r set» (y sin «Jugar ya») → un toque → mismo marcador, armado, la hoja
+ *     marcador → recarga → billete «Seguir el partido a-b | 1r set» (y sin «Jugar ya») → un toque → mismo marcador, armado, la hoja
  *     final con los puntos contados; restaurar en mitad de la pausa del punto (modo 'point') también; salir al menú lo borra; otra
  *     versión no sale; autopilot no se guarda. Carrera (22-nov-2026): guardado desde el primer saque con el candado en la Carrera, pausa
  *     sin «Reiniciar» y con «Salir (se guarda)», salir a la portada con el billete, sin simular, hub bloqueado → «Seguir el partido»
@@ -78,7 +78,7 @@ function partA() {
       C.id + ': guardado al acabar el punto ' + C.at + ' (' + (rec ? rec.sc.score.join('-') + ', ' + R.setLabel(rec.sc.setNo) + ', ' + JSON.stringify(rec).length + ' bytes' : 'nada') + ', modo ' + g.mode + ')');
     if (!rec) continue;
     const pk = R.peek();
-    ok(pk && pk.label === 'Seguir el partido' && pk.sub === g.score[0] + '-' + g.score[1] + ' · ' + (rec.sc.one ? 'set único' : R.setLabel(g.setNo)), C.id + ': portada «' + (pk && pk.label + ' ' + pk.sub) + '»');
+    ok(pk && pk.label === 'Seguir el partido' && pk.sub === g.score[0] + '-' + g.score[1] + ' | ' + (rec.sc.one ? 'set único' : R.setLabel(g.setNo)), C.id + ': portada «' + (pk && pk.label + ' ' + pk.sub) + '»');
     const mods0 = rec.mods;
     // el original sigue: hashes en cada saque y foto en el primero; al final, lo contado por los módulos
     const N = 120 * (C.secs || 150), hA = [], snapA = [];
@@ -416,7 +416,7 @@ function partC() {
     const g = S.createGame({ demo: false, seed: 3, difficulty: 'normal', stats: true });
     S.drainEvents(g, []);
     R.arm(g, { kind: 'career', opts: {}, gOpts: { demo: false, seed: 3, difficulty: 'normal', stats: true }, cm: 'beach|1|league|league|0|0||3' });
-    ok(R.save(g) && !!R.load('career') && R.peek() && R.peek().kind === 'career' && R.peek().sub === '0-0 · 1r set', 'Carrera: se guarda sin puntos jugados (desde el primer saque) y la portada la ofrece («' + (R.peek() && R.peek().sub) + '»)');
+    ok(R.save(g) && !!R.load('career') && R.peek() && R.peek().kind === 'career' && R.peek().sub === '0-0 | 1r set', 'Carrera: se guarda sin puntos jugados (desde el primer saque) y la portada la ofrece («' + (R.peek() && R.peek().sub) + '»)');
     VB.VERSION = 'test-2';
     ok(!R.load('career') && !R.peek() && !!R.raw('career') && R.raw('career').sc.score.length === 2, 'Carrera de otra versión: ni se ofrece ni se retoma, pero se queda (raw) para resolverla desde el marcador');
     VB.VERSION = 'test-1';
@@ -469,7 +469,7 @@ async function partB() {
     ok(await waitFor(pg, READY, 30000), 'recarga: menú');
     await sleep(500);
     const por = await J(pg, "(function(){var b=document.getElementById('btnSeguir'),n=document.getElementById('btnNow'),c=document.getElementById('btnCont');return {vis:!!b&&!b.hidden&&b.offsetParent!==null,txt:b?b.textContent.replace(/\\s+/g,' ').trim():'',now:!!n&&!n.hidden,cont:!!c&&!c.hidden,tk:!!b&&b.classList.contains('sp-ticket')}})()");
-    const sub = saved.sc.score[0] + '-' + saved.sc.score[1] + ' · 1r set';
+    const sub = saved.sc.score[0] + '-' + saved.sc.score[1] + ' | 1r set';
     ok(por.vis && por.tk && por.txt.indexOf('Seguir el partido') >= 0 && por.txt.indexOf(sub) >= 0, 'portada: billete «' + por.txt + '»');
     ok(!por.now && !por.cont, 'sin «Jugar ya» ni «Continuar carrera» a la vez');
     await pg.evalJs("document.getElementById('btnSeguir').click()");

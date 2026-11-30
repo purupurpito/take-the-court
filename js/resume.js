@@ -1,6 +1,6 @@
 /* TAKE THE COURT — js/resume.js  (owner: ui_main)
  * «Retomar el partido» (1.22.0, informe de juegos de vóley 4.9): si el sistema mata el navegador (o cierras la pestaña) a mitad de un
- * partido, al volver la portada ofrece «Seguir el partido 18-15 · 2º set» y el partido sigue EXACTAMENTE donde estaba.
+ * partido, al volver la portada ofrece «Seguir el partido 18-15 | 2º set» y el partido sigue EXACTAMENTE donde estaba.
  *
  *  - Qué se guarda: al terminar cada punto (evento 'point'), al resolverse un challenge ('challengeResult') y al preparar el saque
  *    siguiente ('serveReady'), una foto de la partida (VB.Sim.serialize: el grafo entero de g con g.rng, las estadísticas de la sim, la
@@ -245,7 +245,7 @@
     var r = load(); if (!r) return null;
     if (r.kind === 'career' && !api.CAREER) return null;
     var sc = r.sc, a = sc.score[0] | 0, b = sc.score[1] | 0;
-    var sub = a + '-' + b + ' · ' + (sc.one ? 'set único' : setLabel(sc.setNo));
+    var sub = a + '-' + b + ' | ' + (sc.one ? 'set único' : setLabel(sc.setNo));
     return { kind: r.kind, score: [a, b], sets: sc.sets.slice(), setNo: sc.setNo, one: sc.one, size: sc.size, label: 'Seguir el partido', sub: sub, nc: noCount(r), lost: lost(r) };
   }
   /** Partido rápido: ¿lo retomado ya no cuenta? (cerrado con el punto en juego, o retomado así antes). La Carrera nunca (lost). */

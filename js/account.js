@@ -1036,7 +1036,8 @@
   }
   function isOpen() { return !!(root && !root.hidden); }
 
-  // botón «Cuenta» del menú principal (debajo de «Pantalla completa»; solo en la página principal del menú)
+  // botón «Cuenta» del menú principal: en la fila de arriba a la derecha (#menuTR), a la izquierda de «Pantalla completa»; solo en la
+  // página principal del menú. La fila es un flex de CSS (revisión de menús 30-nov-2026): aquí ya no se calcula ninguna posición
   var btn = null;
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-4 4-5.6 7.5-5.6s6.3 1.6 7.5 5.6"/></svg>';
   function refreshBtn() {
@@ -1049,17 +1050,16 @@
   function placeBtn() {
     if (!btn) return;
     var page = VB.UI && VB.UI.menuPage ? VB.UI.menuPage() : 'main';
-    btn.hidden = page !== 'main' || !!(VB.ctx && VB.ctx.debug);
-    var fsb = document.getElementById('btnFs');
-    if (fsb && !fsb.hidden) btn.style.top = (fsb.offsetTop + fsb.offsetHeight + 8) + 'px'; else btn.style.top = '';
+    var hid = page !== 'main' || !!(VB.ctx && VB.ctx.debug);
+    if (btn.hidden !== hid) btn.hidden = hid;
   }
   function initBtn() {
     var menu = document.getElementById('menu'); if (!menu || btn) return;
     btn = document.createElement('button'); btn.id = 'btnAcc'; btn.className = 'fs-btn'; btn.setAttribute('data-ui', '');
     btn.innerHTML = ICON + '<span>Cuenta</span><i class="ac-dot" aria-hidden="true"></i>';
     btn.addEventListener('click', function (e) { e.stopPropagation(); open(); });
-    var fsb = document.getElementById('btnFs');
-    if (fsb && fsb.parentNode === menu) menu.insertBefore(btn, fsb.nextSibling); else menu.appendChild(btn);
+    var row = document.getElementById('menuTR'), fsb = document.getElementById('btnFs');
+    if (row && fsb && fsb.parentNode === row) row.insertBefore(btn, fsb); else (row || menu).appendChild(btn);
     refreshBtn(); placeBtn(); setInterval(placeBtn, 700);
   }
 

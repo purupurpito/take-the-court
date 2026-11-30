@@ -5661,9 +5661,12 @@
     if (deg === VENUE.floorHue) return;
     VENUE.floorHue = deg; floorOf = ''; floorRepaint();
   }
+  // ángulo inicial del anillo de nubes (revisión de menús 30-nov-2026): con 0 una nube arrancaba justo detrás del logo en el primer plano
+  // de la portada (las nubes salen con semilla fija); 0,29 rad = media separación entre nubes, la deja en el cielo de la derecha
+  var CLOUD0 = 0.29;
   function beachStep() {
     if (BEACH.seaU) BEACH.seaU.uT.value = ctx.time % 3600;
-    if (BEACH.clouds) BEACH.clouds.rotation.y = (ctx.time * 0.0035) % TAU;
+    if (BEACH.clouds) BEACH.clouds.rotation.y = (CLOUD0 + ctx.time * 0.0035) % TAU;
     if (BEACH.gullU) BEACH.gullU.uT.value = ctx.time % 3600;
     if (BEACH.boatU) BEACH.boatU.uT.value = ctx.time % 7200;
   }
