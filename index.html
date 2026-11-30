@@ -6498,8 +6498,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .snd{min-width:0}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .snd .mute{flex:0 0 44px;width:44px;height:44px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .snd .mute::after{inset:0}
-:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .opt-snd .slider.sp-slider{flex:1 1 auto;min-width:0;gap:22px}
-:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .opt-snd .slider.sp-slider .trk{flex:1 1 auto;min-width:56px;width:auto}
+/* revisión de menús 30-nov-2026: la barra de General se encogía a 56 (width:auto sin contenido); ahora mide como las demás
+   (mismo clamp y mismo hueco, empieza y acaba en la misma x) y solo cede si no cabe */
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .opt-snd .slider.sp-slider{flex:1 1 auto;min-width:0;gap:18px}
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .opt-snd .slider.sp-slider .trk{flex:0 1 auto;min-width:56px;width:clamp(96px,17vw,170px)}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .opt.opt-kit:has(.seg.kit){grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "c";row-gap:4px;padding-right:12px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .opt.opt-kit>span:first-child{grid-area:l;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;min-width:0}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .opt.opt-kit>span:first-child>small{flex:1 1 0;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:clip;display:block;-webkit-line-clamp:none}
@@ -6584,14 +6586,15 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav .dots{display:none}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav #btnTutPrev{margin-right:auto;min-height:48px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav #btnTutNext{--sp-ph:clamp(56px,40px + 2.9vw,64px);min-width:clamp(190px,30vw,280px);max-width:60%}
-/* ACERCA DE: lectura a 14–16 px; «Versiones anteriores» a lo ancho; «Entendido» abajo a la derecha */
+/* ACERCA DE: lectura a 14–16 px; «Versiones anteriores» pastilla corta, como en vertical (revisión de menús 30-nov-2026: a lo ancho era
+   una losa morada); «Entendido» abajo a la derecha */
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab{gap:12px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab .ab-k{font-size:var(--ph-cap)}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab .card{padding:10px 14px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab .card h3{font-size:var(--ph-head)}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab .card h3 small{font-size:var(--ph-cap)}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab .card :is(ul,p){font-size:var(--ph-body);line-height:1.45}
-:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab .ab-tg.sp-pill{align-self:stretch;min-height:44px;margin:4px 2px;--sp-fs:var(--ph-label)}
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab .ab-tg.sp-pill{align-self:flex-start;min-height:44px;margin:4px 0 4px 4px;--sp-fs:var(--ph-label)}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .ab :is(.ab-note,.lic){font-size:var(--ph-label);line-height:1.4}
 /* PRIMER PARTIDO: la píldora en la fila de las pestañas (no tapa Volver); el parche abajo, «Jugar ya» encima */
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .first-lead{grid-area:strip;margin:0 0 var(--ph-s3);padding-left:4px}
@@ -6931,18 +6934,24 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #abBody.ab-cr :is(.ab-note,.ab-build){margin:10px 4px 0;color:var(--sp-cream)}
 /* ---- OPINIONES: tipo (Sugerencia | Bug) en la franja, sin título; el cuadro crece con la hoja (sin desplazar el panel); Enviar en una
    columna de 140 a la derecha, sin Cancelar (sale con ‹ o Esc); «Se adjunta…» tras la «i» de esa columna; contador solo cerca del límite ---- */
-:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb:not([hidden]){grid-template:"body dock" minmax(0,1fr) / minmax(0,1fr) 140px;column-gap:12px}
+/* revisión de menús 30-nov-2026: la columna «i»/Enviar quedaba fuera de la tinta, suelta sobre la pista; ahora va en una fila bajo el cuadro
+   («i» a la izquierda, Enviar a la derecha) */
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb:not([hidden]){grid-template:"body" minmax(0,1fr) "dock" auto / minmax(0,1fr);row-gap:10px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb>.fb{grid-area:body;display:flex;flex-direction:column;overflow:hidden}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb>.fb.fb-done{overflow-y:auto}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-t{flex:1 1 auto;min-height:96px;height:auto}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-att{display:none}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-n:not(.near){display:none}
-:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot{grid-area:dock;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:12px;margin:0;padding:0 0 2px}
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot{grid-area:dock;flex-direction:row;align-items:center;justify-content:flex-end;gap:var(--ph-hit-gap);margin:0;padding:0 0 2px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot #fbCancel{display:none}
-:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot>.sp-btn{width:100%;min-height:var(--ph-cta-h);--sp-h:var(--ph-cta-h)}
-:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-attq.sp-q{align-self:flex-end;position:relative;width:44px;height:44px;min-width:44px;font:700 17px/1 var(--sp-ui);text-transform:none}
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot>.sp-btn{width:auto;min-width:140px;min-height:var(--ph-cta-h);--sp-h:var(--ph-cta-h)}
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-attq.sp-q{align-self:center;margin-right:auto;position:relative;width:44px;height:44px;min-width:44px;font:700 17px/1 var(--sp-ui);text-transform:none}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-where{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}
 :root.ph.sp-kb:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="fb"] .fb-kind{display:none}
+/* revisión de menús 30-nov-2026: con el teclado abierto o a .ph-s (alto ≤ 345) no sobra alto para la fila de abajo: Enviar vuelve a su columna junto al cuadro */
+:root.ph:is(.sp-kb,.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb:not([hidden]){grid-template:"body dock" minmax(0,1fr) / minmax(0,1fr) 140px;column-gap:12px}
+:root.ph:is(.sp-kb,.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot{flex-direction:column;align-items:stretch;justify-content:flex-end}
+:root.ph:is(.sp-kb,.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot>.sp-btn{width:100%;min-width:0}
 /* ---- PRIMER PARTIDO: sin la ficha «6 pasos, 1 minuto»; «Jugar ya» a la izquierda de «Ver cómo se juega», en la misma fila de abajo ---- */
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="first"]>.sheet{width:min(560px,var(--ph-ffw))}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .first-lead{display:none}
@@ -7121,6 +7130,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"]>.sheet{width:min(var(--ph-ffw),max(72vw,560px))}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] .pn-head.ph-bar{padding:0 0 0 calc(var(--set-rw) + var(--ph-s3));margin:0 0 6px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] .pn-head.ph-bar>.pn-tt{display:none}
+/* revisión de menús 30-nov-2026: el ‹ solo en la franja parecía caído; la franja lleva el título AJUSTES en su cinta (no el apartado,
+   que ya lo dice la pestaña del raíl). Solo apaisado normal: a .ph-s las pestañas ocupan la franja */
+:root.ph:not(.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] .pn-head.ph-bar>.pn-tt{display:flex;align-items:center;margin-left:var(--ph-s3)}
+:root.ph:not(.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] .pn-head.ph-bar>.pn-tt>.sp-k{display:none}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] #setTabs.sp-vtabs{width:var(--set-rw);margin:calc(-1 * var(--ph-bar) - 6px) var(--ph-s3) 0 0}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] #setTabs.sp-vtabs .tb-row{gap:8px;padding:0 6px 2px 3px;justify-content:flex-start}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] #setTabs.sp-vtabs .tab{height:44px;min-height:44px;padding:0 8px 0 11px;white-space:nowrap}
@@ -8200,8 +8213,13 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-fig{align-self:center;width:min(100%,calc(30dvh * 16 / 11));max-height:none;aspect-ratio:16/11;margin:8px 8px 14px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-fig[hidden]{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-step{margin-top:0;font-size:13px}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav{flex:none;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-areas:"more more" "dots dots" "prev next";align-items:center;gap:8px 12px;margin:0;padding:0}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav .tut-more{grid-area:more;order:0;min-height:44px;margin:0;font-size:13px}
+/* revisión de menús 30-nov-2026: el paso se decía tres veces (chapa, «PASO 1 DE 6» y puntos); queda solo la chapa dorada de la cabecera */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="tut"] .tut-step{display:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="tut"] .tut-nav .dots{display:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav{flex:none;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-areas:"more more" "prev next";align-items:center;gap:8px 12px;margin:0;padding:0}
+/* revisión de menús 30-nov-2026: «Más detalle» era una losa a todo el ancho con la «i» sin círculo; pastilla corta centrada, como en apaisado */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav .tut-more{grid-area:more;order:0;justify-self:center;flex:none;width:auto;min-height:44px;margin:0;padding:2px 10px 2px 14px;gap:6px;white-space:nowrap;font-size:13px}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-more.sp-pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--sp-gold);color:var(--sp-ink);font:700 13px/1 var(--sp-ui);text-transform:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav .tut-more[hidden]{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav .dots{grid-area:dots;order:0;display:flex;justify-content:center;margin:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav #btnTutNext{grid-area:next;width:auto;min-width:0;max-width:none;--sp-ph:60px;--sp-pt:clamp(20px,6.4vw,26px)}
@@ -8211,6 +8229,9 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav #btnTutPrev .sp-ic{display:block;width:22px;height:22px;margin:0 0 0 -2px;--sp-is:22px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav #btnTutPrev .sp-ic svg{width:22px;height:22px;fill:currentColor}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav #btnTutPrev:is(.kf,:focus-visible){outline:none;background:var(--sp-gold);color:var(--sp-ink)}
+/* revisión de menús 30-nov-2026: en el paso 1 el ‹ invisible dejaba un hueco a la izquierda de SIGUIENTE; fuera y SIGUIENTE a todo el ancho */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav #btnTutPrev:disabled{display:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav:has(#btnTutPrev:disabled) #btnTutNext{grid-column:1/-1}
 /* paso 6: reglas en 1 columna por debajo de 400 px (2 desde 400) */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #tutText .faults{grid-template-columns:minmax(0,1fr);gap:8px}
 @media (min-width:400px){:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #tutText .faults{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -8254,13 +8275,13 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .sq-attrs .sq-r>span:first-child small{font-size:13px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .sq-note{font-size:13px}
 
-/* ---- ACERCA DE: pestañas Novedades | Créditos, el texto a 13 y ENTENDIDO abajo a todo el ancho ---- */
+/* ---- ACERCA DE: pestañas Novedades | Créditos y el texto a 13; sin botón abajo (se sale con ‹, como en apaisado) ---- */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] #abTabs .tb-k{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] #abBody{font-size:15px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] #abBody :is(small,.ab-k,h3 small,li,p){font-size:max(13px,1em)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] #abBody .ab-k{font-size:13px}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] .ab-foot{flex:none;display:flex;margin:0;padding:0}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] .ab-foot #btnAbOk{flex:1 1 100%;width:100%;min-height:var(--pv-cta-h);--sp-h:var(--pv-cta-h);justify-content:center}
+/* revisión de menús 30-nov-2026: «Vale» era una mancha estirada a todo el ancho y repetía el ‹; fuera, el panel gana ~70 px */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] .ab-foot{display:none}
 
 /* ---- OPINIONES: sin atajos de teclado; chips de «¿Dónde pasó?» en rejilla de 3; Cancelar y Enviar, dos botones iguales abajo ---- */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-kind{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
@@ -8434,8 +8455,11 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .pn-tt>.pn-sec{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="set"] .pn-tt>.pn-sec{display:block}
 /* franja opaca de la cabecera a las pestañas (el 3D no se lee detrás) */
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn:is([data-pn="set"],[data-pn="ctl"]) .pn-head{background:var(--sp-ink)}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn:is([data-pn="set"],[data-pn="ctl"],[data-pn="about"],[data-pn="fb"]) .pn-head{background:var(--sp-ink)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn :is(#setTabs,#ctlTabs){flex:none;margin:-12px calc(-1 * var(--pv-g)) -4px;padding:2px var(--pv-g) 12px;background:linear-gradient(var(--sp-ink) calc(100% - 12px),rgba(21,16,42,0));position:relative;z-index:3}
+/* revisión de menús 30-nov-2026: Acerca y Opiniones tenían las pestañas flotando sobre la grada; misma banda de tinta que Ajustes y Controles
+   (regla aparte para no subir la especificidad de la de arriba) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn :is(#abTabs,#pnFb>.fb-kind){flex:none;margin:-12px calc(-1 * var(--pv-g)) -4px;padding:2px var(--pv-g) 12px;background:linear-gradient(var(--sp-ink) calc(100% - 12px),rgba(21,16,42,0));position:relative;z-index:3}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #setTabs .tb-k{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #setTabs .tb-row{display:flex;flex-direction:row;justify-content:space-between;gap:2px;margin:0;padding:2px 4px 4px;overflow:visible;-webkit-mask:none;mask:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #setTabs .tab{flex:0 0 44px;width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;--sp-tbh:44px;padding:0;justify-content:center;align-items:center;gap:0}
@@ -8484,10 +8508,13 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 /* ================= CONTROLES: Táctil | Teclado | Mando como segmentado a todo el ancho («en uso» en chapa); Teclado y Mando en una
    columna (subtítulo a 13 debajo del rótulo, teclas de 40); Táctil en tarjetas: nombre + botones arriba y la descripción ENTERA debajo ===== */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tb-k{display:none}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tb-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:10px 2px 0;overflow:visible;-webkit-mask:none;mask:none}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tb-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:6px 2px 0;overflow:visible;-webkit-mask:none;mask:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tab{position:relative;min-width:0;width:auto;height:44px;min-height:44px;--sp-tbh:44px;--sp-tbs:14px;padding:0 6px;justify-content:center}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tab .tb-t{white-space:nowrap;overflow:visible;text-overflow:clip}
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tab .tb-b{position:absolute;top:-9px;right:-2px;margin:0;padding:1px 6px;font-size:12px;line-height:1.2;transform:rotate(3deg)}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tab .tb-b{position:absolute;top:-7px;right:-2px;margin:0;padding:1px 6px;font-size:12px;line-height:1.2;transform:rotate(3deg)}
+/* revisión de menús 30-nov-2026: «EN USO» en la pestaña elegida era texto dorado suelto (tinta sobre la banda de tinta); siempre la misma
+   chapa verde agua, esté elegida o no, y la fila reserva menos hueco encima (6 en vez de 10) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #ctlTabs .tab.on .tb-b{background:var(--sp-teal);color:var(--sp-ink);box-shadow:0 0 0 1.5px var(--sp-ink)}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="ctl"] .ctl-sheet{max-height:none;padding:10px 10px 12px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="ctl"] :is(.ctl-note,.ctl-fixed,.ctl-msg){font-size:13px;line-height:1.4}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .ctl.kb{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
