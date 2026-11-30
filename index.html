@@ -3995,6 +3995,9 @@ html.sp-kb [data-kb-hide]{display:none!important}
 :root.ph:not(#_):not(#_):not(#_) .ph-docked{padding-bottom:calc(var(--ph-dock-h) + 12px);scroll-padding-bottom:calc(var(--ph-dock-h) + 12px)}
 /* «queda más» (.sp-more) de los paneles: el desvanecido no pasa de --ph-fade y no se toca (pointer-events:none, ya) */
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .sp-scroll.sp-more::after{height:var(--ph-fade);margin-top:calc(-1 * var(--ph-fade) - var(--sp-g));background-size:18px 18px,auto;background-position:50% 90%,0 0}
+/* revisión de menús 30-nov-2026: splat.js morePad sube el padding-bottom en línea hasta --ph-fade, pero el sticky seguía en -var(--sp-pdy):
+   el desvanecido quedaba 14 px por encima del borde y la última línea asomaba debajo (Info › Créditos). Pegado al borde de verdad */
+:root.ph:not(#_):not(#_):not(#_) #panel.sp-pn .sp-scroll.sp-more::after{bottom:calc(-1 * max(var(--sp-pdy), var(--ph-fade)))}
 /* hojas de abajo (§3.8): fondo opaco, capa detrás más oscura y un solo ✕ de 44 (sin «Cerrar» al pie si la hoja no tiene acciones: splat.js) */
 :root.ph:not(#_):not(#_):not(#_) #spSheets .sp-catch{background:rgba(10,6,24,.7)}
 :root.ph:not(#_):not(#_):not(#_) #spSheets .sp-sheet:not(.sp-paper){background:var(--sp-ink)}
@@ -4091,6 +4094,8 @@ html.sp-kb [data-kb-hide]{display:none!important}
 :root.pv:not(#_):not(#_):not(#_) #spSheets .pv-sheet .sp-dock .sp-t{white-space:normal;text-overflow:clip;overflow:visible}
 /* desvanecido de fin de scroll de los paneles en vertical: --pv-fade (splat.js more() reserva ese hueco abajo) */
 :root.pv:not(#_):not(#_):not(#_) #panel.sp-pn .sp-scroll.sp-more::after{height:var(--pv-fade);margin-top:calc(-1 * var(--pv-fade) - var(--sp-g))}
+/* revisión de menús 30-nov-2026: igual que en apaisado, el sticky va a -(padding real) = max(--sp-pdy, --pv-fade), no a -var(--sp-pdy) */
+:root.pv:not(#_):not(#_):not(#_) #panel.sp-pn .sp-scroll.sp-more::after{bottom:calc(-1 * max(var(--sp-pdy), var(--pv-fade)))}
 /* textos cortos del móvil que ya existían con su par largo escondido por CSS de .ph: también en vertical (contenido, no disposición) */
 :root.pv:not(#_):not(#_):not(#_) #setNote:not(.sn-x) :is(.sn-lg,.sn-s){display:none}
 :root.pv:not(#_):not(#_):not(#_) #setNote.sn-x .sn-sh{display:none}
@@ -6967,6 +6972,11 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot #fbCancel{display:none}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot>.sp-btn{width:auto;min-width:140px;min-height:var(--ph-cta-h);--sp-h:var(--ph-cta-h)}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-attq.sp-q{align-self:center;margin-right:auto;position:relative;width:44px;height:44px;min-width:44px;font:700 17px/1 var(--sp-ui);text-transform:none}
+/* revisión de menús 30-nov-2026: la fila «i» / Enviar quedaba debajo de la tinta, sobre la pista; la hoja ocupa las dos filas y la fila va
+   dentro, abajo (la hoja reserva su alto). Con teclado o a .ph-s, la columna de siempre (abajo) */
+:root.ph:not(.sp-kb):not(.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb:not([hidden]){row-gap:0}
+:root.ph:not(.sp-kb):not(.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb>.fb{grid-row:1/3;grid-column:1;padding-bottom:calc(var(--ph-cta-h) + 22px)}
+:root.ph:not(.sp-kb):not(.ph-s):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot{grid-row:2;grid-column:1;position:relative;z-index:2;padding:0 12px 10px}
 :root.ph:not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-where{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}
 :root.ph.sp-kb:not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="fb"] .fb-kind{display:none}
 /* revisión de menús 30-nov-2026: con el teclado abierto o a .ph-s (alto ≤ 345) no sobra alto para la fila de abajo: Enviar vuelve a su columna junto al cuadro */
@@ -8250,8 +8260,9 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 /* hojas que se desplazan: lo que queda, con degradado y flecha (el de los paneles) */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn:is([data-pn="tut"],[data-pn="squad"],[data-pn="about"],[data-pn="fb"],[data-pn="set"],[data-pn="ctl"]) .sp-scroll{flex:1 1 auto;min-height:0;margin:0}
 /* revisión de menús 30-nov-2026: en Jugadores la caja de stats crecía hasta abajo con ~180 px vacíos; mide lo que su contenido (y sigue
-   pudiendo encoger y desplazarse). El resto de paneles de la lista se quedan estirados porque llevan su barra o su «Vale» abajo */
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="squad"] .sp-scroll{flex:0 1 auto}
+   pudiendo encoger y desplazarse). Acerca de igual: sin «Vale» abajo, Novedades dejaba ~450 px de tinta vacía bajo la tarjeta.
+   Cómo se juega y Opiniones siguen estiradas y reparten el alto dentro (ver sus bloques) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn:is([data-pn="squad"],[data-pn="about"]) .sp-scroll{flex:0 1 auto}
 
 /* ---- CÓMO SE JUEGA: la tarjeta ocupa lo que queda; barra fija abajo [‹ redondo de 56][SIGUIENTE] con los puntos encima ---- */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #tutBody{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px 14px 16px}
@@ -8262,6 +8273,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 /* revisión de menús 30-nov-2026: el paso se decía tres veces (chapa, «PASO 1 DE 6» y puntos); queda solo la chapa dorada de la cabecera */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="tut"] .tut-step{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="tut"] .tut-nav .dots{display:none}
+/* revisión de menús 30-nov-2026: sin «PASO X DE 6» ni puntos la tarjeta estirada dejaba ~150 px de tinta vacía bajo las viñetas; mide lo
+   que lleva (si no cabe, se desplaza como antes) y «Más detalle» + SIGUIENTE se quedan abajo, en el mismo sitio en todos los pasos */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="tut"] #tutBody{flex:0 1 auto}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="tut"] .tut-nav{margin-top:auto}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav{flex:none;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-areas:"more more" "prev next";align-items:center;gap:8px 12px;margin:0;padding:0}
 /* revisión de menús 30-nov-2026: «Más detalle» era una losa a todo el ancho con la «i» sin círculo; pastilla corta centrada, como en apaisado */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn .tut-nav .tut-more{grid-area:more;order:0;justify-self:center;flex:none;width:auto;min-height:44px;margin:0;padding:2px 10px 2px 14px;gap:6px;white-space:nowrap;font-size:13px}
@@ -8328,6 +8343,9 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] #abBody .ab-k{font-size:13px}
 /* revisión de menús 30-nov-2026: «Vale» era una mancha estirada a todo el ancho y repetía el ‹; fuera, el panel gana ~70 px */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] .ab-foot{display:none}
+/* revisión de menús 30-nov-2026: la flecha de «hay más» iba centrada y pisaba la pastilla «Licencia de three.js» (y «Versiones anteriores»),
+   que van a la izquierda; aquí va a la derecha */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn[data-pn="about"] #abBody.sp-more::after{background-position:calc(100% - 14px) 85%,0 0}
 
 /* ---- OPINIONES: sin atajos de teclado; chips de «¿Dónde pasó?» en rejilla de 3; Cancelar y Enviar, dos botones iguales abajo ---- */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-kind{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
@@ -8336,6 +8354,9 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-where .sp-tab{min-width:0;min-height:44px;padding:0 4px;justify-content:center;--sp-tbs:13px;font-size:13px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb :is(.fb-att,.fb-n,.fb-wl small){font-size:13px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-keys{display:none}
+/* revisión de menús 30-nov-2026: la hoja va a todo el alto (Cancelar / Enviar abajo) y en Idea dejaba ~300 px de tinta vacía; el cuadro de
+   texto crece con ella (si no cabe todo, vuelve a su alto mínimo y la hoja se desplaza) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-t{flex:1 1 auto;max-height:none;resize:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot>.sp-btn{width:100%;min-width:0;min-height:var(--pv-cta-h);--sp-h:var(--pv-cta-h);justify-content:center}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #panel.sp-pn #pnFb .fb-foot>.sp-btn:only-of-type{grid-column:1/-1}
