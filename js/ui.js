@@ -215,7 +215,8 @@
   function gymIntro() {
     if (introUI.on || ctx.params.gymintro === '0') return;
     el.introDiff.textContent = 'Nivel Normal'; el.introSrv.textContent = 'Sacas tú';
-    el.introHint.innerHTML = device() === 'gamepad' ? '<span class="key pad pa">A</span>para empezar ya' : 'Pulsa cualquier tecla para empezar ya';
+    el.introHint.innerHTML = '';   // (30-nov-2026, Ferran: sin «Pulsa cualquier tecla para empezar ya»; se sigue pudiendo saltar)
+    el.introHint.hidden = true;
     el.intro.className = 'show gy';
   }
   function gymBug(cls, tag) {
@@ -1453,8 +1454,8 @@
     }
     el.intro.style.setProperty('--in-dur', (dr ? 2.5 : introUI.dur) + 's');
     var d = device();
-    el.introHint.innerHTML = d === 'touch' ? 'Toca para empezar ya' : d === 'gamepad' ? padKey('a') + 'para empezar ya' : 'Pulsa cualquier tecla para empezar ya';
-    introUI.hint = el.introHint.innerHTML; introUI.hold = false;
+    el.introHint.innerHTML = ''; el.introHint.hidden = true;   // (30-nov-2026: sin «… para empezar ya»; tocar o una tecla la siguen saltando)
+    introUI.hint = ''; introUI.hold = false;
     el.intro.className = ''; void el.intro.offsetWidth; el.intro.className = 'show' + (dr ? ' drill' : '');
     el.app.classList.add('intro-on'); el.app.classList.remove('hud-in');
     hideBanner(); clearPrompt();
@@ -1479,8 +1480,8 @@
       introUI.hold = hold; el.intro.classList.toggle('pvh', hold);
       if (hold) {
         if (pl && pl.beats) { for (var bi = 1; bi < pl.beats.length; bi++) el.intro.classList.add(pl.beats[bi].id === 'C' ? 'b3' : 'b2'); introUI.bi = pl.beats.length; }
-        el.introHint.innerHTML = '<i class="in-rot" aria-hidden="true"></i><span>Gira el móvil para empezar</span>';
-      } else el.introHint.innerHTML = introUI.hint || 'Toca para empezar ya';
+        el.introHint.innerHTML = '<i class="in-rot" aria-hidden="true"></i><span>Gira el móvil para empezar</span>'; el.introHint.hidden = false;
+      } else { el.introHint.innerHTML = introUI.hint || ''; el.introHint.hidden = !introUI.hint; }
     }
     if (introUI.on && pl && ctx.introLeft > 0 && introUI.bi < pl.beats.length && introUI.dur - ctx.introLeft >= pl.beats[introUI.bi].at) {
       var bt = pl.beats[introUI.bi];
@@ -2677,10 +2678,10 @@
     if (nt === 1 && g.touchTeam !== 0) tbLabel1 = g.lastKind === 'serve' ? 'RECEPCIÓN' : 'DEFENSA';
     else if (nt === 1 && g.touchTeam === 0 && g.lastKind === 'block') tbLabel1 = 'DEFENSA'; // tras un bloqueo propio
     if (bodyTipT > 0) bodyTipT -= dt || 0;
-    var tbk = nt + tbLabel1;
+    var tbk = nt + tbLabel1 + (ctx.settings.showHelp !== false || ctx.params.coach === '1' ? 'h' : '');
     if (last.tb !== tbk) {
       last.tb = tbk;
-      el.touchbar.classList.toggle('off', nt === 0);
+      el.touchbar.classList.toggle('off', nt === 0 || !(ctx.settings.showHelp !== false || ctx.params.coach === '1'));   // (30-nov-2026, Ferran: fuera el contador de toques con las ayudas)
       if (nt) {
         el.tb1t.textContent = tbLabel1;
         for (var s = 0; s < 3; s++) {
@@ -2866,7 +2867,7 @@
         if (g.size === 6 && guideT > 0.3 && el.guide.className === 'show' && !(g.jobs && g.jobs[0] === p)) guideHide();
       }
     }
-    if (!help && !(pk === 'wait' || /^Saca ya/.test(ptext))) { pk = ''; } // sin ayudas (29-nov-2026: siempre): solo «Espera al pito» y el reloj de saque
+    if (!help && !/^Saca ya/.test(ptext)) { pk = ''; } // sin ayudas (29-nov-2026: siempre; 30-nov, Ferran: fuera también «Espera al pito», «Lanzar» y «Espera… golpea al bajar»): solo el reloj de saque
     if (!(myServe && tossed)) serveT0 = 0;
     // el aviso se mantiene un mínimo para que no parpadee, pero SOLO si el mismo aviso vuelve para el
     // mismo jugador (un golpe o un cambio de jugador lo borran al momento: ver clearPrompt)
@@ -9475,7 +9476,7 @@
       gymBestV = g && g.drill && !g.demo && !g.careerDrill && !g.careerExtDrill ? gymBestOf(g.drill.kind) : 0;   // (entreno de la Carrera: sin «Récord», es del gimnasio)
       el.app.classList.toggle('drill-on', !!(g && g.drill && !g.demo)); last.drOn = !!(g && g.drill && !g.demo);
       kitTick();
-      laFirstNote(g);
+      // laFirstNote(g);   (30-nov-2026, Ferran: fuera los avisos emergentes en partido)
     },
     /** Estadística del partido (escena debug=stats): la abre en cuanto se ve la hoja final. o = {set: 0-3, team: 0|1}. */
     openMatchStats: function (o) { msReq = o || {}; },
