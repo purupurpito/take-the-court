@@ -5663,6 +5663,9 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
    bajaba a y=38 y y=73; arriba como Entreno y Retos, y lo de debajo centrado en el hueco que queda */
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpPlay,#mpQuick){justify-content:flex-start}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpQuick>.qlist,:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpPlay>.sp-modes{margin-block:auto}
+/* (revisión de menús 30-nov-2026) en Partido rápido la rejilla va justo bajo el título, como en Entreno: centrada dejaba una franja
+   vacía de ~75 px entre «Partido rápido» y las opciones */
+:root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpQuick>.qlist{margin-block:0 auto}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full :is(#mpRetos,#mpGym){--sp-colw:min(var(--ph-ffw),max(var(--ph-colw),520px));justify-content:flex-start;gap:var(--ph-s2)}
 :root.ph:not(#_):not(#_):not(#_) #menu :is(#rtBody,#gymList){flex:1 1 auto;gap:var(--ph-hit-gap);padding:8px 18px 10px 12px}
 :root.ph:not(#_):not(#_):not(#_) #menu :is(#gymFoot,#rtFoot){display:none}
@@ -6847,6 +6850,14 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu #gymList .gy-rec{flex:none;max-width:40%}
 :root.ph:not(#_):not(#_):not(#_) #menu #gymList .gy-rec b{font-size:var(--ph-label);white-space:nowrap}
 :root.ph:not(#_):not(#_):not(#_) #menu #gymList .gy-rec small{display:none}
+/* NUEVO / Récord: la misma pastilla dorada que en vertical, con aire hasta el borde del brochazo (revisión de menús 30-nov-2026: era
+   texto suelto pegado a la derecha y la «O» pisaba la tinta) */
+:root.ph:not(#_):not(#_):not(#_) #menu #gymList .gy-d .gy-rec{align-self:center;margin:0 6px 0 0}
+:root.ph:not(#_):not(#_):not(#_) #menu #gymList .gy-d .gy-rec>b{display:inline-flex;padding:3px 8px 2px;border-radius:8px 10px 7px 11px;background:var(--sp-gold);color:var(--sp-ink);
+  box-shadow:0 0 0 2px var(--sp-ink),2px 3px 0 2px var(--sp-ink);font:800 12px/1.2 var(--sp-pop);letter-spacing:.04em;text-shadow:none;transform:rotate(3deg)}
+/* (por debajo de 800 de ancho, p. ej. 667, la pastilla, más apretada: si no, «de dedos o en salto» no cabía en las 2 líneas) */
+:root.ph:not(.ph-w):not(#_):not(#_):not(#_) #menu #gymList .gy-d .gy-rec{margin-right:2px}
+:root.ph:not(.ph-w):not(#_):not(#_):not(#_) #menu #gymList .gy-d .gy-rec>b{padding:2px 5px 1px;font-size:11px;letter-spacing:0}
 /* ---- PANELES con cabecera compacta (ui.js PH_BAR: Cómo se juega, Jugadores, Acerca de, Opiniones y Primer partido): una franja de
    --ph-bar con ‹ de 44 (sin bocadillo) y, a su lado, el título corto, o las pestañas (Acerca de, Opiniones) o los dos jugadores (Jugadores) ---- */
 .pn-ph{display:none}
@@ -7377,6 +7388,11 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.ph:not(#_):not(#_):not(#_) #menu .rt-day .rt-bits .sp-chip{flex:none;white-space:nowrap}
 :root.ph:not(#_):not(#_):not(#_) #menu .rt-day .rt-bits .rt-dc{display:none}
 :root.ph:not(#_):not(#_):not(#_) #menu .rt-day .rt-stamp .sp-sc>b.rt-sd{font-size:12px!important;letter-spacing:0;white-space:normal;width:min-content;max-width:34px;text-align:center;line-height:1}
+/* sello de Hoy (revisión de menús 30-nov-2026): la fecha salía dos veces (centro y aro) y a 64 px no se leía. Aquí, sello de 74 con la
+   fecha sola y grande en el centro (sin balón) y el aro solo con «RETO DEL DÍA» */
+:root.ph:not(#_):not(#_):not(#_) #menu .rt-day .sp-stamp.rt-stamp{--sp-stamp:74px}
+:root.ph:not(#_):not(#_):not(#_) #menu .rt-day .rt-stamp:has(b.rt-sd) .sp-sc>svg,:root.ph:not(#_):not(#_):not(#_) #menu .rt-day .rt-stamp:has(b.rt-sd)>.sp-st text.st2:nth-of-type(2){display:none}
+:root.ph:not(#_):not(#_):not(#_) #menu .rt-day .rt-stamp .sp-sc>b.rt-sd{font-size:15px!important;max-width:36px;color:var(--sp-cream)}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #mpRetos{--sp-colw:min(var(--ph-ffw),820px)}
 :root.ph:not(#_):not(#_):not(#_) #menu.sp-full #rtBody>.rt-go{position:relative;bottom:auto}
 :root.ph.ph-s:not(#_):not(#_):not(#_) #menu #rtBody:has(>.rt-day){grid-template-columns:minmax(0,1fr) minmax(180px,42%);grid-template-areas:"day tiers" "day go";align-items:start}
@@ -8725,11 +8741,18 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu .rt-day .rt-bits .sp-chip{--sp-chs:12.5px;white-space:nowrap}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu .rt-day .rt-bits .rt-dc{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu .rt-day .rt-stamp .sp-sc>b.rt-sd{font-size:12px!important;letter-spacing:0;white-space:nowrap;line-height:1}
+/* (revisión de menús 30-nov-2026) la fecha ya va en el aro del sello («30 NOV 2026»): fuera la del centro, que salía repetida y se metía
+   en el anillo dorado; dentro queda el balón (o la medalla de hoy) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu .rt-day .rt-stamp .sp-sc>b.rt-sd{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtBody>.rt-tiers{flex:none;display:flex;flex-direction:column;gap:8px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtBody>.rt-tiers .rt-tier{flex:none;min-height:44px;font-size:14px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtBody>.rt-tiers .rt-tier>.rt-ts{display:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtBody>.rt-tiers .rt-tier>span{-webkit-line-clamp:unset;line-clamp:unset;overflow:visible;display:block}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #rtBody>.rt-go{flex:none;position:sticky;bottom:0;z-index:3;margin-top:auto;--sp-ph:76px;--sp-pt:clamp(28px,9vw,44px)}
+/* (revisión de menús 30-nov-2026) el reto, las medallas y ¡JUGAR! van juntos abajo, a mano del pulgar (como #mpPlay con flex-end): antes
+   quedaban ~240 px de pista vacía entre Oro y JUGAR */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #rtBody>.rt-day{margin-top:auto}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #rtBody>.rt-day~.rt-go{margin-top:4px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #rtBody>.rt-go .sp-t{font-size:clamp(28px,9vw,44px);white-space:nowrap;overflow:visible;text-overflow:clip;line-height:1.1}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #rtBody>.rt-go .sp-s{font-size:13px}
 /* Maestría */

@@ -776,6 +776,7 @@
     PP + '#mpOnline .ol-hq.ol-hrep{background:var(--sp-ink);color:var(--sp-cream);box-shadow:0 0 0 2.5px var(--sp-cream),2px 3px 0 2.5px var(--sp-ink);rotate:4deg;padding:0}',
     PP + '#mpOnline .ol-hq.ol-hrep svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}',
     PP + '#mpOnline .ol-hq.ol-hrep:is(.kf,:focus-visible){background:var(--sp-gold);color:var(--sp-ink)}',
+    PP + '#mpOnline .ol-hq.ol-href{rotate:-3deg}' + PP + '#mpOnline .ol-hq.ol-href.spin svg{animation:olSpin .8s linear infinite}' + '.rm #mpOnline .ol-hq.ol-href.spin svg{animation:none!important}',
     ':root.ph:has(#mpOnline:not([hidden]) .ol-hsal)' + P.slice(5) + '#spToasts{top:calc(var(--ph-gt) + 58px)}',   // (los avisos, bajo tu nombre y el «?», sin taparlos)
     PP + '#mpOnline .ol-recl{display:block;flex:none;margin:2px 4px 0 10px;font:700 var(--ph-cap)/1.3 var(--sp-ui);color:rgba(255,244,220,.85);text-shadow:0 1px 2px rgba(21,16,42,.9),1px 1px 0 var(--sp-ink)}',
     PP + '#mpOnline .ol-who{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;margin:0;padding:4px 12px 4px 10px;box-sizing:border-box;border:0;border-radius:12px 16px 12px 18px/14px 12px 18px 12px;',
@@ -1281,6 +1282,8 @@
           : srch0 ? 'Buscando…' : 'Salas') + '</span>' +
         '<button class="ol-who" type="button" data-a="name" aria-label="' + esc('Tu nombre: ' + nm + '. Cambiar') + '"><span class="ow-t"><small>Juegas como</small><b>' + esc(nm) + '</b></span>' + IC.pen + '</button>' +
         // (revisión de menús 30-nov-2026: «Denunciar nombre» sube aquí, redondo de 44 junto al «?»; en la barra de abajo flotaba solo)
+        // (revisión de menús 30-nov-2026: Actualizar también en apaisado, redondo como Denunciar; en vertical ya salía junto al «?»)
+        '<button class="ol-hq ol-hrep ol-href' + (L.loading ? ' spin' : '') + '" type="button" data-a="refresh" aria-label="Actualizar">' + IC.ref + '</button>' +
         (n0 ? '<button class="ol-hq ol-hrep" type="button" data-a="report" aria-label="Denunciar nombre">' + IC.rep + '</button>' : '') +
         '<button class="ol-hq" type="button" data-a="help" aria-label="Cómo funciona">?</button>';
     }
