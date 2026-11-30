@@ -1738,7 +1738,7 @@
     { opacity: 1, transform: 'translate(-50%,-50%) translateY(-12px) scale(1)', offset: 0.15 },
     { opacity: 1, transform: 'translate(-50%,-50%) translateY(-16px) scale(1)', offset: 0.85 },
     { opacity: 0, transform: 'translate(-50%,-50%) translateY(-22px) scale(.97)' }],
-    STAMP_KF_LONG_RM = [{ opacity: 0 }, { opacity: 1, offset: 0.07 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], STAMP_LONG = 2.0;
+    STAMP_KF_LONG_RM = [{ opacity: 0 }, { opacity: 1, offset: 0.07 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], STAMP_LONG = 1.2;
   function stampDbg(g) { return ctx.params.stamp === '1' && g && g.autopilot; }
   function sproj(x, y, z, out) {
     VB.toThree(x, y, z, _sv); _sv.project(ctx.camera);
