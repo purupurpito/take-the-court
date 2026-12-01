@@ -439,7 +439,7 @@
   function careerLookOpts(cs, hall) {
     var look = null, CL = VB.CareerLife;
     try { if (CL && CL.lookNow) look = CL.lookNow() || null; } catch (e) { reportError('CareerLife.lookNow', e); }
-    return { career: true, hall: !!hall, look: look, mate: cs && cs.mate ? String(cs.mate) : null };
+    return { career: true, hall: !!hall, look: look, mate: cs && cs.mate ? String(cs.mate) : null, capt: !!(hall && cs && cs.capt) };   // (capt: brazalete, js/career-capt.js)
   }
   /** Kit para Players.setKit con los looks del partido (copia: nunca se escribe en ctx.settings ni en el kit del club). */
   function kitWithLooks(kit) { return Object.assign({}, kit || ctx.settings, { looks: curLooks }); }

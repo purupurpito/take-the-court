@@ -251,7 +251,7 @@
     var X = S(), ca = null; try { ca = X && X.cast ? X.cast(c) : null; } catch (e) { ca = null; }
     if (k === 'agent') return ca ? ca.agent : KN.agent;
     if (k === 'coach') return ca ? ca.coach + ', ' + (isH(c) ? 'cuerpo técnico' : 'entrenador') : KN.coach;
-    if (k === 'mate') return isH(c) ? 'Capitanía' : c.mate && c.mate.name ? c.mate.name : KN.mate;
+    if (k === 'mate') return isH(c) ? (c.capt && c.capt.st === 2 ? 'Vicecapitanía' : 'Capitanía') : c.mate && c.mate.name ? c.mate.name : KN.mate;   // (brazalete tuyo: js/career-capt.js)
     if (k === 'rival') return c.life && c.life.rival && c.life.rival.name ? c.life.rival.name : KN.rival;
     if (k === 'sponsor') return c.life && c.life.sponsor && c.life.sponsor.name ? c.life.sponsor.name : KN.sponsor;
     return KN[k] || 'Club';

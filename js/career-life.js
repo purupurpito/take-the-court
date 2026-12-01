@@ -607,7 +607,10 @@
     // y jefes del circuito (l.bossW)
     { id: 'ses10', name: 'Siempre a punto', d: 'Acaba 10 sesiones de entrenamiento con plata u oro', n: 10, v: function (c) { var s = c.ts && c.ts.md; return Array.isArray(s) ? (+s[2] || 0) + (+s[3] || 0) : 0; }, pts: 1 },
     { id: 'sesg5', name: 'Matrícula de honor', d: 'Saca oro en 5 sesiones de entrenamiento', n: 5, v: function (c) { var s = c.ts && c.ts.md; return Array.isArray(s) ? +s[3] || 0 : 0; }, fans: 40 },
-    { id: 'boss3', name: 'Tres jefes', d: 'Gana a 3 jefes distintos', n: 3, v: function (c) { return c.life.bossW | 0; }, pts: 3, only: 'beach' }
+    { id: 'boss3', name: 'Tres jefes', d: 'Gana a 3 jefes distintos', n: 3, v: function (c) { return c.life.bossW | 0; }, pts: 3, only: 'beach' },
+    // capitanía (1-dic-2026, js/career-capt.js): la plantilla te vota para el brazalete y acabar temporadas con él
+    { id: 'capt', name: 'Con el brazalete', d: 'La plantilla te vota para llevar el brazalete', n: 1, v: function (c) { return c.capt && c.capt.ever ? 1 : 0; }, pts: 2, only: 'hall' },
+    { id: 'capt3', name: 'Brazalete de leyenda', d: 'Acaba 3 temporadas con el brazalete', n: 3, v: function (c) { return c.capt ? c.capt.ns | 0 : 0; }, pts: 4, only: 'hall' }
   ];
   /** Lista estática de los logros (sin funciones) para el álbum del perfil (S4 D2): cuenta ACH.length, nunca un número fijo. */
   var ACH_INFO = ACH.map(function (a) { var o = { id: a.id, name: a.name, d: a.d }; if (a.nh) o.nh = a.nh; if (a.dh) o.dh = a.dh; if (a.only) o.only = a.only; return o; });

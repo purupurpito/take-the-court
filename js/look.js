@@ -197,7 +197,7 @@
     { id: 'termica', name: 'Camiseta térmica', slot: 'under', venue: 'P', vc: 'B', g: 'f', tris: [22, 32, 48] },
     { id: 'licra', name: 'Licra de surf', slot: 'under', venue: 'Y', rarity: 1, unlock: [shop(5000), lv(20)], vc: 'B', g: 'f', tris: [22, 32, 48] },   // geo: la bola del hombro, la del codo y el cuello alto van en cB (color por vértice)
     { id: 'licraCorta', name: 'Licra de manga corta', slot: 'under', venue: 'Y', unlock: [shop(1200)], vc: 'B', g: 'f', tris: [22, 32, 48] },   // (1.18, WP7: hombros, tronco y cuello alto en cB; la manga hasta medio brazo)
-    { id: 'capitan', name: 'Brazalete', slot: 'band', rarity: 2, unlock: [{ fame: 4 }, { ach: 'top' }], geo: false, pc: 'A', g: 'm', hint: 'En el brazo izquierdo' },
+    { id: 'capitan', name: 'Brazalete', slot: 'band', rarity: 2, unlock: [{ fame: 4 }, { ach: 'top' }, { ach: 'capt' }], geo: false, pc: 'A', g: 'm', hint: 'En el brazo izquierdo' },
     { id: 'malla', name: 'Malla corta', slot: 'legs', geo: false, pc: 'B', g: 'f' },   // en cB (automático: un color que se distinga del pantalón)
     { id: 'mallaLarga', name: 'Malla larga', slot: 'legs', unlock: [shop(1000), lv(6)], vc: 'B', pc: 'B', g: 'f' },   // geo: la bola de la rodilla sin rodillera va en cB
     { id: 'mallaUnLado', name: 'Malla de una pierna', slot: 'legs', unlock: [shop(1100)], vc: 'B', pc: 'B', g: 'f', hint: 'En la pierna izquierda' },   // (1.18, WP7: la rodilla sin rodillera va en cB)
@@ -761,7 +761,7 @@
     w50: { b: '50 victorias' }, a50: { b: '50 aces' }, b50: { b: '50 bloqueos punto' }, n9: { b: 'un 9 en un partido' },
     s5: { b: '5 victorias seguidas' }, s10: { b: '10 victorias seguidas' }, duel5: { b: '5 duelos a tu rival' },
     up: { b: 'un ascenso' }, t1: { b: 'un título' }, t5: { b: '5 títulos' }, mvp: { b: 'un MVP' },
-    top: { b: 'la máxima categoría', h: 'una liga de élite' } };
+    top: { b: 'la máxima categoría', h: 'una liga de élite' }, capt: { b: 'te vota la plantilla en la Carrera de pista' } };
   var AWARD_NAMES = { mvp: 'MVP', pts: 'Máximo anotador', ace: 'Mejor sacador', blk: 'Muro del año', dig: 'Mejor defensa',
     set: 'Mejor colocador', rook: 'Revelación' };
   var GYM_SHORT = { serve: 'Saque', recv: 'Recepción', set: 'Colocación', atk: 'Remate', block: 'Bloqueo' };
@@ -1051,7 +1051,11 @@
     o = isObj(o) ? o : {};
     if (o.watch) return [null, null];
     if (o.career) {
-      if (o.hall) return [o.look ? sane(o.look, 0) : null, null];
+      if (o.hall) {   // (capitanía de la Carrera de pista, js/career-capt.js: con el brazalete lo llevas en el brazo, lleves lo que lleves en esa ranura)
+        var fh = o.look ? sane(o.look, 0) : null;
+        if (o.capt) { fh = JSON.parse(JSON.stringify(fh || fit(0) || null)); if (fh) { if (!isObj(fh.hall)) fh.hall = {}; fh.hall.band = 'capitan'; } }
+        return [fh, null];
+      }
       return [o.look ? sane(o.look, 0) : fit(0), o.mate ? fromSeed(hashStr(o.mate)) : null];
     }
     var st = load();

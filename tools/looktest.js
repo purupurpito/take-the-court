@@ -363,7 +363,8 @@ fixed(F({ beach: { shoes: 'clasicas', socks: 'media', under: 'termica' } }), 'be
   const names = { m50: ['Veterano de la arena', 'Veterano del parqué'], b50: ['Muralla'], top: ['En la élite'] };
   const sc = sandbox({ CareerLife: { achName: (id, hall) => (names[id] ? (hall && names[id][1]) || names[id][0] : id), TIERS: [[0, 'Desconocido'], [500, 'Promesa local'], [2000, 'Conocido en el circuito', 'Conocido en la liga'], [7000, 'Figura'], [20000, 'Estrella'], [50000, 'Ídolo', 'Ídolo de la grada'], [120000, 'Leyenda viva']] } });
   check(sc.L.lockText('tirita', true) === 'Logro: Veterano del parqué (50 partidos) o Récord: 50 partidos' && sc.L.lockText('tirita', false).indexOf('Logro: Veterano de la arena (50 partidos)') === 0, 'lockText con VB.CareerLife.achName: nombre de pista (nh) en pista');
-  check(sc.L.lockText('capitan', true) === 'Fama: Estrella o Logro: En la élite (una liga de élite)', 'lockText: «' + sc.L.lockText('capitan', true) + '»');
+  check(sc.L.lockText('capitan', true) === 'Fama: Estrella o Logro: En la élite (una liga de élite) o Logro: capt (te vota la plantilla en la Carrera de pista)',   // (capt: capitanía, 1-dic-2026; el nombre falso de la prueba es el id)
+    'lockText: «' + sc.L.lockText('capitan', true) + '»');
   const all = C.map(x => L.lockText(x.id) + L.lockText(x.id, true) + x.name + L.name(x.id)).join('|');
   check(!/·|1\.er|2\.º|undefined|NaN/.test(all), 'textos sin «·», sin ordinales con punto y sin undefined');
   check(L.name('', 'head') === 'Sin gorro' && L.name('rojo') === 'Rojo' && L.name('auto') === 'Automático' && L.name(0xd8d4cc) === 'Canas' && /^Tono \d+$/.test(L.name(0x5a3626, 'skin')) && L.name('cintaRizo') === 'Cinta de rizo', 'name: objetos, «nada», fichas, colores de pelo y tonos de piel');
@@ -433,7 +434,7 @@ console.log('== sprint 2-4 (T9) ==');
     H.CATALOG.forEach(o => { const n = X.item(o.id); if (!n) { lostAlt.push(o.id + ' (falta)'); return; } o.unlock.forEach(u => { if (!n.unlock.some(v => eq(v, u))) lostAlt.push(o.id + ' ' + JSON.stringify(u)); }); });
     const added = C.filter(x => H.item(x.id)).map(x => x.unlock.length - H.item(x.id).unlock.length).reduce((a, b) => a + b, 0);
     check(!lostAlt.length, 'ningún objeto pierde una alternativa de las de ' + LOOK_BASE + (lostAlt.length ? ': ' + lostAlt.join(', ') : ''));
-    check(added === 8 + 5 + 1 && C.length === H.CATALOG.length + 6 + 34 + 40 + 12, 'alternativas añadidas: 8 de nivel, 5 de retos, 1 de química; 6 objetos nuevos (5 + la gorra del online) + 34 de 1.16 (22 peinados, 6 tintes, 5 efectos, la barba) + 40 de WP7 + 12 de nivel alto (24-nov) (' + H.CATALOG.length + ' → ' + C.length + ')');
+    check(added === 8 + 5 + 1 + 1 && C.length === H.CATALOG.length + 6 + 34 + 40 + 12, 'alternativas añadidas: 8 de nivel, 5 de retos, 1 de química, 1 de capitanía (brazalete); 6 objetos nuevos (5 + la gorra del online) + 34 de 1.16 (22 peinados, 6 tintes, 5 efectos, la barba) + 40 de WP7 + 12 de nivel alto (24-nov) (' + H.CATALOG.length + ' → ' + C.length + ')');
     check(H.CATALOG.every(o => X.isStart(o.id) === H.isStart(o.id) && X.price(o.id) === H.price(o.id) && X.item(o.id).rarity === o.rarity), 'inicio, precios y rarezas de siempre');
   } else console.log('AVISO: sin js/look.js en ' + LOOK_BASE + ': comparación de alternativas saltada');
 

@@ -400,8 +400,8 @@ if (!BOSS_ONLY) {
   {
     const X = freshCtx(false), C = X.C, Lf = X.Lf;
     const info = Lf.ACH_INFO;
-    ok(Array.isArray(info) && info.length === 32 && info.filter(a => a.only !== 'hall').length === 31, 'ACH_INFO con 32 logros (31 en la playa; as1k es de pista): ' + info.length);
-    ok(info.slice(-3).map(a => a.id).join() === 'ses10,sesg5,boss3', 'los 3 nuevos al final: ses10, sesg5, boss3');
+    ok(Array.isArray(info) && info.length === 34 && info.filter(a => a.only !== 'hall').length === 31, 'ACH_INFO con 34 logros (31 en la playa; as1k, capt y capt3 son de pista): ' + info.length);
+    ok(info.slice(-5).map(a => a.id).join() === 'ses10,sesg5,boss3,capt,capt3', 'los nuevos al final: ses10, sesg5, boss3 y los de la capitanía (capt, capt3)');
     ok(info.every(a => a.id && a.name && a.d && Object.values(a).every(v => typeof v !== 'function')), 'ACH_INFO sin funciones, con id, name y d');
     ok(info.filter(a => a.id === 'as1k')[0].only === 'hall', 'ACH_INFO conserva only');
     const c = C.create({ name: 'Entrenos', num: 3, seed: 99, autoClub: true });

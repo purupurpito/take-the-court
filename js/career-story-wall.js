@@ -530,7 +530,7 @@
       case 'digital': return '@' + handle(cs.media.digital);
       case 'radio': return '@' + handle(cs.media.radio);
       case 'pod': return '@' + handle(cs.media.pod);
-      case 'mate': return isH(c) ? 'La capitanía' : '@' + (handle(V.mate) || 'TuPareja');
+      case 'mate': return isH(c) ? (c.capt && c.capt.st === 2 ? 'La vicecapitanía' : 'La capitanía') : '@' + (handle(V.mate) || 'TuPareja');   // (brazalete tuyo: js/career-capt.js)
       case 'rival': return '@' + (handle(l.rival && l.rival.name || V.rival) || 'ElRival');
       case 'sponsor': return '@' + (handle(V.sponsor) || 'TuPatrocinador');
       case 'fam': return cs.fam;

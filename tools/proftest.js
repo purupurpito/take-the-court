@@ -228,8 +228,8 @@ console.log('7) Álbum');
   const al = P.album(), by = {}; al.tabs.forEach(t => { by[t.id] = t; });
   const lockN = L.CATALOG.concat(L.PALETTE).filter(it => !L.isStart(it.id)).length;
   ok('pestañas en orden sin Retos: Vestuario, Insignias, Entreno, Carrera, Sedes, Hitos', al.tabs.map(t => t.label).join() === 'Vestuario,Insignias,Entreno,Carrera,Sedes,Hitos', al.tabs.map(t => t.label).join());
-  ok('totales: Vestuario ' + lockN + ' (bloqueables), Insignias 36, Entreno 15, Carrera ' + ACHL.length + ', Sedes 6, Hitos 16',
-    by.vestuario.total === lockN && by.insignias.total === 36 && by.entreno.total === 15 && by.carrera.total === ACHL.length && by.sedes.total === 6 && by.hitos.total === 16,
+  ok('totales: Vestuario ' + lockN + ' (bloqueables), Insignias 36, Entreno 15, Carrera ' + ACHL.length + ', Sedes 6, Hitos 17',
+    by.vestuario.total === lockN && by.insignias.total === 36 && by.entreno.total === 15 && by.carrera.total === ACHL.length && by.sedes.total === 6 && by.hitos.total === 17,
     al.tabs.map(t => t.id + ' ' + t.have + '/' + t.total).join(', '));
   ok('suma de have/total', al.total === al.tabs.reduce((a, t) => a + t.total, 0) && al.have === al.tabs.reduce((a, t) => a + t.have, 0));
   const moll = by.sedes.items.find(i => i.aid === 'ven:moll'), fan = by.sedes.items.find(i => i.aid === 'ven:fanals');

@@ -784,7 +784,9 @@
   function onJoin(c) { var s = St(c); s.benchRun = 0; postBeat(c, s, 'welcome', {}); snap(c, s); }
 
   // ================================================================== remitentes y avisos de Partido (puros)
-  /** Quien lleva la capitanía en pista (como el acta: la mejor media de la plantilla que no sea líbero); SOLO LECTURA de c.sq6. */
+  /** Quien lleva la capitanía en pista (como el acta: la mejor media de la plantilla que no sea líbero); SOLO LECTURA de c.sq6. Con el
+   *  brazalete tuyo (js/career-capt.js, c.capt.st 2) es la vicecapitanía: la misma cuenta, que nunca te incluye. */
+  function captMine(c) { return !!(c && c.capt && c.capt.st === 2); }
   function captainOf(c) {
     var L = c && c.sq6 && Array.isArray(c.sq6.list) ? c.sq6.list : [], best = null;
     for (var i = 0; i < L.length; i++) { var p = L[i]; if (p && typeof p.name === 'string' && p.pos !== 'L' && (!best || (p.ovr | 0) > (best.ovr | 0))) best = p; }
@@ -794,7 +796,7 @@
     var k = x.k, cs = S.cast(c), l = c.life || {};
     if (k === 'agent') return [cs.agent, WHO.agent];
     if (k === 'coach') return [cs.coach, WHO.coach];
-    if (k === 'mate') return isH(c) ? [captainOf(c) || 'La capitanía', 'Capitanía'] : [c.mate && c.mate.name || 'Tu pareja', 'Pareja'];
+    if (k === 'mate') return isH(c) ? [captainOf(c) || (captMine(c) ? 'La vicecapitanía' : 'La capitanía'), captMine(c) ? 'Vicecapitanía' : 'Capitanía'] : [c.mate && c.mate.name || 'Tu pareja', 'Pareja'];
     if (k === 'fam') return [cs.fam, WHO.fam];
     if (k === 'barrio') return [cs.barrio, WHO.barrio];
     if (k === 'press') return [x.vars && x.vars.m || cs.media.diario, WHO.press];
