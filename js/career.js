@@ -359,6 +359,7 @@
     o.clubs.forEach(function (k) { k.q = clamp(k.q, 0.02, 0.98); if (typeof k.short !== 'string') k.short = abbr(k.name); if (typeof k.city !== 'string') k.city = ''; if (typeof k.beach !== 'string') k.beach = beachOf(k.city || k.name, rng(hash(o.seed, 'sede', k.id))); });
     o.seed = num(o.seed) ? o.seed >>> 0 : hash('reparado', o.created || 0);
     o.season = clampI(o.season, 1, 999);
+    o.simRun = clampI(o.simRun, 0, 99);   // simulados seguidos desde el botón (SIM_RUN)
     trialSaneT(o);   // prueba de mitad o fin de temporada (c.tst; 17-nov-2026)
     if (o.phase === 'pick') {   // aún eligiendo el primer club (v2): ofertas de inicio válidas o nuevas
       o.myClub = -1; o.mate = null; o.window = 'start';
@@ -1866,6 +1867,7 @@
       x.played++; if (win) x.won++; if (sim) x.sim++;
       x.pts += mpts; x.kills += me.kills || 0; x.aces += me.aces || 0; x.blocks += me.blocks || 0; x.assists += me.assists || 0; x.digs += me.digs || 0; x.errors += me.errors || 0;
     });
+    simRunAfter(c, sim, extra);
     c.notes.push({ nota: nota, win: win ? 1 : 0, sim: sim ? 1 : 0, kind: f.kind, wk: f.kind === 'league' ? f.week : f.round, rival: rival.id, s: res.sets.slice() });
     var badges = extra && extra.badges || [];
     var label = f.kind === 'league' ? 'Jornada ' + (f.week + 1) : (f.round === 0 ? 'Semifinal del Open' : 'Final del Open');
@@ -1919,11 +1921,19 @@
     M = null;
     return closeMine(c, f, res, mine, false, { badges: badges, rt: rt ? { nota: rt.nota, best: rt.best, worst: rt.worst } : null, amb: asum, study: m.st, coop: coop });
   }
-  /** Simula tu partido (resultado según medias + forma; experiencia reducida). */
-  function simulateNext(c) {
+  // Tope de simulados (Ferran, 1-dic-2026: «que no se puedan simular más de 3 partidos seguidos»). Solo cuenta el botón «Simular»
+  // (opt.user): los simulados automáticos (cesión, selección, carrera de premios, All-Star) ni cuentan ni se bloquean. Jugar un
+  // partido tuyo pone la cuenta a cero; el banquillo no la toca.
+  var SIM_RUN = 3;
+  /** ¿Cuántos partidos más se pueden simular seguidos desde el botón? (0 = toca jugar este) */
+  function simLeft(c) { return c ? Math.max(0, SIM_RUN - (c.simRun | 0)) : SIM_RUN; }
+  function simRunAfter(c, sim, extra) { c.simRun = sim ? (c.simRun | 0) + (extra && extra.user ? 1 : 0) : 0; }
+  /** Simula tu partido (resultado según medias + forma; experiencia reducida). opt.user: desde el botón (cuenta para SIM_RUN). */
+  function simulateNext(c, opt) {
     c = c || load(); if (!c || lockOf(c)) return null;   // (partido a medias con candado: ni simularlo ni pasar de jornada)
     var f = myFixture(c); if (!f) return null;
     if (next(c).bench) return benchNext(c);   // en el banquillo: la jornada se juega sin ti
+    var user = !!(opt && opt.user); if (user && !simLeft(c)) return null;
     var n = next(c), r = rng(hash(c.seed, 'mine', c.season, c.phase, f.week, f.round, c.notes.length));
     // (dificultad: el simulado usa ovrSim = club + simAttr; no ve la IA, así que en Fácil no se le regala el attr del jugado)
     var q = quickSim(teamOvr(c) + (r() - 0.5) * 4, n.ovrSim + (r() - 0.5) * 4, r, PTS), win = q.sets[0] > q.sets[1];
@@ -1944,7 +1954,7 @@
           badges.push({ slot: 0, num: a.num, id: id, name: Bd.BY[id].name, lvl: lv, prev: prev, tier: Bd.TIERS[lv], eq: eq }); }
       });
     }
-    return closeMine(c, f, { sets: q.sets, setScores: q.setScores }, me, true, { badges: badges });
+    return closeMine(c, f, { sets: q.sets, setScores: q.setScores }, me, true, { badges: badges, user: user });
   }
 
   // ------------------------------------------------------------------ clasificación
@@ -2693,6 +2703,7 @@
     o.points = POINTS6.indexOf(o.points) >= 0 ? o.points : 15;
     o.seed = num(o.seed) ? o.seed >>> 0 : hash('reparado6', o.created || 0);
     o.season = clampI(o.season, 1, 999);
+    o.simRun = clampI(o.simRun, 0, 99);   // simulados seguidos desde el botón (SIM_RUN)
     if (!o.cups || typeof o.cups !== 'object') o.cups = {};
     if (!o.intl || typeof o.intl !== 'object') o.intl = {};
     ['notes', 'offers', 'history', 'trophies', 'inbox', 'kos'].forEach(function (k) { if (!arr(o[k])) o[k] = []; });
@@ -3609,6 +3620,7 @@
     var au = sessAuto(c);   // entreno automático (antes del entreno semanal)
     var tr = trainWeek(c);
     if (!played) c.fatigue = clamp((c.fatigue | 0) - BENCH_REST, 0, 100);   // sin jugar, descansas
+    if (played || !sim) simRunAfter(c, sim, extra);   // (jugado a mano, aunque te quedes en el banquillo: cuenta a cero)
     [c.stats, c.career].forEach(function (x) {
       if (played) {
         x.played++; if (win) x.won++; if (sim) x.sim++;
@@ -3690,10 +3702,11 @@
   /** Simular tu partido. De inicio: como siempre (y, con nota < 5,5, alguna vez te cambian). Desde el banquillo: juega el titular de
    *  tu puesto; entras con pIn = 0,3 + 0,06 × (gap + 4) (0,1-0,6; +0,2 si perdéis un set que no es el último y gap ≥ −4): de inicio
    *  en el set siguiente al perdido (lo que queda de partido) o, si no, unos puntos del último set (8-30 %). */
-  function simulateNext6(c) {
+  function simulateNext6(c, opt) {
     c = c || load6(); if (!c || lockOf(c)) return null;
     var f = myFixture6(c); if (!f) return null;
     var n = next6(c); if (n.bench) return benchNext6(c);
+    var user = !!(opt && opt.user); if (user && !simLeft(c)) return null;
     var Lu = lineup6(c), sub = Lu.stat !== 'start', rl = roleIdx(c), role = ctrlRole6(c);
     var r = rng(sub ? hash(c.seed, 'mine6', c.season, c.phase, f.week, f.round, f.ko, c.notes.length, 'sub') : hash(c.seed, 'mine6', c.season, c.phase, f.week, f.round, f.ko, c.notes.length)), to = teamOvr6(c);
     if (sub && n.rivalIn) to += 0.3 * (n.rivalIn.ovr - playerOvr(c));   // juega el titular de tu puesto
@@ -3730,7 +3743,7 @@
     if (sub && meR < NOTA_MIN_SUB) nota = null;
     me.nota = nota;
     var part = { status: sub ? 'sub' : 'start', started: !sub, entered: entered, pulled: pulled, pullWhy: pullWhy, meR: meR, rallies: all, share: share, sets: sets };
-    return closeMine6(c, f, { sets: q.sets, setScores: q.setScores }, me, true, { badges: meR > 0 ? simBadges6(c, win) : [], part: part });
+    return closeMine6(c, f, { sets: q.sets, setScores: q.setScores }, me, true, { badges: meR > 0 ? simBadges6(c, win) : [], part: part, user: user });
   }
   /** Fuera de la convocatoria: la jornada se simula sin ti. Sin nota ni experiencia; descansas (−BENCH_REST de fatiga), entrenas y cobras. */
   function benchNext6(c) {
@@ -4158,7 +4171,7 @@
     positions: positions6, countries: countries6, available: function () { return countries6().length > 0; }, simRoles: simRoles6, ctrlRole: ctrlRole6, setPosition: setPosition6,
     league: function (lid, c) { return lg6(c || load6(), lid); }, intlFor: intlFor6, regionOf: regionOf6, _compKind: compKind6, leagueClubs: function (c, lid) { return lgClubs6(c, lid); }, weeksOf: weeksOf6, midWeek: midWeek6, sched: sched6, roundName: roundName6,
     clubOvr: function (k) { return k ? k.ovr : 0; }, table: table6, posOf: posOf6, clubInfo: clubInfo6, objectiveFor: objectiveFor6, roster: roster6, salary: salary6, xpMul: xpMul6, ref: ref6,
-    next: next6, matchSetup: matchSetup6, matchDone: matchDone6, simulateNext: simulateNext6, benchNext: benchNext6, teamOvr: teamOvr6,
+    next: next6, matchSetup: matchSetup6, matchDone: matchDone6, simulateNext: simulateNext6, simLeft: simLeft, SIM_RUN: SIM_RUN, benchNext: benchNext6, teamOvr: teamOvr6,
     difficultyFor: difficultyFor6, diffLabel: diffLabel6, softFor: soft6, chemBonus: chemBonus6, physio: physio6, physioCost: physioCost6,
     acceptOffer: acceptOffer6, stay: stay6, negotiate: negotiate6, rejectAll: rejectAll6, moreTime: moreTime6, changeMate: function () { return ''; },
     setTraining: setTraining6, requestTransfer: requestTransfer6, bump: bump6, toggleBadge: toggleBadge6, unread: unread6, readMsg: readMsg6, readAll: readAll6,
@@ -4204,7 +4217,7 @@
     lname: lname, toL: toL, mateProfile: mateProfile, formText: formText, _newMate: newMate, _mateOff: mateOff, _beachify: beachify,
     exists: exists, get: get, load: load, lost: function () { return lost; }, save: save, create: create, abandon: abandon,
     league: league, club: club, myClub: myClub, clubsOf: clubsOf, clubOvr: clubOvr, table: table, posOf: posOf,
-    next: next, matchSetup: matchSetup, ingest: ingest, matchDone: matchDone, simulateNext: simulateNext, abortMatch: abortMatch, owns: owns,
+    next: next, matchSetup: matchSetup, ingest: ingest, matchDone: matchDone, simulateNext: simulateNext, simLeft: simLeft, SIM_RUN: SIM_RUN, abortMatch: abortMatch, owns: owns,
     playerOvr: playerOvr, mateOvr: mateOvr, teamOvr: teamOvr, avgNota: avgNota, form: form, ovrOf: ovrOf, need: need, cost: costOf,
     coachText: coachText, difficultyFor: difficultyFor, DIFF_AT: DIFF_AT, rating: rating, quickSim: quickSim, setPts: setPts, genSt: genSt,
     acceptOffer: acceptOffer, stay: stay, bump: bump, toggleBadge: toggleBadge, offerScore: offerScore,

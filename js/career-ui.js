@@ -2958,7 +2958,7 @@
           ? (n.out ? '<div class="bench"><p><b>' + esc(n.out.head || 'Esta jornada no juegas.') + '</b> ' + esc(n.out.why || '') + (PH() ? ' ' : ' La juega ' + esc(c.mate.name) + ' con uno de la plantilla. ') + esc(n.out.tail || '') + '</p></div>'
             : '<div class="bench"><p><b>Esta jornada no juegas.</b> ' + esc(C().benchWhy ? C().benchWhy(c) : '') + ' La juega ' + esc(c.mate.name) + ' con uno de la plantilla; tú descansas (fatiga −' + C().BENCH_REST + '), entrenas y cobras.</p></div>') +
             '<div class="acts cr-go"><button class="pri" data-act="bench">Ver la jornada</button>' + (n.out && n.out.act ? outBtn(n.out) : '') + '</div>'
-          : '<div class="acts cr-go"><button class="pri" data-act="play">Jugar partido</button><button data-act="sim">Simular <small style="font:600 12px var(--ui);text-transform:none;letter-spacing:0">' + (PH() ? '(½ XP)' : '(mitad de XP)') + '</small></button></div>' + (PH() ? '' : studyHTML(c))) +
+          : '<div class="acts cr-go"><button class="pri" data-act="play">Jugar partido</button>' + simBtn(c) + '</div>' + (PH() ? '' : studyHTML(c))) +
         (side ? '</div>' + (mIn ? mc : '') + side + '<div class="cr-nd-w">' : '') + '<div class="card cr-nd">' +
         // (la pareja, en pastillas: antes era una lista metida en un paréntesis)
         '<p class="muted">' + (function () {
@@ -3633,10 +3633,16 @@
     freshLast = false;
     return h;
   }
+  /** «Simular» del partido. Tope (career.js SIM_RUN, 1-dic-2026): con 3 simulados seguidos sale apagado hasta que juegues uno. */
+  function simBtn(c) {
+    var sm = 'font:600 12px var(--ui);text-transform:none;letter-spacing:0';
+    if (C().simLeft && !C().simLeft(c)) return '<button data-act="sim" disabled aria-label="Simular: has simulado ' + (C().SIM_RUN || 3) + ' seguidos, juega este partido">Simular <small style="' + sm + '">(juega este)</small></button>';
+    return '<button data-act="sim">Simular <small style="' + sm + '">' + (PH() ? '(½ XP)' : '(mitad de XP)') + '</small></button>';
+  }
   /** Titularidad (13-nov-2026): tu estado en el partido de la jornada (de inicio, banquillo o fuera) y sus botones. */
   function formTxt6(f) { return C().formText ? String(C().formText(f | 0)).toLowerCase() : ''; }
   function statusHTML6(c, n) {
-    var SIM = '<button data-act="sim">Simular <small style="font:600 12px var(--ui);text-transform:none;letter-spacing:0">' + (PH() ? '(½ XP)' : '(mitad de XP)') + '</small></button>';
+    var SIM = simBtn(c);
     var st = n.status || (n.bench ? 'out' : 'start'), rv = n.rivalIn, H6 = C().hall || {};
     if (st === 'out' && n.out) {   // baja de una extensión (lesión…): su texto y quizá un botón suyo
       return { pre: '<div class="bench"><p><b>' + esc(n.out.head || 'Esta jornada no juegas.') + '</b> ' + esc(n.out.why || '') + ' ' + esc(n.out.tail || '') + '</p></div>',
@@ -4285,7 +4291,7 @@
       }
       case 'lock-go': snd('start'); lockGo(); return;   // (partido a medias: «Seguir el partido»)
       case 'sim': {
-        var s = C().simulateNext(c); if (!s) return;
+        var s = C().simulateNext(c, { user: true }); if (!s) return;
         // el foco se queda en «Simular» (antes saltaba a «Jugar partido» y un segundo Intro arrancaba un partido; al acabar la
         // temporada caía en «Seguir en…» y otro Intro rechazaba todas las ofertas). Si ya no hay «Simular»: la pestaña.
         snd('click'); freshLast = true; tab = 'match'; render(); syncMenu();
