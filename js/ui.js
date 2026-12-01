@@ -3297,7 +3297,7 @@
   }
   function focusEl(b, kb) {
     if (!b) return;
-    try { b.focus({ preventScroll: !kb }); } catch (e) { }
+    try { b.focus({ preventScroll: !kb, focusVisible: !!kb }); } catch (e) { }   // (sin teclado, sin aro: al abrir, el iPhone pintaba el recuadro en «Jugar ya»)
     var prev = document.querySelectorAll('.kf'); for (var i = 0; i < prev.length; i++) if (prev[i] !== b) prev[i].classList.remove('kf');
     if (kb) b.classList.add('kf');
   }
@@ -3352,8 +3352,8 @@
   // para adelante, le saldrá el menú normal»): con «¡Jugar ya!» a la vista y sin haber cerrado nunca el tutorial (record.intro), la portada
   // es solo esos dos billetes (#menu.first-run). Se acaba al jugar cualquier partido (everPlayed) o al CERRAR el tutorial, se acabe o no
   // (closePanel). Empezar un partido y salir a medias no lo acaba. En depuración, &first=1 la fuerza (mobaudit)
-  var firstOn = false;
-  function firstWanted(nw) { return !!nw && !!el.btnStartTut && (ctx.debug ? ctx.params.first === '1' : !(record.intro > 0 || record.tut > 0)); }   // (tut: ya lo acabó antes de 1.23)
+  var firstOn = false, firstSkip = false;   // (firstSkip: «Menú principal» del pie, 1-dic-2026, Ferran: «debería haber una opción de saltarse ese tutorial»)
+  function firstWanted(nw) { return !firstSkip && !!nw && !!el.btnStartTut && (ctx.debug ? ctx.params.first === '1' : !(record.intro > 0 || record.tut > 0)); }   // (tut: ya lo acabó antes de 1.23)
   function syncHero() {
     heroDirty = false;
     if (!el.btnCont) return;
@@ -3369,6 +3369,7 @@
     var nw = !sgOn && !!el.btnNow && nowWanted(); nowOn = nw;
     var fr = firstWanted(nw); firstOn = fr;
     if (el.btnStartTut && el.btnStartTut.hidden === fr) el.btnStartTut.hidden = !fr;
+    var bSk = document.getElementById('btnSkipFirst'); if (bSk && bSk.hidden === fr) bSk.hidden = !fr;
     if (el.menu && el.menu.classList.contains('first-run') !== fr) el.menu.classList.toggle('first-run', fr);
     if (el.btnSeguir) {
       if (el.btnSeguir.hidden === sgOn) el.btnSeguir.hidden = !sgOn;
@@ -9212,6 +9213,14 @@
       if (el.btnSeguir) el.btnSeguir.addEventListener('click', function () { if (ctx.state !== 'menu' || panel) return; uiSound('start'); goSeguir(); });
       if (el.btnNow) el.btnNow.addEventListener('click', function () { if (ctx.state !== 'menu' || panel) return; uiSound('start'); goNow('ya'); });
       if (el.btnStartTut) el.btnStartTut.addEventListener('click', function () { if (ctx.state !== 'menu' || panel) return; click(); openPanel('tut', 'menu'); });
+      // «Menú principal» (pie de la portada de la primera vez): se salta «Jugar ya | Tutorial» y deja la portada de siempre, como cerrar el tutorial
+      var bSk = document.getElementById('btnSkipFirst');
+      if (bSk) bSk.addEventListener('click', function () {
+        if (ctx.state !== 'menu' || panel) return; click();
+        var kb = kbNow(); firstSkip = true;
+        if (!ctx.debug && !(record.intro > 0)) { record.intro = 1; saveRecord(); }
+        syncHero(); if (kb) focusEl(el.btnPlay, true); else try { bSk.blur(); } catch (e) { }   // (con el dedo, sin foco en ningún botón)
+      });
       // Dificultad: ‹ baja y › sube (zonas propias, UI-06); un clic en el resto de la fila sigue avanzando en ciclo
       el.optDiff.addEventListener('click', function (ev) {
         var a = ev.target && ev.target.closest ? ev.target.closest('[data-d]') : null;

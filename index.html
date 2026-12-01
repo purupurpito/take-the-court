@@ -3031,6 +3031,7 @@ body #account input:focus{box-shadow:inset 0 0 0 3px #ffb238}
 .menu-foot .ver+.rec{margin-left:0}
 /* «Legal» (auditoría legal, 25-nov-2026): junto a la versión, abre Ajustes › Info (aviso legal, condiciones, privacidad, licencias) */
 .menu-foot .ver.legal+.ver{margin-left:0}
+.menu-foot .ver.skip+.ver{margin-left:0}   /* («Menú principal» de la primera vez, 1-dic-2026: los tres juntos a la derecha) */
 /* Controles editables */
 .ctl-pane{display:flex;flex-direction:column;gap:8px}
 .ctl-pane>.ctl{margin:0}
@@ -3402,6 +3403,13 @@ body #account input:focus{box-shadow:inset 0 0 0 3px #ffb238}
 :root:not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):is(.kf,:focus-visible){outline:3px solid #f5c400;outline-offset:3px;animation:none}
 :is(.sp-btn,.sp-ticket,.sp-back):is(.kf,:focus-visible)>.sp-blob{filter:drop-shadow(3px 0 0 var(--sp-gold)) drop-shadow(-3px 0 0 var(--sp-gold)) drop-shadow(0 -3px 0 var(--sp-gold)) drop-shadow(0 3px 0 var(--sp-gold)) drop-shadow(3px 5px 0 var(--sp-ink))}
 :is(.sp-gold,.sp-btn.sp-gold):is(.kf,:focus-visible)>.sp-blob{filter:drop-shadow(3px 0 0 var(--sp-cream)) drop-shadow(-3px 0 0 var(--sp-cream)) drop-shadow(0 -3px 0 var(--sp-cream)) drop-shadow(0 3px 0 var(--sp-cream)) drop-shadow(3px 5px 0 var(--sp-ink))}
+/* (1-dic-2026, Ferran: al abrir, «Jugar ya» salía con el recuadro del teclado) En pantallas táctiles el aro solo sale con teclado o mando de verdad
+   (.kf); el foco que pone el juego por código no lo pinta aunque el navegador diga :focus-visible (Safari lo hace si aún no se ha tocado nada) */
+@media (hover:none) and (pointer:coarse){
+:root:not(#_):not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):focus-visible:not(.kf){outline:none}
+:root:not(#_) :is(.sp-btn,.sp-ticket,.sp-back):focus-visible:not(.kf)>.sp-blob{filter:drop-shadow(var(--sp-sh))}
+:root:not(#_):not(#_):not(#_):not(#_) :is(button,.sp-patch):focus-visible:not(.kf){outline:none}
+}
 :root:not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):is(:active,.sp-press):not(:disabled){animation:spSplat .26s var(--ease) both}
 :is(.sp-btn,.sp-ticket,.sp-back):is(:active,.sp-press)>.sp-blob{filter:drop-shadow(1px 1px 0 var(--sp-ink))}
 :root:not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):disabled{cursor:default;animation:none;transform:rotate(var(--sp-tilt,0deg))}
@@ -9154,6 +9162,13 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot #btnVer::before{border-radius:10px 6px 11px 7px/6px 9px 7px 10px;transform:rotate(1.5deg)}
 :root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot .ver:is(:hover,.kf,:focus-visible){outline:none;color:var(--sp-ink);background:none}
 :root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot .ver:is(:hover,.kf,:focus-visible)::before{background:var(--sp-gold)}
+/* «Menú principal» (1-dic-2026): solo en la portada de la primera vez; salta «Jugar ya | Tutorial». Pegatina dorada para que se vea que es una salida */
+#menu:not(.first-run) #btnSkipFirst{display:none!important}
+:root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot #btnSkipFirst{color:var(--sp-ink);margin-left:auto}
+:root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot #btnSkipFirst::before{background:var(--sp-gold);transform:rotate(-1.5deg)}
+:root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot #btnSkipFirst+.ver{margin-left:0}
+:root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot #btnSkipFirst:is(:hover,.kf,:focus-visible)::before{background:var(--sp-cream)}
+:root:not(.ph):not(.pv) #menu.sp-full .menu-foot #btnSkipFirst{background:var(--sp-gold);color:var(--sp-ink)}
 :root:is(.ph,.pv):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full .menu-foot .ver.new::after{right:0;top:calc(50% - 17px);width:9px;height:9px;z-index:1;box-shadow:0 0 0 2px var(--sp-ink)}
 /* ==== fin revisión «hecho por una persona» ==== */
 /* ===== Cursor del ratón (27-nov-2026): un balón de vóley dorado y naranja (distinto del balón del partido; borde tinta y halo claro), en todo
@@ -9410,6 +9425,7 @@ html #mpLook .lk-r[aria-disabled=true]{cursor:url("data:image/svg+xml,%3Csvg xml
     <div class="menu-foot" id="menuFoot">
       <span class="navhint" id="navHint"></span>
       <span class="pf-wrap" data-nav><button type="button" class="pf-chip" id="btnProf" aria-label="Perfil" hidden></button></span>
+      <button type="button" class="ver skip" id="btnSkipFirst" hidden>Menú principal</button>
       <button type="button" class="ver legal" id="btnLegal" aria-label="Legal: aviso legal, condiciones, privacidad y licencias">Legal</button>
       <button type="button" class="ver" id="btnVer" aria-label="Novedades de la versión" hidden></button>
       <span class="rec" id="menuRecord"></span>
