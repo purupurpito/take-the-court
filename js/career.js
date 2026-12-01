@@ -1921,10 +1921,10 @@
     M = null;
     return closeMine(c, f, res, mine, false, { badges: badges, rt: rt ? { nota: rt.nota, best: rt.best, worst: rt.worst } : null, amb: asum, study: m.st, coop: coop });
   }
-  // Tope de simulados (Ferran, 1-dic-2026: «que no se puedan simular más de 3 partidos seguidos»). Solo cuenta el botón «Simular»
+  // Tope de simulados (Ferran, 1-dic-2026: «que no se puedan simular más de 3 partidos seguidos»; el mismo día lo bajó a 2). Solo cuenta el botón «Simular»
   // (opt.user): los simulados automáticos (cesión, selección, carrera de premios, All-Star) ni cuentan ni se bloquean. Jugar un
   // partido tuyo pone la cuenta a cero; el banquillo no la toca.
-  var SIM_RUN = 3;
+  var SIM_RUN = 2;
   /** ¿Cuántos partidos más se pueden simular seguidos desde el botón? (0 = toca jugar este) */
   function simLeft(c) { return c ? Math.max(0, SIM_RUN - (c.simRun | 0)) : SIM_RUN; }
   function simRunAfter(c, sim, extra) { c.simRun = sim ? (c.simRun | 0) + (extra && extra.user ? 1 : 0) : 0; }

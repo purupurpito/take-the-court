@@ -3633,10 +3633,10 @@
     freshLast = false;
     return h;
   }
-  /** «Simular» del partido. Tope (career.js SIM_RUN, 1-dic-2026): con 3 simulados seguidos sale apagado hasta que juegues uno. */
+  /** «Simular» del partido. Tope (career.js SIM_RUN, 1-dic-2026): con 2 simulados seguidos sale apagado hasta que juegues uno. */
   function simBtn(c) {
     var sm = 'font:600 12px var(--ui);text-transform:none;letter-spacing:0';
-    if (C().simLeft && !C().simLeft(c)) return '<button data-act="sim" disabled aria-label="Simular: has simulado ' + (C().SIM_RUN || 3) + ' seguidos, juega este partido">Simular <small style="' + sm + '">(juega este)</small></button>';
+    if (C().simLeft && !C().simLeft(c)) return '<button data-act="sim" disabled aria-label="Simular: has simulado ' + (C().SIM_RUN || 2) + ' seguidos, juega este partido">Simular <small style="' + sm + '">(juega este)</small></button>';
     return '<button data-act="sim">Simular <small style="' + sm + '">' + (PH() ? '(½ XP)' : '(mitad de XP)') + '</small></button>';
   }
   /** Titularidad (13-nov-2026): tu estado en el partido de la jornada (de inicio, banquillo o fuera) y sus botones. */
