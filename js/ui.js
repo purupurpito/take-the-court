@@ -9418,6 +9418,9 @@
       // «Legal» del pie de la portada (auditoría legal, 25-nov-2026): Ajustes en la pestaña Info, donde están las cuatro páginas legales
       var bLg = document.getElementById('btnLegal'); if (bLg) bLg.addEventListener('click', function () { if (ctx.state !== 'menu' || panel) return; click(); openPanel('set', { tab: 'info', from: 'menu' }); });
       window.addEventListener('keydown', onKey);
+      // aro de foco solo al navegar con teclas (1-dic-2026): html.kbnav con Tab, flechas, Intro o espacio; fuera al tocar o hacer clic (CSS junto a «.sp-btn:focus-visible»)
+      window.addEventListener('keydown', function (e) { if (/^(Tab|Arrow|Enter$| $)/.test(e.key) && !document.documentElement.classList.contains('kbnav')) document.documentElement.classList.add('kbnav'); }, true);
+      window.addEventListener('pointerdown', function () { if (document.documentElement.classList.contains('kbnav')) document.documentElement.classList.remove('kbnav'); }, true);
       window.addEventListener('vb-portrait', onPortrait);   // B2: retratos que llegan de la cola de main.js
       [el.pause, el.end, el.panel, el.gymEnd].forEach(function (n) { var sh = n && n.querySelector('.sheet'); if (sh) sh.addEventListener('scroll', function () { checkMore(n); }, { passive: true }); });
       if (el.panel) [].forEach.call(el.panel.querySelectorAll('.sp-scroll'), function (s) { s.addEventListener('scroll', spMore, { passive: true }); });   // SPLAT · PANELES

@@ -3403,13 +3403,12 @@ body #account input:focus{box-shadow:inset 0 0 0 3px #ffb238}
 :root:not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):is(.kf,:focus-visible){outline:3px solid #f5c400;outline-offset:3px;animation:none}
 :is(.sp-btn,.sp-ticket,.sp-back):is(.kf,:focus-visible)>.sp-blob{filter:drop-shadow(3px 0 0 var(--sp-gold)) drop-shadow(-3px 0 0 var(--sp-gold)) drop-shadow(0 -3px 0 var(--sp-gold)) drop-shadow(0 3px 0 var(--sp-gold)) drop-shadow(3px 5px 0 var(--sp-ink))}
 :is(.sp-gold,.sp-btn.sp-gold):is(.kf,:focus-visible)>.sp-blob{filter:drop-shadow(3px 0 0 var(--sp-cream)) drop-shadow(-3px 0 0 var(--sp-cream)) drop-shadow(0 -3px 0 var(--sp-cream)) drop-shadow(0 3px 0 var(--sp-cream)) drop-shadow(3px 5px 0 var(--sp-ink))}
-/* (1-dic-2026, Ferran: al abrir, «Jugar ya» salía con el recuadro del teclado) En pantallas táctiles el aro solo sale con teclado o mando de verdad
-   (.kf); el foco que pone el juego por código no lo pinta aunque el navegador diga :focus-visible (Safari lo hace si aún no se ha tocado nada) */
-@media (hover:none) and (pointer:coarse){
-:root:not(#_):not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):focus-visible:not(.kf){outline:none}
-:root:not(#_) :is(.sp-btn,.sp-ticket,.sp-back):focus-visible:not(.kf)>.sp-blob{filter:drop-shadow(var(--sp-sh))}
-:root:not(#_):not(#_):not(#_):not(#_) :is(button,.sp-patch):focus-visible:not(.kf){outline:none}
-}
+/* (1-dic-2026, Ferran: al abrir, «Jugar ya» salía con el recuadro del teclado; «que solo se active en PC si pulsan alguna tecla para navegar»)
+   El aro solo sale con .kf (teclado o mando) o con html.kbnav (se ha pulsado Tab, flechas, Intro o espacio; se quita al tocar o hacer clic,
+   ui.js). El foco que pone el juego por código no lo pinta aunque el navegador diga :focus-visible */
+:root:not(.kbnav):not(#_):not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):focus-visible:not(.kf){outline:none}
+:root:not(.kbnav):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):focus-visible:not(.kf)>.sp-blob{filter:drop-shadow(var(--sp-sh))}
+:root:not(.kbnav):not(#_):not(#_):not(#_):not(#_) :is(button,.sp-patch):focus-visible:not(.kf){outline:none}
 :root:not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):is(:active,.sp-press):not(:disabled){animation:spSplat .26s var(--ease) both}
 :is(.sp-btn,.sp-ticket,.sp-back):is(:active,.sp-press)>.sp-blob{filter:drop-shadow(1px 1px 0 var(--sp-ink))}
 :root:not(#_):not(#_):not(#_) :is(.sp-btn,.sp-ticket,.sp-back):disabled{cursor:default;animation:none;transform:rotate(var(--sp-tilt,0deg))}
