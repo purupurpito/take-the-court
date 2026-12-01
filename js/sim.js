@@ -1207,6 +1207,7 @@
     if (shot === 'tip') { a0 = -sd * clamp(-sd * pt[0] - 1.6, -0.3, 1); a1 = (pt[1] - p.y) / 2.6; }
     else { a0 = (pt[0] / cs + sd * 5) / 3; a1 = pt[1] / cs / 3.7; }
     var l = Math.hypot(a0, a1); if (!(l > 1e-6)) return null;
+    if (l < 1) l = 1; // (1-dic: dentro de la elipse, el punto tal cual: una corta va corta; antes se estiraba hasta el borde, al fondo)
     out[0] = a0 / l; out[1] = a1 / l;
     return out;
   }
@@ -4053,9 +4054,12 @@
       a.on = false; return;
     }
     var sd = side(p.team);
-    if (!a.on || a.kind !== 'spike') { var d0 = attackTarget(p, null, 6, g.cs); a.x = d0[0]; a.y = d0[1]; a.on = true; a.kind = 'spike'; }
     // (E1, g.mastery: la diana llega hasta MASTERY.edge.lim de las líneas: se puede jugar al filo)
     var lx = g.mastery ? g.HL - MASTERY.edge.lim : 8.3 * g.cs, ly = g.mastery ? g.HW - MASTERY.edge.lim : 3.9 * g.cs;
+    if (!a.on || a.kind !== 'spike') {
+      var d0 = attackTarget(p, null, 6, g.cs); a.x = d0[0]; a.y = d0[1]; a.on = true; a.kind = 'spike';
+      if (pt) { a.x = -sd * clamp(-sd * pt[0], 1.4 * g.cs, lx); a.y = clamp(pt[1], -ly, ly); } // (1-dic, ratón: nace donde ya apuntas, no en la diagonal de fondo)
+    }
     if (pt) { aimToward(a, -sd * clamp(-sd * pt[0], 1.4 * g.cs, lx), clamp(pt[1], -ly, ly), AIM3_SPEED * dt); mx = my = 0; } // (ratón: hacia el punto)
     a.x = -sd * clamp(-sd * (a.x + mx * AIM3_SPEED * dt), 1.4 * g.cs, lx);
     a.y = clamp(a.y + my * AIM3_SPEED * dt, -ly, ly);
