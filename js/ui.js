@@ -1064,7 +1064,7 @@
         case 'drillEnd': gymEndShow(e, g); break;
         case 'newMatch':
           if (ctx.introLeft > 0 || introUI.on) break;           // la tarjeta de presentación ya lo dice (UI-14)
-          banner(oneSet(g) ? 'Set único' : 'Set 1', fmtTxt(g) + (g.serving === 0 ? ', sacas tú' : ', saca la CPU'), '', 'neutral', BAN.info, 'newSet');
+          banner(oneSet(g) ? 'Set único' : 'Set 1', fmtTxt(g) + (g.serving === 0 ? (g.watch0 && g.career ? ', saca tu equipo' : ', sacas tú') : (g.watch0 && g.career ? ', saca el rival' : ', saca la CPU')), '', 'neutral', BAN.info, 'newSet');
           break;
         case 'point': {
           var me = e.team === 0, k = e._uiKind;
@@ -8646,7 +8646,9 @@
     vl.innerHTML = '<div><b>Simulando…</b><span id="ffTxt"></span></div>'; el.app.appendChild(vl);
     bb.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
-      if (b.id === 'bbFast' && ctx.actions.benchFast) ctx.actions.benchFast();
+      var gw = ctx.game;
+      if (b.id === 'bbFast' && gw && gw.career && gw.career.watch) { if (ctx.actions.watchSpeed) ctx.actions.watchSpeed(); }
+      else if (b.id === 'bbFast' && ctx.actions.benchFast) ctx.actions.benchFast();
       else if (b.id === 'bbIn' && ctx.actions.benchSkip) ctx.actions.benchSkip('in');
       else if (b.id === 'bbEnd' && ctx.actions.benchSkip) ctx.actions.benchSkip('end');
       subUI.key = ''; if (b.blur) b.blur();
@@ -8729,13 +8731,22 @@
       if (subUI.tvT <= 0.3 && subUI.tv.className.indexOf('out') < 0) subUI.tv.className += ' out';
       if (subUI.tvT <= 0) { subUI.tv.className = ''; if (subUI.tq.length) subsTv(g, subUI.tq.shift(), true); }
     }
-    var B = ctx.bench || {}, on = !!(g && g.subsOn && g.ctrlOut && g.career && !g.demo && (ctx.state === 'playing') && !(ctx.introLeft > 0));
-    var ff = on && !!B.ff, k = on ? (ff ? 'f' : 'b') + (B.fast ? 1 : 0) + device() + padFam() : '';
+    var B = ctx.bench || {}, wt = !!(g && g.career && g.career.watch && !g.demo && ctx.state === 'playing' && !(ctx.introLeft > 0));   // (de baja, «Ver el partido»)
+    var on = wt || !!(g && g.subsOn && g.ctrlOut && g.career && !g.demo && (ctx.state === 'playing') && !(ctx.introLeft > 0));
+    var ff = on && !!B.ff, k = on ? (ff ? 'f' : 'b') + (B.fast ? 1 : 0) + (wt ? 'w' + (B.spd || 1) : '') + device() + padFam() : '';
     if (subUI.key !== k) {
       subUI.key = k;
       subUI.bar.hidden = !on || ff;
       if (el.app) el.app.classList.toggle('sb-bar', on && !ff);
-      if (on) {
+      if (on && wt) {   // viendo el partido de baja: solo la velocidad (×1, ×2, ×4); ni «entrar» ni saltar al final
+        var sp = B.spd || 1, fw = $('bbFast'), tw = subUI.bar.querySelector('.bb-t');
+        if (tw) tw.textContent = 'Viendo el partido';
+        fw.innerHTML = '×' + sp; fw.classList.toggle('on', sp > 1); fw.setAttribute('aria-pressed', sp > 1 ? 'true' : 'false');   // (la velocidad que va; tocar pasa a la siguiente)
+        fw.setAttribute('aria-label', 'Velocidad ×' + sp + ': toca para ' + (sp === 1 ? '×2' : sp === 2 ? '×4' : '×1'));
+        $('bbIn').hidden = true; $('bbEnd').hidden = true;
+      } else if (on) {
+        var tb = subUI.bar.querySelector('.bb-t'); if (tb) tb.textContent = 'En el banquillo';
+        $('bbIn').hidden = false; $('bbEnd').hidden = false;
         var gl = G(), d = device();
         var kk = function (x) { return d === 'touch' ? '' : ' ' + x; };
         var f = $('bbFast'); f.innerHTML = '×3' + kk(gl.jump); f.classList.toggle('on', !!B.fast); f.setAttribute('aria-pressed', B.fast ? 'true' : 'false');

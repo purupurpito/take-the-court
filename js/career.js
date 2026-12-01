@@ -1307,8 +1307,11 @@
   }
 
   /** Opciones del partido de Carrera para Sim.createGame (+ kit para Players.setKit y datos para la UI). */
-  function matchSetup(c) {
-    c = c || load(); var n = next(c); if (!n || n.bench) return null;   // en el banquillo no hay partido que jugar (benchNext)
+  /** w.watch (lesionado, «Ver el partido», 1-dic-2026): el partido de la jornada sin ti, con el mejor de la plantilla en tu sitio y la
+   *  IA llevando a los dos (main.js: autopilot). Solo de baja por lesión (n.out del id 'inj'); lo cierra watchDone. */
+  function matchSetup(c, w) {
+    var W = !!(w && w.watch);
+    c = c || load(); var n = next(c); if (!n || (n.bench && !(W && n.out && n.out.id === 'inj')) || (W && !n.bench)) return null;   // en el banquillo no hay partido que jugar (benchNext)
     var r = rng(hash(c.seed, 'riv', c.season, c.phase, n.week, n.round, n.rival.id)), ro = n.ovrRival;
     var rivA = genSt(clamp(ro + 1, 1, 99), 'atk', r), rivB = genSt(clamp(ro - 1, 1, 99), 'cr', r);
     var bd = B() && B().forPlayer ? B().forPlayer(c.player) : null;
@@ -1321,6 +1324,8 @@
     // recorta; la química es de los dos y no cuenta). Puede ser mejor que el club, pero no llevarte en volandas
     mf = mateFormCap(c, n.me, mf);
     KEYS.forEach(function (key) { stMe[key] = clampI(stMe[key] - fm + (CHEM_KEYS.indexOf(key) >= 0 ? ch : 0), 1, 99); stMate[key] = clampI(stMate[key] + mf + (CHEM_KEYS.indexOf(key) >= 0 ? ch : 0), 1, 99); });
+    var alt = W ? (c.squad || []).slice().sort(function (a, b) { return ovrOf(b.st) - ovrOf(a.st); })[0] : null;
+    if (W) { stMe = alt ? copy(alt.st) : genSt(clubOvr(n.me), c.player.roleKey, r); bd = null; }   // (de baja: juega el mejor de la plantilla)
     var out = {
       attrs: [[stMe, stMate], [rivA, rivB]],
       badges: bd ? [[bd, null], null] : null,
@@ -1334,6 +1339,7 @@
       career: { season: c.season, phase: c.phase, week: n.week, round: n.round, label: n.label, me: n.me.short, rival: n.rival.short, venue: VENUE,
         meName: n.me.name, rivalName: n.rival.name, player: c.player.name, num: c.player.num, mate: c.mate.name, mateNum: c.mate.num, cdiff: n.cdiff, role: c.player.roleKey }
     };
+    if (W) { out.career.watch = true; out.career.player = alt ? alt.name : 'Suplente'; out.career.num = alt && alt.num ? alt.num : 0; return out; }   // (sin tienda, molestias, reto ni estudio)
     var sg = sigOf(c, 'beach'); if (sg) out.serveSig = sg;   // saque de firma (c.sig; sin él o sin la sim nueva, nada)
     life(c, 'setup', out, n);   // material de la tienda, molestias y reto de la jornada (career-life.js); n: el partido (career-world, el 1r)
     studyOf(c, out, n, false);   // «Te tienen estudiado»: informe del rival (out.study) y plan para la sim (out.scout), tras life
@@ -1925,6 +1931,14 @@
   // (opt.user): los simulados automáticos (cesión, selección, carrera de premios, All-Star) ni cuentan ni se bloquean. Jugar un
   // partido tuyo pone la cuenta a cero; el banquillo no la toca.
   var SIM_RUN = 2;
+  // «Ver el partido» de baja (1-dic-2026, Ferran: «si ves los partidos sí que conseguirás» experiencia; la mitad, como simular sano)
+  var WATCH_NOTA = 6.5;
+  function watchRes(w) {
+    var r = w && w.res; if (!r || !Array.isArray(r.sets) || r.sets.length !== 2 || !Array.isArray(r.setScores) || !r.setScores.length) return null;
+    return { sets: [r.sets[0] | 0, r.sets[1] | 0], setScores: r.setScores.map(function (x) { return [x[0] | 0, x[1] | 0]; }) };
+  }
+  /** Cierra la jornada del partido visto (main.js / career-injury.js X.done). mode del partido: 'hall' | 'beach'. */
+  function watchDone(res, mode) { return mode === 'hall' ? benchNext6(null, { res: res }) : benchNext(null, { res: res }); }
   /** ¿Cuántos partidos más se pueden simular seguidos desde el botón? (0 = toca jugar este) */
   function simLeft(c) { return c ? Math.max(0, SIM_RUN - (c.simRun | 0)) : SIM_RUN; }
   function simRunAfter(c, sim, extra) { c.simRun = sim ? (c.simRun | 0) + (extra && extra.user ? 1 : 0) : 0; }
@@ -2254,14 +2268,19 @@
   function pay(c) { if (c.contract && c.contract.salary) c.money = Math.round((+c.money || 0) + c.contract.salary * PAY_WEEK); }
   /** La jornada en la que el entrenador te sienta: la juega tu pareja con el mejor de la plantilla (simulada). Sin nota ni
    *  experiencia; descansas (−BENCH_REST de fatiga), entrenas y cobras. Si eras titular, promesa incumplida (c.broken). */
-  function benchNext(c) {
+  /** w.res (lesionado, «Ver el partido»): la jornada con el resultado del partido que has visto entero, y la mitad de la experiencia
+   *  de jugarlo (nota neutra WATCH_NOTA, sin tus puntos). Sin w, la de siempre: simulada, sin experiencia. */
+  function benchNext(c, w) {
     c = c || load(); if (!c || lockOf(c)) return null;   // (partido a medias con candado: nada avanza)
     var f = myFixture(c), n = f && next(c); if (!n || !n.bench) return null;
     var xb = n.out || null;   // baja de una extensión (lesión…): sin promesa incumplida ni mensaje del entrenador
     var r = rng(hash(c.seed, 'bench-m', c.season, f.week)), me = myClub(c);
     var alt = (c.squad || []).slice().sort(function (a, b) { return ovrOf(b.st) - ovrOf(a.st); })[0];
     var oa = 0.5 * mateOvr(c) + 0.5 * (alt ? ovrOf(alt.st) : clubOvr(me)) + FORM_SIM * mateFormCap(c, me, c.mate.form | 0);
-    var q = quickSim(oa + (r() - 0.5) * 4, n.ovrSim + (r() - 0.5) * 4, r, PTS), win = q.sets[0] > q.sets[1];
+    var q = quickSim(oa + (r() - 0.5) * 4, n.ovrSim + (r() - 0.5) * 4, r, PTS);
+    var wr = watchRes(w); if (wr) q = wr;
+    var win = q.sets[0] > q.sets[1];
+    var wx = wr ? addXP(c.player, Math.round((40 + 22 * WATCH_NOTA + (win ? 40 : 0)) * league(me.lvl).xp * 0.5 * cd(c).xp * XP_K)) : null;
     var rl = roleIdx(c), why = xb ? xb.why : benchWhy(c), first = !(c.stats.bench | 0);
     c.benchWk = wkKey(c);
     // dificultad: la jornada sin ti también cuenta en su nivel (la media del rival y el entreno dependen de él; antes de finishRound)
@@ -2280,7 +2299,7 @@
     recordMine(c, f, q.sets, q.setScores);
     var round = finishRound(c);
     var sum = { season: season0, phase: phase0, label: label, rival: rival.id, rivalName: rival.name, win: win, sets: q.sets.slice(), setScores: q.setScores.map(function (x) { return x.slice(); }),
-      sim: true, bench: true, out: xb ? xb.id : '', why: why, sub: alt ? alt.name : '', nota: null, me: { kills: 0, aces: 0, blocks: 0, assists: 0, digs: 0, errors: 0 }, xp: 0, lvlUp: 0, lvl: c.player.lvl, ptsGained: 0, badges: [],
+      sim: !wr, watch: !!wr, bench: true, out: xb ? xb.id : '', why: why, sub: alt ? alt.name : '', nota: null, me: { kills: 0, aces: 0, blocks: 0, assists: 0, digs: 0, errors: 0 }, xp: wx ? wx.xp : 0, lvlUp: wx ? wx.lvlUp : 0, lvl: c.player.lvl, ptsGained: wx ? wx.pts : 0, badges: [],
       coach: c.coach, train: tr, auto: au, chem: c.mate.chem | 0, mateForm: mf, mateForm0: mf0, round: round.map(function (m) { return { a: m.a, b: m.b, s: m.s }; }),
       offers: c.window === 'mid' ? c.offers.length : 0, review: phase0 !== c.phase && c.phase === 'off' };
     life(c, 'match', sum, f);
@@ -3267,9 +3286,15 @@
     return { pullAt: rl === 2 ? 99 : rl === 1 ? (low ? 4 : 5) : (low ? 3 : 4), enterLostSet: L.gap >= -4, enterBad: true, garbage: true, backNextSet: c.coach >= 50 };
   }
   /** Opciones del partido de pista: 6v6 en el pabellón, tu puesto, atributos de los 12, colores de los dos clubes (con el líbero). */
-  function matchSetup6(c) {
-    c = c || load6(); var n = next6(c); if (!n || n.bench) return null;
+  function matchSetup6(c, w) {
+    var W = !!(w && w.watch);   // (lesionado, «Ver el partido»: como matchSetup)
+    c = c || load6(); var n = next6(c); if (!n || (n.bench && !(W && n.out && n.out.id === 'inj')) || (W && !n.bench)) return null;
     var R = simRoles6(), role = ctrlRole6(c), Lu = lineup6(c), q = c.sq6, meOn = Lu.stat === 'start', idx = meOn ? Lu.slot : -1;
+    if (W) {   // de baja: tu hueco lo cubre el primer suplente (no hay tú en el seis ni en el banquillo)
+      var bq = Lu.bench.filter(function (id) { return id !== 'me'; });
+      Lu = { stat: 'out', slot: -1, start: Lu.start.map(function (id) { return id === 'me' ? bq.shift() : id; }), bench: bq };
+      meOn = false; idx = -1;
+    }
     var r = rng(hash(c.seed, 'riv6', c.season, c.phase, n.week, n.round, n.ko, n.rival.id));
     var stMe = copy(c.player.st), fm = fatigueMalus(c), ch = chemBonus6(c);
     KEYS.forEach(function (key) { stMe[key] = clampI(stMe[key] - fm + (CHEM_KEYS.indexOf(key) >= 0 ? ch : 0), 1, 99); });
@@ -3313,6 +3338,7 @@
         meName: n.me.name, rivalName: n.rival.name, player: c.player.name, num: c.player.num, pos: role, posName: POS6[role].name, mate: '', mateNum: 0,
         meOn: meOn, status: meOn ? 'start' : 'sub', cdiff: n.cdiff, atHome: !!n.atHome, acta: acta }
     };
+    if (W) { out.badges = null; out.meBench = -1; out.career.watch = true; out.career.status = 'watch'; out.coach[0].me = null; return out; }
     var sg6 = sigOf(c, 'hall'); if (sg6) out.serveSig = sg6;   // saque de firma
     life(c, 'setup', out, n);   // material de la tienda y molestias (en tu hueco, ctrlIdx) y reto de la jornada (career-life.js); n: el partido (sin volver a llamar a next6)
     studyOf(c, out, n, true);   // «Te tienen estudiado» (tras life)
@@ -3746,11 +3772,14 @@
     return closeMine6(c, f, { sets: q.sets, setScores: q.setScores }, me, true, { badges: meR > 0 ? simBadges6(c, win) : [], part: part, user: user });
   }
   /** Fuera de la convocatoria: la jornada se simula sin ti. Sin nota ni experiencia; descansas (−BENCH_REST de fatiga), entrenas y cobras. */
-  function benchNext6(c) {
+  function benchNext6(c, w) {   // (w.res: como benchNext, el partido visto entero)
     c = c || load6(); if (!c || lockOf(c)) return null;
     var f = myFixture6(c), n = f && next6(c); if (!n || !n.bench) return null;
     var r = rng(hash(c.seed, 'bench6', c.season, f.week)), me = myClub(c);
-    var q = quickSim(me.ovr - 1 + (r() - 0.5) * 4, n.ovrSim + (r() - 0.5) * 4, r, c.points), win = q.sets[0] > q.sets[1];
+    var q = quickSim(me.ovr - 1 + (r() - 0.5) * 4, n.ovrSim + (r() - 0.5) * 4, r, c.points);
+    var wr = watchRes(w); if (wr) q = wr;
+    var win = q.sets[0] > q.sets[1];
+    var wx = wr ? addXP(c.player, Math.round((40 + 22 * WATCH_NOTA + (win ? 40 : 0)) * xpMul6(lg6(c, me.lid)) * 0.5 * cd(c).xp * XP_K6)) : null;
     var why = whyText6(c), all = q.setScores.reduce(function (s, x) { return s + x[0] + x[1]; }, 0);
     c.benchWk = wkKey6(c); pay(c);
     if (!c.dUse || typeof c.dUse !== 'object') c.dUse = dZeros();
@@ -3765,7 +3794,7 @@
     recordMine6(c, f, q.sets, q.setScores);
     var round = finishRound6(c);
     var sum = { mode: 'hall', season: season0, phase: phase0, label: label, rival: rival.id, rivalName: rival.name, win: win, sets: q.sets.slice(), setScores: q.setScores.map(function (x) { return x.slice(); }),
-      sim: true, bench: true, out: n.out ? n.out.id : '', why: why, sub: '', nota: null, me: { kills: 0, aces: 0, blocks: 0, assists: 0, digs: 0, errors: 0 }, xp: 0, lvlUp: 0, lvl: c.player.lvl, ptsGained: 0, badges: [],
+      sim: !wr, watch: !!wr, bench: true, out: n.out ? n.out.id : '', why: why, sub: '', nota: null, me: { kills: 0, aces: 0, blocks: 0, assists: 0, digs: 0, errors: 0 }, xp: wx ? wx.xp : 0, lvlUp: wx ? wx.lvlUp : 0, lvl: c.player.lvl, ptsGained: wx ? wx.pts : 0, badges: [],
       part: { status: 'out', started: false, entered: 0, pulled: 0, meR: 0, rallies: all, share: 0, sets: [] },
       coach: c.coach, train: tr, auto: au, chem: c.chem | 0, round: round.map(function (m) { return { a: m.a, b: m.b, s: m.s }; }), offers: c.window === 'mid' ? c.offers.length : 0, review: phase0 !== c.phase && c.phase === 'off' };
     life(c, 'match', sum, f);   // fuera de la convocatoria: patrocinio y servicios (sin reto)
@@ -4327,6 +4356,8 @@
     _memStore: function () { return memStore; },
     /** ¿Ha cambiado la Carrera en otra pestaña? (la copia vieja se tira y se avisa con onStale). main.js, antes de empezar algo. */
     freshen: freshen,
+    /** Lesionado: el partido visto entero (res) cierra su jornada con media experiencia. */
+    watchDone: watchDone,
     /** main.js: gancho de «la Carrera ha cambiado fuera de esta pestaña» (mode 'beach' | 'hall'). */
     onStale: null
   };

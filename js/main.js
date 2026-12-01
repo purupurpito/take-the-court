@@ -454,7 +454,7 @@
     ctx.game = g; ctx.timeScale = 1; acc = 0; ctx.replaySkipReq = false;
     // g.watch0 = espectador de verdad (?format=6v6, escenas); g.watch se recalcula cada frame con el banquillo (g.watch0 || g.ctrlOut)
     if (g && g.watch0 === undefined) g.watch0 = !!g.watch;
-    bench.fast = false; bench.ff = ''; bench.out = !!(g && g.ctrlOut); ctx.bench = bench;
+    bench.fast = false; bench.ff = ''; bench.spd = 1; bench.out = !!(g && g.ctrlOut); ctx.bench = bench;
     pendingEvents.length = 0;
     // equipación personalizada (Ajustes · Equipación) antes de construir atletas; en Carrera, la del club. Con ella, el aspecto de
     // tus jugadores en este partido (Vestuario; lookOpts lo da startMatch, si no sale de g: espectador o el resto)
@@ -746,6 +746,7 @@
     if (sitO) { g.sit = { wk: opts.sit.wk | 0, i: opts.sit.i | 0 }; g.sitOpts = Object.assign({}, opts); delete g.sitOpts.introKind; delete g.sitOpts.noIntro; }
     if (!cs && !auto && !sitO) lastOpts = Object.assign({}, opts);
     if (watch6 && !opts.autopilot) g.watch = true;
+    if (cs && cs.watch) { g.watch = true; g.watch0 = true; }   // (de baja, «Ver el partido»: espectador, sin mandos ni tu ropa; ni récord ni estadística)
     endTweaked = false; careerEnd = null;
     if (!cs) restoreEndButtons();
     // «Retomar el partido»: ¿se guarda este partido al acabar cada punto? Partido rápido sí; nunca el online, el autopilot, el espectador,
@@ -2908,7 +2909,7 @@
     else if (running) {
       buildInput(ctx.state === 'playing' ? it : null);
       // ×3 en el banquillo: sin cámara lenta (la escala de camera.js no cuenta)
-      gdt = realDt * (bench.fast && g && g.ctrlOut ? 3 : slowQ > 0 ? slowQ : ctx.timeScale);   // (&slow=0.5: ritmo fijo en depuración)
+      gdt = realDt * (bench.fast && g && g.ctrlOut ? 3 : g && g.career && g.career.watch && bench.spd > 1 ? bench.spd : slowQ > 0 ? slowQ : ctx.timeScale);   // (de baja, «Ver el partido»: ×2 / ×4)   // (&slow=0.5: ritmo fijo en depuración)
       acc += gdt;
       // SIM-03: GOLPEAR o SALTAR durante la pausa del punto la recorta (sim decide: tras 0,8 s y nunca a menos de 0,3 s);
       // el flanco se consume para que no llegue al saque siguiente
@@ -3181,6 +3182,8 @@
   var FF_CHUNK = 2, FF_BUDGET = 8, IQ6 = { easy: 1, normal: 2, hard: 3, expert: 3 };
   var bench = { out: false, fast: false, ff: '' }, ffDrawSkip = false, ffBatch = [], ffStep = [];
   ctx.bench = bench;
+  // «Ver el partido» de baja (career-injury.js): ×1 → ×2 → ×4 → ×1. Sin saltar al final: hay que verlo entero para la experiencia.
+  ctx.actions.watchSpeed = function () { var g = ctx.game; if (!g || !g.career || !g.career.watch) return 0; bench.spd = bench.spd === 2 ? 4 : bench.spd === 4 ? 1 : 2; call('Audio', 'ui', 'click'); return bench.spd; };
   ctx.actions.benchFast = function () { var g = ctx.game; if (!g || !g.ctrlOut || bench.ff) return false; bench.fast = !bench.fast; call('Audio', 'ui', 'click'); return bench.fast; };
   ctx.actions.benchSkip = function (mode) {
     var g = ctx.game; if (!g || !g.ctrlOut || !g.career || ctx.state !== 'playing') return false;

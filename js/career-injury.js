@@ -339,6 +339,7 @@
   function act(a) {
     if (typeof a !== 'string' || a.indexOf(PRE) !== 0) return null;
     if (a === 'inj-go') return { tab: 'player', s: 'train' };
+    if (a === 'inj-watch') return { play: { id: ID, arg: 'watch', auto: true } };   // «Ver el partido» (watchSetup / watchEnd)
     var c = VB.Career && VB.Career.load ? VB.Career.load() : null; if (!c) return null;
     var I = ensure(c), cur = I.cur, fail = function (t) { note = t; ask = ''; return { render: true, ok: false }; };
     if (a === 'inj-no') { ask = ''; note = ''; return { render: true, focus: '.inj .acts button' }; }
@@ -563,9 +564,33 @@
     }
   };
 
+  // ------------------------------------------------------------------ «Ver el partido» de baja (Ferran, 1-dic-2026)
+  // De baja la jornada se puede pasar sin más («Ver la jornada»: simulada, sin experiencia y sin el tope de simulados) o verla entera:
+  // el partido de tu equipo con el mejor suplente en tu sitio y la IA jugando (main.js startCareerExt con autopilot; ×1, ×2 o ×4, sin
+  // saltar al final). Al acabar, VB.Career.watchDone cierra la jornada con ese resultado y la mitad de la experiencia de jugarlo. Si
+  // lo dejas a medias, no pasa nada: la jornada sigue por jugar.
+  function watchSetup(arg) {
+    if (arg !== 'watch' || !VB.Career || !VB.Career.matchSetup) return null;
+    var m = VB.Career.matchSetup(null, { watch: true });
+    if (m && m.career) m.career.pause = { quit: 'Dejar de verlo', warn: 'Si lo dejas ahora no cuenta: la jornada sigue pendiente.' };
+    return m;
+  }
+  function watchEnd(res, g) {
+    var mode = g && g.career && g.career.mode === 'hall' ? 'hall' : 'beach';
+    var sum = VB.Career && VB.Career.watchDone ? VB.Career.watchDone(res, mode) : null;
+    if (!sum) return { title: 'Partido visto', html: '<p>No se ha podido apuntar la jornada.</p>' };
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
+    return { title: sum.win ? 'Victoria' : 'Derrota', kicker: [sum.label || 'Jornada', 'Lo has visto desde la grada'],
+      html: '<p><b>' + (sum.sets ? sum.sets[0] + '-' + sum.sets[1] : '') + '</b> contra ' + esc(sum.rivalName || 'el rival') + '.</p>' +
+        '<p>Por verlo entero: <b>+' + (sum.xp | 0) + ' de experiencia</b>' + (sum.lvlUp ? ' y subes de nivel' : '') + '.</p>' };
+  }
+
   // ------------------------------------------------------------------ registro
   var X = {
     id: ID, hook: hook, blocked: blocked, sessClose: sessClose,
+    setup: function (arg) { return watchSetup(arg); },
+    done: function (res, g) { return watchEnd(res, g); },
+    quit: function () { },
     _demo: demo
   };
   var U = {

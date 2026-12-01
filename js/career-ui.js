@@ -2927,6 +2927,13 @@
   /** Fin de temporada en el móvil: Faro espera durante la gala o una decisión. */
   function phOff(h, mc) { return mc && PH() && phQueue(h) ? h.replace(mc, '') : h; }
   /** Botón de una baja de una extensión (lesión…) junto a «Ver la jornada»; en el móvil, «Baja» con icono. */
+  /** De baja por lesión (1-dic-2026): «Ver el partido» (entero, la IA juega; media experiencia) o «Ver la jornada» (resultado ya, sin
+   *  experiencia y sin tope de simulados). La recuperación sigue en Jugador › Estado. */
+  function watchActs(o) {
+    var sm = 'font:600 12px var(--ui);text-transform:none;letter-spacing:0';
+    return '<div class="acts cr-go"><button data-act="bench">Ver la jornada <small style="' + sm + '">(sin XP)</small></button>' +
+      '<button class="pri" data-act="inj-watch">Ver el partido <small style="' + sm + '">' + (PH() ? '(½ XP)' : '(mitad de XP)') + '</small></button>' + (o && o.act ? outBtn(o) : '') + '</div>';
+  }
   function outBtn(o) {
     // (ronda 2: «Ver baja» en palabras; la cruz «✚ Baja» se leía como «+ BAJA», como si añadiera algo)
     return PH() ? '<button data-act="' + esc(o.act) + '" aria-label="' + esc(o.actT || 'Ver') + '">Ver baja</button>'
@@ -2957,7 +2964,7 @@
           // (n.out: baja de una extensión —lesión…—, con su texto y quizá un botón suyo; en el móvil, la baja en 2 líneas)
           ? (n.out ? '<div class="bench"><p><b>' + esc(n.out.head || 'Esta jornada no juegas.') + '</b> ' + esc(n.out.why || '') + (PH() ? ' ' : ' La juega ' + esc(c.mate.name) + ' con uno de la plantilla. ') + esc(n.out.tail || '') + '</p></div>'
             : '<div class="bench"><p><b>Esta jornada no juegas.</b> ' + esc(C().benchWhy ? C().benchWhy(c) : '') + ' La juega ' + esc(c.mate.name) + ' con uno de la plantilla; tú descansas (fatiga −' + C().BENCH_REST + '), entrenas y cobras.</p></div>') +
-            '<div class="acts cr-go"><button class="pri" data-act="bench">Ver la jornada</button>' + (n.out && n.out.act ? outBtn(n.out) : '') + '</div>'
+            (n.out && n.out.id === 'inj' ? watchActs(n.out) : '<div class="acts cr-go"><button class="pri" data-act="bench">Ver la jornada</button>' + (n.out && n.out.act ? outBtn(n.out) : '') + '</div>')
           : '<div class="acts cr-go"><button class="pri" data-act="play">Jugar partido</button>' + simBtn(c) + '</div>' + (PH() ? '' : studyHTML(c))) +
         (side ? '</div>' + (mIn ? mc : '') + side + '<div class="cr-nd-w">' : '') + '<div class="card cr-nd">' +
         // (la pareja, en pastillas: antes era una lista metida en un paréntesis)
@@ -3646,7 +3653,7 @@
     var st = n.status || (n.bench ? 'out' : 'start'), rv = n.rivalIn, H6 = C().hall || {};
     if (st === 'out' && n.out) {   // baja de una extensión (lesión…): su texto y quizá un botón suyo
       return { pre: '<div class="bench"><p><b>' + esc(n.out.head || 'Esta jornada no juegas.') + '</b> ' + esc(n.out.why || '') + ' ' + esc(n.out.tail || '') + '</p></div>',
-        acts: '<div class="acts cr-go"><button class="pri" data-act="bench">Ver la jornada</button>' + (n.out.act ? outBtn(n.out) : '') + '</div>' };
+        acts: n.out.id === 'inj' ? watchActs(n.out) : '<div class="acts cr-go"><button class="pri" data-act="bench">Ver la jornada</button>' + (n.out.act ? outBtn(n.out) : '') + '</div>' };
     }
     if (st === 'out') {
       return { pre: '<div class="bench"><p><b>Fuera de la convocatoria.</b> ' + esc(n.why || '') + ' Descansas (fatiga −' + C().BENCH_REST + '), entrenas y cobras.</p></div>',
