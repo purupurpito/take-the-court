@@ -1185,8 +1185,11 @@
     // apuntando: la dirección es un "joystick" sobre el campo rival (centro a 5 m de la red): adelante = fondo,
     // atrás = corta, izquierda/derecha = hasta las líneas laterales (paralela o diagonal, ambas posibles)
     if (aim) { tx = -sd * 5 + aim[0] * 3.0; ty = aim[1] * 3.7; }
+    // (1-dic: |aim| > 1 solo lo da el ratón (pointToAim) apuntando más allá de la elipse: va al punto, también fuera, hasta PT_OUT m)
+    if (aim && aim[0] * aim[0] + aim[1] * aim[1] > 1 + 1e-9) return [-sd * clamp(-sd * tx * k, 1.4 * k, (9 + PT_OUT) * k), clamp(ty * k, -(4.5 + PT_OUT) * k, (4.5 + PT_OUT) * k)];
     return [-sd * clamp(-sd * tx * k, 1.4 * k, 8.3 * k), clamp(ty * k, -3.9 * k, 3.9 * k)];
   }
+  var PT_OUT = 2; // (ratón) metros más allá de las líneas de fondo y laterales a los que se puede apuntar: se puede tirar fuera
 
   /* ---------- Teclado y ratón (controles PC, 25-nov-2026) ----------
    * Canal de entrada OPCIONAL input.aim = [x, y]: un PUNTO del mundo (m, mundo canónico) bajo el cursor, ya cuantizado en origen (main.js
@@ -1207,7 +1210,7 @@
     if (shot === 'tip') { a0 = -sd * clamp(-sd * pt[0] - 1.6, -0.3, 1); a1 = (pt[1] - p.y) / 2.6; }
     else { a0 = (pt[0] / cs + sd * 5) / 3; a1 = pt[1] / cs / 3.7; }
     var l = Math.hypot(a0, a1); if (!(l > 1e-6)) return null;
-    if (l < 1) l = 1; // (1-dic: dentro de la elipse, el punto tal cual: una corta va corta; antes se estiraba hasta el borde, al fondo)
+    if (l < 1 || shot !== 'tip') l = 1; // (1-dic: el punto tal cual: una corta va corta y fuera de la elipse, también fuera; la dejada, al borde)
     out[0] = a0 / l; out[1] = a1 / l;
     return out;
   }
@@ -4058,8 +4061,9 @@
     var lx = g.mastery ? g.HL - MASTERY.edge.lim : 8.3 * g.cs, ly = g.mastery ? g.HW - MASTERY.edge.lim : 3.9 * g.cs;
     if (!a.on || a.kind !== 'spike') {
       var d0 = attackTarget(p, null, 6, g.cs); a.x = d0[0]; a.y = d0[1]; a.on = true; a.kind = 'spike';
-      if (pt) { a.x = -sd * clamp(-sd * pt[0], 1.4 * g.cs, lx); a.y = clamp(pt[1], -ly, ly); } // (1-dic, ratón: nace donde ya apuntas, no en la diagonal de fondo)
+      if (pt) { a.x = -sd * clamp(-sd * pt[0], 1.4 * g.cs, g.HL + PT_OUT * g.cs); a.y = clamp(pt[1], -g.HW - PT_OUT * g.cs, g.HW + PT_OUT * g.cs); } // (1-dic, ratón: nace donde ya apuntas)
     }
+    if (pt) { lx = g.HL + PT_OUT * g.cs; ly = g.HW + PT_OUT * g.cs; } // (1-dic, ratón: se puede apuntar fuera)
     if (pt) { aimToward(a, -sd * clamp(-sd * pt[0], 1.4 * g.cs, lx), clamp(pt[1], -ly, ly), AIM3_SPEED * dt); mx = my = 0; } // (ratón: hacia el punto)
     a.x = -sd * clamp(-sd * (a.x + mx * AIM3_SPEED * dt), 1.4 * g.cs, lx);
     a.y = clamp(a.y + my * AIM3_SPEED * dt, -ly, ly);
@@ -4153,9 +4157,10 @@
   function updateServeAim(g, sv, dt, mx, my, pt) {
     var a = g.aim3; if (!a.on || a.kind !== 'serve') return;
     var sd = side(sv.team);
-    if (pt) { aimToward(a, -sd * clamp(-sd * pt[0], SERVE_AIM_MIN, g.HL), clamp(pt[1], -g.HW, g.HW), SERVE_AIM_SPEED * dt); mx = my = 0; } // (ratón: hacia el punto)
-    a.x = -sd * clamp(-sd * (a.x + mx * SERVE_AIM_SPEED * dt), SERVE_AIM_MIN, g.HL);
-    a.y = clamp(a.y + my * SERVE_AIM_SPEED * dt, -g.HW, g.HW);
+    var sxl = pt ? g.HL + PT_OUT * g.cs : g.HL, syl = pt ? g.HW + PT_OUT * g.cs : g.HW; // (1-dic, ratón: se puede sacar fuera)
+    if (pt) { aimToward(a, -sd * clamp(-sd * pt[0], SERVE_AIM_MIN, sxl), clamp(pt[1], -syl, syl), SERVE_AIM_SPEED * dt); mx = my = 0; } // (ratón: hacia el punto)
+    a.x = -sd * clamp(-sd * (a.x + mx * SERVE_AIM_SPEED * dt), SERVE_AIM_MIN, sxl);
+    a.y = clamp(a.y + my * SERVE_AIM_SPEED * dt, -syl, syl);
   }
 
   /** Predicciones de cruce (g.pr1 a 1 m, g.pr3 a 3 m) al día con el balón al FINAL del paso: lo que lee la

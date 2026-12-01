@@ -223,18 +223,18 @@ function rally2(opts, o) {
 }
 
 // ---------- 7. pointToAim ----------
-// (1-dic-2026: dentro de la elipse de attackTarget el golpe va AL PUNTO (una corta va corta); fuera, la dirección unitaria hacia él y el
-// destino en el borde, como el teclado; null en el centro exacto)
+// (1-dic-2026: el golpe va AL PUNTO: una corta va corta y, fuera de la elipse de attackTarget, también al punto, incluso fuera del
+// campo hasta PT_OUT = 2 m más allá de las líneas; la dejada sigue llegando como mucho al borde de la suya; null en el centro exacto)
 {
   const g = S.createGame({ seed: 1 }), p = g.teams[0][0]; p.y = 0.8;
   let worstIn = 0, worstOut = 0, bad = 0;
-  for (let x = -8; x <= -1.5; x += 0.5) for (let y = -3.5; y <= 3.5; y += 0.5) {
+  for (let x = -12; x <= -1.5; x += 0.5) for (let y = -7.5; y <= 7.5; y += 0.5) {
     if (x === -5 && y === 0) continue;
     const a = S.pointToAim(g, p, [x, y], ''), l = a && Math.hypot(a[0], a[1]);
-    if (!a || l > 1 + 1e-9) { bad++; continue; }
+    if (!a) { bad++; continue; }
     const rx = (x + 5) / 3, ry = y / 3.7, rl = Math.hypot(rx, ry), t = S.attackTarget(p, a, 6, g.cs);
     if (rl <= 1) worstIn = Math.max(worstIn, Math.hypot(t[0] - x, t[1] - y));
-    else worstOut = Math.max(worstOut, Math.abs(l - 1) + Math.hypot(a[0] - rx / rl, a[1] - ry / rl));
+    else worstOut = Math.max(worstOut, Math.hypot(t[0] - Math.max(-11, Math.min(-1.4, x)), t[1] - Math.max(-6.5, Math.min(6.5, y))));
   }
   let worstTip = 0;
   for (let x = -2.6; x <= -1.4; x += 0.2) for (let y = -1.5; y <= 2.5; y += 0.5) {
@@ -243,9 +243,10 @@ function rally2(opts, o) {
     const ex = -Math.max(1.3, Math.min(2.6, -x)), ty = p.y + a[1] * 2.6, tx = -(1.6 + Math.max(-0.3, Math.min(1, -a[0])));
     if (Math.hypot((y - p.y) / 2.6, Math.max(-0.3, Math.min(1, -x - 1.6))) <= 1) worstTip = Math.max(worstTip, Math.hypot(tx - ex, ty - y));
   }
+  let kbMax = 0; for (let k = 0; k < 72; k++) { const t = S.attackTarget(p, [Math.cos(k * Math.PI / 36), Math.sin(k * Math.PI / 36)], 6, g.cs); kbMax = Math.max(kbMax, Math.abs(t[0]) - 8.3, Math.abs(t[1]) - 3.9); } // teclado: dentro de sus topes
   const ac = S.pointToAim(g, p, [-5, 0], ''), t3 = S.attackTarget(p, S.pointToAim(g, p, [-3, 0.5], ''), 6.5, g.cs);
-  ok('7 pointToAim: dentro de la elipse va al punto (la corta, corta); fuera, al borde en su dirección; null en el centro exacto',
-    worstIn < 1e-6 && worstOut < 1e-9 && worstTip < 1e-6 && bad === 0 && ac === null && Math.hypot(t3[0] + 3, t3[1] - 0.5) < 1e-6,
+  ok('7 pointToAim: va al punto (la corta, corta; fuera del campo, fuera, hasta 2 m); el teclado sigue con sus topes; null en el centro exacto',
+    worstIn < 1e-6 && worstOut < 1e-6 && kbMax <= 1e-9 && worstTip < 1e-6 && bad === 0 && ac === null && Math.hypot(t3[0] + 3, t3[1] - 0.5) < 1e-6,
     { dentro: r3(worstIn), fuera: r3(worstOut), dejada: r3(worstTip), malos: bad, centro: ac, corta: t3.map(r3) });
 }
 
