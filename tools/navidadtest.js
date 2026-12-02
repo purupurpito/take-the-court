@@ -98,7 +98,7 @@ console.log('== navidad.js (node) ==');
   const S = VB.NavidadDeco._strings(seats);
   const front = S.filter(s => Math.abs(s.cy - (11.6 - 0.45)) < 0.05), back = S.filter(s => Math.abs(s.cy - (11.6 + 4 + 0.1)) < 0.05), end = S.filter(s => Math.abs(s.cx - (-17.8 + 0.45)) < 0.05);
   check(S.length === 3 && front.length === 1 && back.length === 1 && end.length === 1, 'luces: primera y última fila de la grada honda, solo la primera en la de fondo (' + S.length + ' cuerdas)');
-  check(front[0].u1 - front[0].u0 > 20 && Math.abs(front[0].z - (0.5 + 0.32)) < 0.01 && back[0].z > 2.5, 'la cuerda de delante va a lo largo de toda la fila, a la altura de las rodillas; la de atrás, por encima de las cabezas');
+  check(front[0].u1 - front[0].u0 > 20 && Math.abs(front[0].z - (0.5 + 0.95)) < 0.01 && back[0].z > 2.5, 'la cuerda de delante va a lo largo de toda la fila, a la altura de la barandilla; la de atrás, por encima de las cabezas');
   check(VB.NavidadDeco._strings([{ x: 0, y: 0, z: 0, fx: 0, fy: 0 }, { x: NaN, y: 1, z: 0, fx: 1, fy: 0 }]).length === 0, 'asientos raros o sin dirección: ninguna cuerda');
 }
 
@@ -174,14 +174,16 @@ async function gl() {
       await page.navigate('navidad=1&map=palau&seed=7&nonews=1'); await CDP.sleep(5500);
       const rt = await page.evalJs(`(async function(){
         function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+        try { if (VB.Install && VB.Install.isOpen()) VB.Install.close(); localStorage.setItem(VB.Install.KEY, '1'); } catch (e) { }   // (el aviso de instalar sale tras el 1r partido)
         VB.UI.openRetos('navidad'); await wait(900);
         var tab = document.querySelector('#rtTabs [data-tab="navidad"]'), b = document.querySelector('#rtBody [data-nav="go"]'), body = document.getElementById('rtBody');
-        var over = 0; if (body) { var R = body.getBoundingClientRect(); body.querySelectorAll('*').forEach(function (e) { var q = e.getBoundingClientRect(); if (q.width && (q.right > innerWidth + 1 || q.left < -1)) over++; }); }
+        var over = 0, fx = []; if (body) { var R = body.getBoundingClientRect(); body.querySelectorAll('*').forEach(function (e) { if (e.closest('svg')) return; var q = e.getBoundingClientRect();   // (el balón de adorno del parche se recorta con overflow: no cuenta)
+ if (q.width && (q.right > innerWidth + 1 || q.left < -1)) { over++; if (over < 4) fx.push(e.tagName + '.' + String(e.className).slice(0, 30) + ' ' + Math.round(q.left) + '..' + Math.round(q.right)); } }); }
         var cut = 0; document.querySelectorAll('#rtBody .sp-t, #rtBody .rt-map, #rtBody .rt-tier span').forEach(function (e) { if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis') cut++; });
-        return { tab: !!tab, on: tab && tab.classList.contains('on'), btn: !!b, txt: body ? body.textContent.replace(/\\s+/g, ' ').trim() : '', over: over, cut: cut, sep: /·/.test(body ? body.textContent : '') };
+        return { tab: !!tab, on: tab && tab.classList.contains('on'), btn: !!b, txt: body ? body.textContent.replace(/\\s+/g, ' ').trim() : '', over: over, fx: fx, cut: cut, sep: /·/.test(body ? body.textContent : '') };
       })()`, true);
       check(rt.tab && rt.on && rt.btn, 'Retos › Navidad (' + nm + '): pestaña elegida y botón Jugar');
-      check(rt.over === 0 && !rt.sep, 'Retos › Navidad (' + nm + '): nada se sale de la pantalla (' + rt.over + ') y sin «·»');
+      check(rt.over === 0 && !rt.sep, 'Retos › Navidad (' + nm + '): nada se sale de la pantalla (' + rt.over + (rt.fx.length ? ': ' + rt.fx.join(', ') : '') + ') y sin «·»');
       if (nm === 'vertical') console.log('  texto: ' + rt.txt.slice(0, 220));
       await page.shot(path.join(OUT, 'navidad-retos-' + nm + '.png'));
     }

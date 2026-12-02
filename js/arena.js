@@ -2038,7 +2038,7 @@
       if (xmas) {
         add(new THREE.CylinderGeometry(0.205, 0.21, 0.07, hi ? 12 : 7, 1), M(hc[0], hc[1] + 0.13, hc[2] - 0.01, -0.12, 0, 0), fixed(5, 0, 4));
         add(new THREE.ConeGeometry(0.19, 0.34, hi ? 10 : 6, 1, true), M(hc[0], hc[1] + 0.3, hc[2] - 0.07, -0.5, 0, 0), fixed(4, 0, 4));
-        add(new THREE.IcosahedronGeometry(0.06, 0), M(hc[0], hc[1] + 0.44, hc[2] - 0.17), fixed(5, 0, 4));
+        add(new THREE.SphereGeometry(0.06, hi ? 6 : 4, hi ? 4 : 3), M(hc[0], hc[1] + 0.44, hc[2] - 0.17), fixed(5, 0, 4));   // (esfera: add() pide geometría con índice)
       }
       for (var sc = -1; sc <= 1; sc += 2) {
         var S2 = [sc * CB.sh[0], CB.sh[1], CB.sh[2]], E2 = [sc * CB.el[0], CB.el[1], CB.el[2]];
@@ -2090,7 +2090,7 @@
     if (xmas) {   // gorro de Papá Noel (Navidad) en las dos LOD: vuelta, copa caída hacia atrás y pompón
       add(new THREE.CylinderGeometry(0.112, 0.116, 0.04, hi ? 10 : 6, 1), M(0, 0.945, 0.004, -0.1, 0, 0), fixed(5, 0, 4));
       add(new THREE.ConeGeometry(0.104, 0.2, hi ? 8 : 5, 1, true), M(0, 1.04, -0.022, -0.5, 0, 0), fixed(4, 0, 4));
-      add(new THREE.IcosahedronGeometry(0.034, 0), M(0, 1.125, -0.07), fixed(5, 0, 4));
+      add(new THREE.SphereGeometry(0.034, hi ? 6 : 4, hi ? 4 : 3), M(0, 1.125, -0.07), fixed(5, 0, 4));
     }
     }
     var geo = new THREE.BufferGeometry();
@@ -5764,6 +5764,7 @@
       this.setQuality(c.quality);
       BEACH.light = wantLight();
       setVenue(wantVenue()); // sede: ajustes `arena` + `mapHall` / `mapBeach`, o ?map=beach / ?map=<id>
+      if (VB.NavidadDeco && xmasOn() && !VB.NavidadDeco.info().kind) xmasDeco();   // (Palau de salida: setVenue no lo vuelve a montar y no pasa por xmasDeco)
     },
     /** Ajustes `arena` ('hall' | 'beach'), `mapHall`, `mapBeach` (id o 'rand'): cambia la sede en vivo (también en el menú,
      *  con la demo de fondo). main.js manda una copia de los ajustes con el tipo (o el id) que quiere forzar. */

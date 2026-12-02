@@ -49,7 +49,7 @@
   // ---------------------------------------------------------------- luces de la grada
   /** Cuerdas de bombillas a partir de los asientos: se agrupan por hacia dónde miran (cada grada recta mira a un lado); en cada grupo, la
    *  primera fila es la de más cerca de la pista (máximo de x·fx + y·fy, porque miran hacia ella). Cuerda delante de la primera fila (a la
-   *  altura de las rodillas) y, si la grada tiene más de 2 m de fondo, otra por encima de las cabezas de la última. */
+   *  altura de la barandilla, por delante del pecho: más abajo la tapaban las vallas) y, si la grada tiene más de 2 m de fondo, otra por encima de las cabezas de la última. */
   function stringsFrom(seats) {
     var G = {}, out = [];
     for (var i = 0; i < seats.length; i++) {
@@ -64,7 +64,7 @@
       var l = Math.sqrt(g.fx * g.fx + g.fy * g.fy) || 1, fx = g.fx / l, fy = g.fy / l, px = -fy, py = fx;
       var dmax = -1e9, dmin = 1e9, j;
       for (j = 0; j < g.L.length; j++) { var d = g.L[j].x * fx + g.L[j].y * fy; if (d > dmax) dmax = d; if (d < dmin) dmin = d; }
-      [[dmax, 0.45, 0.32], [dmin, -0.1, 1.45]].forEach(function (row, ri) {
+      [[dmax, 0.45, 0.95], [dmin, -0.1, 1.45]].forEach(function (row, ri) {
         if (ri === 1 && dmax - dmin < 2) return;
         var u0 = 1e9, u1 = -1e9, zs = 0, n = 0;
         for (j = 0; j < g.L.length; j++) {
@@ -90,7 +90,7 @@
       }
     });
     if (!pts.length) return;
-    var geo = new T.IcosahedronGeometry(0.06, 0);
+    var geo = new T.IcosahedronGeometry(0.085, 0);   // (8,5 cm: con 6 no se veían desde la cámara del partido)
     var mat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     mat.onBeforeCompile = function (sh) {
       sh.uniforms.uTime = U.uTime;

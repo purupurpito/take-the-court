@@ -7801,13 +7801,13 @@
   function navHTML() {
     var N = VB.Navidad, st = navState(); if (!N || !st) return '';
     var left = st.left | 0, bits = '<i class="sp-chip sp-ink">2 contra 2</i><i class="sp-chip sp-ink">Normal</i><i class="sp-chip sp-ink">Sets a 15</i>' +
-      '<i class="sp-chip">' + (left > 1 ? 'Quedan ' + left + ' días' : left === 1 ? 'Último día' : escT(N.RANGE)) + '</i>';
+      (left > 0 ? '<i class="sp-chip">' + (left > 1 ? 'Quedan ' + left + ' días' : 'Último día') + '</i>' : '');   // (fuera de fecha, con ?navidad=1: sin la pastilla)
     var Lk = LK(), prize = Lk && Lk.name ? Lk.name(N.ITEM) : 'Gorro de Papá Noel';
     var tier = '<span class="rt-tier t3' + (st.has ? ' on' : '') + '">' + medalSVG(st.has ? 3 : 0, st.has ? '' : 'off') +
       '<span>' + escT(st.has ? 'Ya es tuyo: ' + prize + '. Póntelo en Jugador › Vestuario' : 'Premio: ' + prize + '. Gana el partido') + '</span></span>';
     var med = st.n ? (st.w ? (st.w === 1 ? 'Una victoria' : st.w + ' victorias') : 'Sin ganar') + ', ' + st.n + (st.n === 1 ? ' partido' : ' partidos') : 'Sin jugar';
     return '<div class="rt-day rt-nav sp-ticket sp-noshine" data-shape="1"><span class="sp-stamp rt-stamp" aria-hidden="true" data-ring="FELICES FIESTAS"><span class="sp-sc">' +
-      (st.has ? medalSVG(3) : NAV_HAT) + '<b>Navidad</b></span></span>' +
+      (st.has ? medalSVG(3) : NAV_HAT) + '</span></span>' +   // (sin rótulo dentro: «Navidad» no cabe en el sello del móvil)
       '<div class="rt-dm"><p class="rt-k">' + sepHTML(['Partido de Navidad', N.RANGE], 'd') + '</p><p class="rt-map">' + escT('Palau del Mar, con nieve') + '</p><p class="rt-bits">' + bits + '</p></div></div>' +
       '<div class="rt-tiers">' + tier + '</div>' +
       '<button class="mi primary rt-go sp-patch" data-nav="go"><span class="sp-l"><span class="sp-t">' + (st.n ? 'Jugar otra vez' : 'Jugar') + '</span><small class="sp-s rt-med">' + escT(med) + '</small></span></button>';

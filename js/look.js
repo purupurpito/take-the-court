@@ -157,7 +157,7 @@
     // EVENTO DE NAVIDAD (prototipo proto-navidad, js/navidad.js): gorro de Papá Noel. Solo se gana jugando: ganar el Partido de Navidad
     // (Retos › Navidad, del 15 de diciembre al 6 de enero). No se vende. Rojo y blanco fijos (no usa fichas de color); copa de gorro de lana
     // (doll.js, clase BEANIE) con la punta caída hacia atrás y el pompón al final. Vale en pista y en playa
-    { id: 'gorroNavidad', name: 'Gorro de Papá Noel', slot: 'head', rarity: 2, unlock: [{ navidad: 1 }], g: 'm', hint: 'Del Partido de Navidad. ' + HIDE_HAIR_HINT, tris: [178, 223, 330] },
+    { id: 'gorroNavidad', name: 'Gorro de Papá Noel', slot: 'head', rarity: 2, unlock: [{ navidad: 1 }], g: 'm', hint: 'Del Partido de Navidad. ' + HIDE_HAIR_HINT, tris: [156, 201, 294] },
     { id: 'pescadorCuadros', name: 'Pescador de cuadros', slot: 'head', venue: 'Y', rarity: 1, unlock: [shop(6000), reto('r_digs', 2)], vc: 'AB', g: 'm', hint: HIDE_HAIR_HINT, tris: [196, 197, 410] },
     { id: 'viseraGafas', name: 'Visera con gafas', slot: 'head', venue: 'Y', rarity: 1, unlock: [shop(5000), reto('r_kills', 2)], vc: 'AB', g: 'f', hint: 'Las gafas de sol, apoyadas en la visera', tris: [246, 316, 442] },
     { id: 'pendientes', name: 'Pendientes de aro', slot: 'ears', g: 'm', pl: 1, tris: [72, 96, 96], hint: 'Con melena, melenita, ondas o semirrecogido el pelo los tapa' },   // (ronda 1: ranura propia, con cualquier gorro)
