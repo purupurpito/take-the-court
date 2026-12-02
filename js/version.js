@@ -3,11 +3,18 @@
   'use strict';
   var VB = window.VB = window.VB || {};
 
-  VB.VERSION = '1.24.1';
-  VB.VERSION_DATE = '2026-11-30';
+  VB.VERSION = '1.24.2';
+  VB.VERSION_DATE = '2026-12-02';
 
   /** Novedades: {v, d:'AAAA-MM-DD', t (título corto), items[] (frases de 90 caracteres como mucho)}. La más nueva primero. */
   VB.CHANGELOG = [
+    {
+      v: '1.24.2', d: '2026-12-02', t: 'Simular tiene tope',
+      items: [
+        'En la Carrera puedes simular como mucho 2 partidos seguidos.',
+        'Si te lesionas, puedes ver los partidos de tu equipo y ganar experiencia.'
+      ]
+    },
     {
       v: '1.24.1', d: '2026-11-30', t: 'Probar la beta',
       items: [

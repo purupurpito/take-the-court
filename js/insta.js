@@ -55,6 +55,10 @@
     var x = VB.ctx;
     if (!x || x.state !== 'menu' || document.hidden) return false;
     if (!(VB.UI && VB.UI.menuIdle && safe(VB.UI.menuIdle))) return false;
+    var U = VB.UI;   // primero Novedades y La jugada del día (las dos esperan su turno con la portada libre)
+    if (U._about && safe(function () { return U._about().auto === 'waiting'; })) return false;
+    if (U.popWaiting && safe(U.popWaiting)) return false;
+    if (U.semPopOpen && safe(U.semPopOpen)) return false;
     if (VB.Splat && VB.Splat.sheetOpen && safe(VB.Splat.sheetOpen)) return false;
     if (VB.Install && VB.Install.isOpen && safe(VB.Install.isOpen)) return false;
     if (VB.Account && VB.Account.isOpen && safe(VB.Account.isOpen)) return false;
