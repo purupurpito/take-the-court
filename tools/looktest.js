@@ -68,7 +68,7 @@ const SLOTX = L.SLOTS.concat(['style', 'hairTint', 'hairFx', 'color']);
 check(C.every(x => x.slots.length && x.slots.every(s => SLOTX.includes(s)) && x.slot === x.slots[0]), 'cada objeto con ranura válida');
 check(C.every(x => ['P', 'Y', 'A'].includes(x.venue)), 'cada objeto con sede válida (P, Y, A)');
 check(C.every(x => x.rarity >= 0 && x.rarity <= 3 && L.stars(x.id) === ['de mercadillo', 'normal', 'de tienda buena', 'de lujo'][x.rarity]), 'rareza 0-3 y en palabras');
-const KINDS = ['start', 'shop', 'fame', 'ach', 'award', 'gym', 'gymN', 'rec', 'boss', 'reto', 'retoN', 'semana', 'dias', 'lvl', 'chem', 'online'];   // (online: la gorra «Estuve en la beta», fase 3 del online)
+const KINDS = ['start', 'shop', 'fame', 'ach', 'award', 'gym', 'gymN', 'rec', 'boss', 'reto', 'retoN', 'semana', 'dias', 'lvl', 'chem', 'online', 'navidad'];   // (online: la gorra «Estuve en la beta», fase 3 del online; navidad: el gorro del evento, js/navidad.js)
 check(C.every(x => Array.isArray(x.unlock) && x.unlock.length && x.unlock.every(u => Object.keys(u).length === 1 && KINDS.includes(Object.keys(u)[0]))), 'desbloqueos con formato (una clave conocida por alternativa)');
 check(C.every(x => Array.isArray(x.tris) && x.tris.length === 3 && x.tris[0] <= x.tris[1] && x.tris[1] <= x.tris[2]), 'tris [LOD0, LOD1, LOD2] crecientes');
 check(C.every(x => typeof x.geo === 'boolean' && typeof x.hint === 'string' && x.name && !/·|1\.er|2\.º/.test(x.name + x.hint)), 'geo booleano, hint y nombres sin «·»');
@@ -81,7 +81,7 @@ check(C.every(x => Object.isFrozen(x)), 'objetos del catálogo congelados');
 const SPEC = {
   style: 'tupe coleta afro flequillo rapado mono trenzas dosmonos coletas cresta' +   // + los 22 de 1.16 (WP2 del plan del Vestuario)
     ' alCero degradado cepillo undercut crop pinchos rizosCortos afroCorto frohawk raices twists rastas despeinado cortina melenita mullet ondas melena semirrecogido coletaBaja trenza monoBajo',
-  head: 'cinta cintaRizo bandana gorra gorraAtras visera pescador corona gorraMTC' + ' diadema pinzas gorroPompon pescadorCuadros viseraGafas', ears: 'pendientes',   // (gorraMTC: online, fase 3; + los de WP7; los pendientes, en su ranura)
+  head: 'cinta cintaRizo bandana gorra gorraAtras visera pescador corona gorraMTC' + ' diadema pinzas gorroPompon pescadorCuadros viseraGafas' + ' gorroNavidad', ears: 'pendientes',   // (gorraMTC: online, fase 3; + los de WP7; los pendientes, en su ranura)
   eyes: 'frente pasta oscuras deporte espejo gafasRedondas aviador gafasVentisca', paint: 'zinc rayas rayasEq estrella pinturaEquipo rayoOjo balonCara manchaTinta', marks: 'pecas tirita tiraNasal tiritaNariz', beard: 'bigote perilla tresDias barba bigote70',   // (barba: 1.16, WP3; WP7)
  
   neck: 'medalla conchas bandanaCuello silbato cadenaPlata', under: 'termica licra licraCorta', band: 'capitan', legs: 'malla mallaLarga mallaUnLado malla34',
@@ -370,7 +370,7 @@ fixed(F({ beach: { shoes: 'clasicas', socks: 'media', under: 'termica' } }), 'be
   check(L.stars('corona') === 'de lujo' && L.stars('pasta') === 'de mercadillo' && L.rarityLabel('espejo') === 'Rareza: 3 de 4', 'rareza en palabras y aria-label');
   check(L.choices('head', 'hall')[0] === '' && !L.choices('head', 'hall').includes('gorra') && L.choices('head', 'beach').includes('gorra') && L.choices('shoes', 'beach').length === 1 && L.choices('acc').length === 6 + 10 && L.choices('hair').length === 35 && L.choices('skin').length === 14 &&
     L.choices('hair').filter(v => typeof v === 'number').every((v, i, a) => !i || lumT(a[i - 1]) <= lumT(v)) && L.choices('hairFx')[0] === '' && L.choices('hairFx').length === 7, 'choices: filas de la UI por sede (lo que no vale en esa sede no sale); el pelo natural de oscuro a claro; efectos de pelo');
-  check(L.HIDE_HAIR.join() === 'gorra,gorraAtras,pescador,gorraMTC,bandana,gorroPompon,pescadorCuadros', 'HIDE_HAIR: gorra, gorra al revés, pescador, la gorra «MTC» del online, el pañuelo (1.16, WP3), el gorro de lana y el pescador de cuadros (WP7)');
+  check(L.HIDE_HAIR.join() === 'gorra,gorraAtras,pescador,gorraMTC,bandana,gorroPompon,pescadorCuadros,gorroNavidad', 'HIDE_HAIR: gorra, gorra al revés, pescador, la gorra «MTC» del online, el pañuelo (1.16, WP3), el gorro de lana y el pescador de cuadros (WP7) y el gorro de Papá Noel (evento de Navidad)');
 }
 // pendientes (WP7 ronda 1): ranura propia 'ears'; un guardado con los pendientes en 'head' pasa a 'ears' y se pueden llevar con gorro
 {
@@ -433,7 +433,7 @@ console.log('== sprint 2-4 (T9) ==');
     H.CATALOG.forEach(o => { const n = X.item(o.id); if (!n) { lostAlt.push(o.id + ' (falta)'); return; } o.unlock.forEach(u => { if (!n.unlock.some(v => eq(v, u))) lostAlt.push(o.id + ' ' + JSON.stringify(u)); }); });
     const added = C.filter(x => H.item(x.id)).map(x => x.unlock.length - H.item(x.id).unlock.length).reduce((a, b) => a + b, 0);
     check(!lostAlt.length, 'ningún objeto pierde una alternativa de las de ' + LOOK_BASE + (lostAlt.length ? ': ' + lostAlt.join(', ') : ''));
-    check(added === 8 + 5 + 1 && C.length === H.CATALOG.length + 6 + 34 + 40 + 12, 'alternativas añadidas: 8 de nivel, 5 de retos, 1 de química; 6 objetos nuevos (5 + la gorra del online) + 34 de 1.16 (22 peinados, 6 tintes, 5 efectos, la barba) + 40 de WP7 + 12 de nivel alto (24-nov) (' + H.CATALOG.length + ' → ' + C.length + ')');
+    check(added === 8 + 5 + 1 && C.length === H.CATALOG.length + 6 + 34 + 40 + 12 + 1, 'alternativas añadidas: 8 de nivel, 5 de retos, 1 de química; 6 objetos nuevos (5 + la gorra del online) + 34 de 1.16 (22 peinados, 6 tintes, 5 efectos, la barba) + 40 de WP7 + 12 de nivel alto (24-nov) + el gorro de Navidad (' + H.CATALOG.length + ' → ' + C.length + ')');
     check(H.CATALOG.every(o => X.isStart(o.id) === H.isStart(o.id) && X.price(o.id) === H.price(o.id) && X.item(o.id).rarity === o.rarity), 'inicio, precios y rarezas de siempre');
   } else console.log('AVISO: sin js/look.js en ' + LOOK_BASE + ': comparación de alternativas saltada');
 

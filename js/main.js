@@ -744,6 +744,9 @@
     if (cs) { cs.ambient = auto ? 'off' : ctx.settings.ambient || 'full'; cs.ambSum = null; }   // ambiente de Carrera (career.js crea VB.Ambiente)
     // S4-D1: reto del día (opts.reto = {kind, key, goal, n}); retoOpts = las opciones tal cual, para «Otra vez» / restart
     if (opts.reto && !cs) { g.reto = opts.reto; g.retoOpts = Object.assign({}, opts); delete g.retoOpts.introKind; delete g.retoOpts.noIntro; }
+    // evento de Navidad (js/navidad.js): el Partido de Navidad lleva la marca g.navidad = {s: temporada} (fuera de la sim, como g.reto);
+    // ui.js lo cierra con VB.Navidad.endMatch al acabar (el gorro de Papá Noel si ganas). «Otra vez» lo repite (lastOpts)
+    if (opts.navidad && !cs && !auto && !sitO) g.navidad = { s: +opts.navidad.s || 0 };
     // R16: opciones del último partido humano de Partido rápido (restart las repite con la previa mini)
     // la situación de la semana: g.sit = {wk, i} (ui.js la cierra al acabar; Retos, récord, perfil y XP no cuentan) y sus opciones
     if (sitO) { g.sit = { wk: opts.sit.wk | 0, i: opts.sit.i | 0 }; g.sitOpts = Object.assign({}, opts); delete g.sitOpts.introKind; delete g.sitOpts.noIntro; }

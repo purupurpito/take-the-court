@@ -139,7 +139,7 @@
       semirrecogido: 'A', twists: 'A', rastas: 'A', raices: 'A' },
     // (1.18, WP7: objetos nuevos que se leen de espaldas y de lejos; los de cada ranura van al final)
     head: { cinta: 'A', cintaRizo: 'A', bandana: 'A', gorra: 'Y', gorraAtras: 'Y', visera: 'Y', pescador: 'Y', corona: 'A', gorraMTC: 'A',
-      diadema: 'A', pinzas: 'A', gorroPompon: 'P', pescadorCuadros: 'Y', viseraGafas: 'Y' },
+      diadema: 'A', pinzas: 'A', gorroPompon: 'P', pescadorCuadros: 'Y', viseraGafas: 'Y', gorroNavidad: 'A' },   // (gorroNavidad: evento de Navidad, js/navidad.js)
     ears: { pendientes: 'A' },   // (WP7 ronda 1: ranura propia; antes iban en head y no cabían con ningún gorro)
     eyes: { frente: 'Y', pasta: 'A', oscuras: 'Y', deporte: 'A', espejo: 'Y', gafasRedondas: 'A', aviador: 'Y', gafasVentisca: 'Y' },
     paint: { zinc: 'Y', rayas: 'A', rayasEq: 'A', estrella: 'A', pinturaEquipo: 'A', rayoOjo: 'A', balonCara: 'A', manchaTinta: 'A' },
@@ -167,7 +167,7 @@
   // gorros de copa (clases CAP, CAPB y BUCKET de HAT_CLASS): el pelo solo asoma por debajo del borde; lo que cuelga sale por la abertura
   // o bajo el ala (1.18: ya no se prohíbe ningún peinado; HAIR_UNDER_CAP dice cuáles asoman enteros)
   var EAR_HAIR = { melena: 1, ondas: 1, melenita: 1, semirrecogido: 1 };   // peinados que tapan la oreja (los pendientes no se pintan)
-  var HIDE_HAIR = { gorra: 1, gorraAtras: 1, pescador: 1, gorraMTC: 1, bandana: 1, gorroPompon: 1, pescadorCuadros: 1 };
+  var HIDE_HAIR = { gorra: 1, gorraAtras: 1, pescador: 1, gorraMTC: 1, bandana: 1, gorroPompon: 1, pescadorCuadros: 1, gorroNavidad: 1 };
   // gorros que llevan cB por vértice (1.18, WP3: tira de la gorra, franja de la cinta y de la visera, cinta del pescador; la TTC (gorraMTC) lleva
   // el color de sus letras. WP7: pompón del gorro de lana si se elige cB, damero del pescador de cuadros y franja de la visera con gafas)
   var HEAD_B = { gorra: 1, gorraAtras: 1, pescador: 1, visera: 1, cinta: 1, gorroPompon: 1, pescadorCuadros: 1, viseraGafas: 1 };
@@ -2391,7 +2391,7 @@
   // visera (que nace con su cara de abajo en el borde) ya no las tapa («uniceja»); la gorra al revés, igual (la frente se ve con la tira de atrás). El pañuelo (bandana) es un
   // casquete de verdad (SCARF): cubre la coronilla y la nuca, de la frente (sobre las cejas) a la nuca; para el pelo cuenta como gorra.
   var HAT_CLASS = { gorra: 'CAP', gorraMTC: 'CAP', gorraAtras: 'CAPB', pescador: 'BUCKET', cinta: 'BAND', cintaRizo: 'BAND', bandana: 'SCARF', visera: 'BAND', corona: 'CROWN',
-    gorroPompon: 'BEANIE', pescadorCuadros: 'BUCKET', viseraGafas: 'BAND', diadema: 'BAND' };   // (WP7: el gorro de lana, como la gorra para el pelo)
+    gorroPompon: 'BEANIE', pescadorCuadros: 'BUCKET', viseraGafas: 'BAND', diadema: 'BAND', gorroNavidad: 'BEANIE' };   // (gorroNavidad: la copa del gorro de lana)   // (WP7: el gorro de lana, como la gorra para el pelo)
   var CAP_RX = -0.26, CAP_TL = 0.44 * PI, SCARF_RX = -0.5;
   function hatCup(head) {
     var R = HEAD_RX + 0.01, hc = HAT_CLASS[head];
@@ -3424,6 +3424,24 @@
     G.owk = 0.8; G.add(new THREE.IcosahedronGeometry(0.055 * FK, LODR > 0 ? 1 : 0), pom, tp[0], tp[1], tp[2], 0.3, 0.5, 0);   // pompón
     G.owk = 1;
   }
+  /** Gorro de Papá Noel (evento de Navidad, js/navidad.js): la copa del gorro de lana en rojo liso, vuelta blanca gorda y una punta que cae
+   *  hacia atrás con el pompón blanco al final (de espaldas y desde la cámara del partido se lee la silueta). Colores fijos: no usa fichas
+   *  (en geoSig va por X.head). Mismos tramos que el gorro de lana + la punta (cono abierto de 8 / 6 lados). */
+  var SANTA_R = 0xd42630, SANTA_W = 0xf6f3ec;
+  function santaGeo(G, X) {
+    var cup = hatCup(X.head), nS = sg(18, 12), nR = sg(7, 5), red = SANTA_R, redD = mixHex(SANTA_R, 0x000000, 0.22), wht = SANTA_W, whtD = mixHex(SANTA_W, 0x7a8aa0, 0.25);
+    G.add(new THREE.SphereGeometry(1, nS, nR, 0, PI * 2, 0, cup.tl), red, cup.c[0], cup.c[1], cup.c[2], cup.rx, 0, 0, cup.s[0], cup.s[1], cup.s[2]);
+    var t1 = cup.tl - 0.26, tl = cup.tl, nV = sg(18, 12);
+    // vuelta de «pelo» blanco: más gorda que la del gorro de lana (es lo que hace que se lea como gorro de Papá Noel)
+    G.add(new THREE.LatheGeometry([V2(Math.sin(tl) * 0.98, Math.cos(tl) - 0.02), V2(Math.sin(tl) * 1.13, Math.cos(tl) + 0.004), V2(Math.sin(t1) * 1.12, Math.cos(t1)),
+      V2(Math.sin(t1) * 0.99, Math.cos(t1) + 0.014)], nV, 0, PI * 2), wht, cup.c[0], cup.c[1], cup.c[2], cup.rx, 0, 0, cup.s[0], cup.s[1], cup.s[2]);
+    // punta: nace en la coronilla (algo hacia atrás) y cae hacia la nuca; el pompón, al final
+    var cr = cupPt(cup, PI, 0.32, -0.012), len = 0.15 * FK, a = -2.05, dy = Math.cos(a), dz = Math.sin(a), nC = sg(8, 6);
+    G.add(new THREE.ConeGeometry(0.052 * FK, len, nC, 1, true), redD, cr[0], cr[1] + dy * len / 2, cr[2] + dz * len / 2, a, 0, 0);
+    G.owk = 0.8;
+    G.add(new THREE.IcosahedronGeometry(0.04 * FK, LODR > 0 ? 1 : 0), whtD, cr[0], cr[1] + dy * len, cr[2] + dz * len, 0.3, 0.5, 0);   // pompón
+    G.owk = 1;
+  }
   /** Diadema: arco plano de 2,2 cm de oreja a oreja por encima de la cabeza, algo echado hacia delante, apoyado en el pelo (o en lo que
    *  abulte: el tupé) y con los cantos más oscuros. Desde arriba y de espaldas cruza la coronilla. ≈ 108 / 80 / 54 triángulos. */
   function diademaGeo(G, H, c) {
@@ -3571,6 +3589,7 @@
         PI / 2 + ry, 0, 0, cs[0] * br * 1.01, cs[2] * br * 1.01, 0.6); G.owk = 1;   // cinta de la copa
     } else if (hc === 'CAP' || hc === 'CAPB') capGeo(G, X, cA, cB);
     else if (hc === 'SCARF') scarfGeo(G, X, cA);
+    else if (X.head === 'gorroNavidad') santaGeo(G, X);
     else if (hc === 'BEANIE') beanieGeo(G, X, cA, cB, tc);
     else if (X.head === 'diadema') diademaGeo(G, H, pick(cAt, X.hair, tc, 170));   // (sobre el pelo: que se separe de él, también de espaldas)
     else if (X.head === 'pinzas') pinzasGeo(G, H, X, tc);
@@ -4621,7 +4640,7 @@
   ];
   // reglas de compatibilidad (las de VB.Look.CLASH; esta copia solo se usa si look.js no está cargado)
   var CLASH_FALLBACK = [
-    { a: { slot: 'eyes', ids: ['frente'] }, b: { slot: 'head', ids: ['cinta', 'cintaRizo', 'bandana', 'gorra', 'visera', 'pescador', 'corona', 'gorraMTC', 'diadema', 'pinzas', 'gorroPompon', 'pescadorCuadros', 'viseraGafas'] } }
+    { a: { slot: 'eyes', ids: ['frente'] }, b: { slot: 'head', ids: ['cinta', 'cintaRizo', 'bandana', 'gorra', 'visera', 'pescador', 'corona', 'gorraMTC', 'diadema', 'pinzas', 'gorroPompon', 'pescadorCuadros', 'viseraGafas', 'gorroNavidad'] } }
   ];
   /** Rig mínimo (esqueleto en reposo, sin material) para medir la geometría de un aspecto. */
   function testRig(L, bch, tc) {

@@ -1985,10 +1985,18 @@
   var CROWD_SH = [0.225, 0.6, 0], CROWD_EL = [0.24, 0.37, 0.02];
   /* Público de PLAYA al estilo muñeco (11-nov-2026, `chibi`): cabeza grande (r 0,19) sin cuello, tronco corto y redondo, brazos
    * cortos y sombrero de paja (pieza 4 = color aAcc: solo lo llevan las instancias con aAcc.w = 1). Mismo material y mismo
-   * programa que el pabellón: color.z lleva la marca + 3 (CROWD_CHB) y el shader cambia pivotes y cara con ella. */
+   * programa que el pabellón: color.z lleva la marca + 10 (CROWD_CHB) y el shader cambia pivotes y cara con ella.
+   * Evento de Navidad (js/navidad.js, VB.Navidad.on() al montar): las dos LOD llevan además un gorro de Papá Noel (marca 4: copa del
+   * color aAcc, vuelta y pompón blancos, pieza 5) que solo sacan las instancias con aAcc.w = 2 (XMAS_HAT_P del público). Fuera del
+   * evento la malla es la de siempre (ni un vértice más). */
   var CROWD_CHB = { head: [0, 0.68, 0.02], hr: 0.19, k: 1.8, neck: 0.5, sh: [0.2, 0.42, 0], el: [0.235, 0.22, 0.05] };
+  // EVENTO DE NAVIDAD (js/navidad.js): ¿hay evento? Se mira UNA vez (al montar el público por primera vez) y se queda para toda la sesión:
+  // la malla del público y la decoración no cambian a mitad de partido. Gorros: proporción del público que lo lleva y sus colores (rojos y
+  // algún verde de duende)
+  var XMAS = null, XMAS_HAT_P = 0.3, XMAS_HATS = ['#d42630', '#c41e2a', '#e0383e', '#d42630', '#1f8a4c'];
+  function xmasOn() { if (XMAS == null) { try { XMAS = !!(VB.Navidad && VB.Navidad.on()); } catch (e) { XMAS = false; } } return XMAS; }
   function crowdGeometry(hi, chibi) {
-    var pos = [], nor = [], dat = [], idx = [], off = 0, mk3 = chibi ? 3 : 0;
+    var pos = [], nor = [], dat = [], idx = [], off = 0, mk3 = chibi ? 10 : 0, xmas = xmasOn();
     function M(x, y, z, rx, ry, rz, sx, sy, sz) {
       _e.set(rx || 0, ry || 0, rz || 0, 'XYZ'); _q.setFromEuler(_e); _s.set(sx || 1, sy || 1, sz || 1); _p.set(x, y, z); return _m.compose(_p, _q, _s);
     }
@@ -2026,6 +2034,12 @@
       // sombrero de paja (ala + copa con cinta): gira con la cabeza; plegado dentro de ella sin aAcc.w
       add(new THREE.CylinderGeometry(0.31, 0.32, 0.022, hi ? 14 : 7, 1), M(hc[0], hc[1] + 0.135, hc[2] - 0.01, -0.12, 0, 0), fixed(4, 0, 3));
       add(new THREE.CylinderGeometry(0.15, 0.175, 0.13, hi ? 12 : 6, 1), M(hc[0], hc[1] + 0.2, hc[2] - 0.02, -0.12, 0, 0), fixed(4, 0, 3));
+      // gorro de Papá Noel (Navidad): vuelta blanca, copa del color aAcc caída hacia atrás y pompón; plegado sin aAcc.w = 2
+      if (xmas) {
+        add(new THREE.CylinderGeometry(0.205, 0.21, 0.07, hi ? 12 : 7, 1), M(hc[0], hc[1] + 0.13, hc[2] - 0.01, -0.12, 0, 0), fixed(5, 0, 4));
+        add(new THREE.ConeGeometry(0.19, 0.34, hi ? 10 : 6, 1, true), M(hc[0], hc[1] + 0.3, hc[2] - 0.07, -0.5, 0, 0), fixed(4, 0, 4));
+        add(new THREE.IcosahedronGeometry(0.06, 0), M(hc[0], hc[1] + 0.44, hc[2] - 0.17), fixed(5, 0, 4));
+      }
       for (var sc = -1; sc <= 1; sc += 2) {
         var S2 = [sc * CB.sh[0], CB.sh[1], CB.sh[2]], E2 = [sc * CB.el[0], CB.el[1], CB.el[2]];
         if (hi) add(new THREE.SphereGeometry(0.062, 6, 4), M(S2[0], S2[1], S2[2]), fixed(0, sc, 0));                    // hombro
@@ -2072,6 +2086,11 @@
       // bufanda (solo la muestran las instancias con aAcc.w = 1): anillo al cuello + caída por delante
       add(new THREE.CylinderGeometry(0.098, 0.112, 0.07, 8, 1, true), M(0, 0.668, 0, 0, 0, 0, 1.12, 1, 0.78), fixed(4, 0, 1));
       add(new THREE.BoxGeometry(0.075, 0.27, 0.022), M(0.06, 0.52, 0.122, -0.08, 0, 0.05), fixed(4, 0, 1));
+    }
+    if (xmas) {   // gorro de Papá Noel (Navidad) en las dos LOD: vuelta, copa caída hacia atrás y pompón
+      add(new THREE.CylinderGeometry(0.112, 0.116, 0.04, hi ? 10 : 6, 1), M(0, 0.945, 0.004, -0.1, 0, 0), fixed(5, 0, 4));
+      add(new THREE.ConeGeometry(0.104, 0.2, hi ? 8 : 5, 1, true), M(0, 1.04, -0.022, -0.5, 0, 0), fixed(4, 0, 4));
+      add(new THREE.IcosahedronGeometry(0.034, 0), M(0, 1.125, -0.07), fixed(5, 0, 4));
     }
     }
     var geo = new THREE.BufferGeometry();
@@ -2144,7 +2163,7 @@
         .replace('#include <color_vertex>', [
           '#ifdef USE_INSTANCING_COLOR',
           ' vec3 cc = instanceColor.xyz; float pidc = color.x;',
-          ' if (pidc > 0.5) cc = aSkin; if (pidc > 1.5) cc = aHair; if (pidc > 2.5) cc = aPants; if (pidc > 3.5) cc = aAcc.xyz;',
+          ' if (pidc > 0.5) cc = aSkin; if (pidc > 1.5) cc = aHair; if (pidc > 2.5) cc = aPants; if (pidc > 3.5) cc = aAcc.xyz; if (pidc > 4.5) cc = vec3(0.95, 0.93, 0.9);',
           // profundidad: las filas altas se oscurecen y desaturan (la luz de TV cae sobre la pista y las primeras filas)
           ' cc = vbCrowdTone(cc, instanceMatrix[3].xyz);',
           ' vColor = cc;',
@@ -2174,8 +2193,8 @@
           'vec3 ip = instanceMatrix[3].xyz; vec3 fwv = normalize(instanceMatrix[2].xyz); vec3 rtv = normalize(instanceMatrix[0].xyz);',
           'vec3 dB = uBall - ip; float yaw = atan(dot(dB, rtv), max(0.4, dot(dB, fwv)));',
           'float chat = smoothstep(0.84, 0.98, sin(uTime * 0.19 + aAnim.x * 7.3)) * (fract(aAnim.x * 3.7) > 0.5 ? 1.0 : -1.0) * hushK;',
-          // color.z = marca (0 cuerpo, 1 bufanda, 2 cabeza, 3 sombrero) + 3 en el público de muñeco de la playa (CROWD_CHB)
-          'float chb = step(2.5, color.z); float mk = color.z - chb * 3.0;',
+          // color.z = marca (0 cuerpo, 1 bufanda, 2 cabeza, 3 sombrero, 4 gorro de Papá Noel) + 10 en el público de muñeco (CROWD_CHB)
+          'float chb = step(9.5, color.z); float mk = color.z - chb * 10.0;',
           'float isHead = step(1.5, mk);',
           'float hy = isHead * (clamp(yaw * uLook * 0.85 + chat * 0.95 * (1.0 - act), -1.2, 1.2) + boo * 0.42 * sin(uTime * 7.5 + aAnim.x * 3.0));',
           'vec3 objectNormal = vec3(normal);',
@@ -2185,7 +2204,9 @@
         ].join('\n'))
         .replace('#include <begin_vertex>', [
           'vec3 transformed = vec3(position);',
-          'if (((mk > 0.5 && mk < 1.5) || mk > 2.5) && aAcc.w < 0.5) transformed = vec3(0.0, 0.6, 0.0);', // sin bufanda / sombrero: se pliega dentro
+          // aAcc.w: 0 nada, 1 bufanda o sombrero (lo de siempre), 2 gorro de Papá Noel (Navidad), 3 bufanda y gorro. Lo que no lleva, se pliega dentro
+          'float aw = aAcc.w; bool shSc = (aw > 0.5 && aw < 1.5) || aw > 2.5; bool shHat = aw > 0.5 && aw < 1.5; bool shXm = aw > 1.5;',
+          'if ((mk > 0.5 && mk < 1.5 && !shSc) || (mk > 2.5 && mk < 3.5 && !shHat) || (mk > 3.5 && !shXm)) transformed = vec3(0.0, 0.6, 0.0);',
           'if (armCode != 0.0) {',
           ' vec3 el = mix(vec3(side * ' + CROWD_EL[0] + ', ' + CROWD_EL[1] + ', ' + CROWD_EL[2] + '), vec3(side * ' + CROWD_CHB.el[0] + ', ' + CROWD_CHB.el[1] + ', ' + CROWD_CHB.el[2] + '), chb);',
           ' if (isFore > 0.5) transformed = vbRotY(vbRotX(transformed - el, elAng), clapAng) + el;',
@@ -2216,7 +2237,7 @@
         ' diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.18, fk);',
         '}'].join('\n'));
     };
-    m.customProgramCacheKey = function () { return 'vb-crowd-9'; };
+    m.customProgramCacheKey = function () { return 'vb-crowd-10'; };
     return m;
   }
   /* Banderas de la grada (ARN-02): atlas de 8 banderas ORIGINALES de peña (4 locales en naranja/arena/marino, 4 visitantes en
@@ -2709,7 +2730,9 @@
   // bolsas de afición visitante (coords de sim): grupos compactos de azul en la grada rival
   var AWAY_POCKETS = [[-12, -15.5, 4.2], [-22, 15, 3.6], [-21.5, 4.5, 3.4], [6, 16.5, 2.6]];
   var crowdGeos = { hi: null, lo: null }, flagMesh = null;
+  var palauSeats = null;   // asientos de Palau (las 4 gradas en una lista): la decoración de Navidad cuelga de ellos las luces
   function buildCrowd(seats) {
+    palauSeats = [].concat(seats[0], seats[1], seats[2], seats[3]);
     crowdGeos.hi = crowdGeometry(true); crowdGeos.lo = crowdGeometry(false);
     var mat = crowdMaterial();
     var c = new THREE.Color();
@@ -2758,6 +2781,8 @@
         // bufandas de la afición (más en los fondos)
         var scarf = team !== 0.5 && !st.press && rnd() < (m >= 2 ? 0.26 : 0.14);
         if (scarf) { c.set(team === 0 ? pick(['#ff6b3d', '#ffd23f', '#ff8a3d']) : pick(['#3f8cff', '#f2f4f8', '#2c63d6'])); acc[k * 4] = c.r; acc[k * 4 + 1] = c.g; acc[k * 4 + 2] = c.b; acc[k * 4 + 3] = 1; }
+        // Navidad: gorro de Papá Noel (aAcc.w = 2) a parte del público sin bufanda (solo con el evento: fuera de él, ni un rnd() más)
+        else if (xmasOn() && !st.press && rnd() < XMAS_HAT_P) { c.set(pick(XMAS_HATS)); acc[k * 4] = c.r; acc[k * 4 + 1] = c.g; acc[k * 4 + 2] = c.b; acc[k * 4 + 3] = 2; }
         anim[k * 4] = rnd() * 6.283; anim[k * 4 + 1] = st.press ? 0.06 : 0.55 + rnd() * 0.45; anim[k * 4 + 2] = team; // prensa: no salta
         anim[k * 4 + 3] = Math.atan2(st.y, st.x) / 6.2832 + 0.5;
         // complexión: 4 % niños; anchura y altura variables
@@ -5138,7 +5163,8 @@
   function crowdInst(G, seats, o) {
     var n = seats.length; if (!n || !crowdMeshes.length || !crowdGeos.hi) return null;
     var c = new THREE.Color(), anim = new Float32Array(n * 4), skin = new Float32Array(n * 3), hair = new Float32Array(n * 3), pants = new Float32Array(n * 3), acc = new Float32Array(n * 4);
-    var mesh = new THREE.InstancedMesh(crowdGeos.hi, crowdMeshes[0].material, n);
+    var mesh = new THREE.InstancedMesh(crowdGeos.hi, crowdMeshes[0].material, n), xm = xmasOn();
+    mesh.userData.seats = seats;   // (la decoración de Navidad cuelga las luces de la grada de estos asientos)
     for (var k = 0; k < n; k++) {
       var st = seats[k], rr = rnd(), bt = o.fan(st);
       var team = rr < 0.78 ? bt : rr < 0.86 ? 0 : 0.5;
@@ -5146,7 +5172,8 @@
       var sk = pick(SKINS); c.set(sk); skin[k * 3] = c.r; skin[k * 3 + 1] = c.g; skin[k * 3 + 2] = c.b;
       if (rnd() < 0.06) c.set(sk).multiplyScalar(0.85); else c.set(pick(HAIRS)); hair[k * 3] = c.r; hair[k * 3 + 1] = c.g; hair[k * 3 + 2] = c.b;
       c.set(pick(o.pants)); pants[k * 3] = c.r; pants[k * 3 + 1] = c.g; pants[k * 3 + 2] = c.b;
-      if (rnd() < o.hatP) { c.set(pick(o.hats)); acc[k * 4] = c.r; acc[k * 4 + 1] = c.g; acc[k * 4 + 2] = c.b; acc[k * 4 + 3] = 1; } // sombrero
+      // sombrero (Navidad: gorro de Papá Noel en vez del de paja, y en más gente: aAcc.w = 2)
+      if (rnd() < (xm ? Math.max(o.hatP, XMAS_HAT_P) : o.hatP)) { c.set(pick(xm ? XMAS_HATS : o.hats)); acc[k * 4] = c.r; acc[k * 4 + 1] = c.g; acc[k * 4 + 2] = c.b; acc[k * 4 + 3] = xm ? 2 : 1; }
       anim[k * 4] = rnd() * 6.283; anim[k * 4 + 1] = 0.55 + rnd() * 0.45; anim[k * 4 + 2] = team; anim[k * 4 + 3] = Math.atan2(st.y, st.x) / 6.2832 + 0.5;
       var kid = rnd() < 0.08, sh = kid ? 0.78 : 0.92 + rnd() * 0.16, sw = kid ? 0.8 : 0.9 + rnd() * 0.24;
       VB.toThree(st.x, st.y, st.z, _p); _e.set(0, Math.atan2(st.fx, -st.fy) + (rnd() - 0.5) * 0.3, 0); _q.setFromEuler(_e); _s.set(sw, sh, (sw + 1) / 2);
@@ -5315,6 +5342,7 @@
       }
     }
     if (BEACH.on) { netScale(hw); placeOfficials(hl, hw); }
+    if (rebuild && BEACH.on && XMAS && VB.NavidadDeco) { try { VB.NavidadDeco.net(hw); } catch (e) { } }   // Navidad: las guirnaldas, a los postes nuevos
   }
 
   /* ---------- KIT de los ficheros de sede (K en def.build(G, K): interno, documentado en notes/arena.md, fuera de
@@ -5650,7 +5678,20 @@
     SB.dirty = true; scoreLandmark(); // marcador de la sede (y la referencia de la cámara)
     refLook(); venueLook(); padRedraw();
     if (lastQ) VB.Arena.setQuality(lastQ); else venueVis();
+    xmasDeco();   // Navidad: luces, nieve y guirnaldas de la sede nueva
     if (ctx.fixShadowDepth) { try { ctx.fixShadowDepth(); } catch (e) { } }
+  }
+  /** EVENTO DE NAVIDAD: (re)monta la decoración de js/navidad-deco.js para la sede montada. Le pasa lo que necesita sin que tenga que mirar
+   *  dentro de arena.js: tipo, red (media anchura de postes y altura), asientos del público (de Palau, de la playa o de la sede) y el volumen
+   *  del pabellón. Sin evento o sin el módulo, nada. */
+  function xmasDeco() {
+    var D = VB.NavidadDeco; if (!D || !xmasOn()) return;
+    var beach = VENUE.id === 'beach', cm = beach ? BEACH.crowd : HMAP.grp ? HMAP.crowd : null;
+    var seats = cm && cm.userData.seats ? cm.userData.seats : (!beach && (!HMAP.grp || (VENUE.def && VENUE.def.skin === 'palau')) ? palauSeats : null);
+    try {
+      D.build({ THREE: THREE, root: root, kind: beach ? 'beach' : 'hall', map: VENUE.map, hw: beach ? BEACH.hw : C.HW, netH: C.NET_H, netHH: beach ? 1 : NET_HH,
+        pad: beach ? { r: 0.1, h: 1.7 } : { r: 0.17, h: 1.95 }, seats: seats || [], hall: { x: HALL_X, y: HALL_Y, h: HALL_H }, rank: lastQ ? lastQ.rank | 0 : 1, mobile: !!ctx.isMobile });
+    } catch (e) { console.warn('[VB] arena: decoración de Navidad', e); }
   }
   /** def.floorAdjust(camisetaA, camisetaB) → grados de giro del tono de la pista (0 = nada): con las equipaciones del partido
    *  (Players.setKit va antes de onGameStart). Se repinta en el MISMO lienzo de la tarima (0 memoria); h.hue lo lleva a def.floor. */
@@ -5839,6 +5880,7 @@
       if (floorMat) floorMat.color.setScalar(L.floor); // tinte de la tarima por nivel (ARN-01: pista ≥ 189 en todos)
       if (VB.TOON) VB.TOON.setQuality(q); // contornos de tinta fuera en baja
       mapQuality(q, L);
+      if (VB.NavidadDeco && xmasOn()) { try { VB.NavidadDeco.quality(q.rank | 0, !!ctx.isMobile); } catch (e) { } }   // Navidad: nieve y luces por nivel
       venueVis(); // en la playa, el pabellón sigue oculto aunque el nivel encienda sus piezas
       setPost(wantPost(q)); haloScale();
     },
@@ -5880,6 +5922,7 @@
       }
       if (BEACH.on) { beachLayout(g); beachStep(); } else screenVis(rdt, g);
       mapStep(rdt, g);
+      if (VB.NavidadDeco && XMAS) VB.NavidadDeco.step(ctx.time, rdt, ctx.camera, ctx.height || 720);   // Navidad: parpadeo de las luces y nieve (solo uniformes)
       updateNet(dt > 0 ? dt : 0, g);
       setJudges(!g || g.lineJudges !== false);
       refLookFor(g);

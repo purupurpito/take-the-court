@@ -24,7 +24,7 @@
  *
  * Guardado: localStorage 'make-the-cut.look' (JSON, v1, < 8 KB):
  *   { v:1, fits:[fit n.º 1, fit n.º 2], ft: ms de la última edición de fits (para unir con la cuenta),
- *     own:{ id:{ s:'carrera'|'tienda'|'gym'|'record'|'retos'|'hito'|'boss'|'online', t:ms } }, seen:{ id:1 } }
+ *     own:{ id:{ s:'carrera'|'tienda'|'gym'|'record'|'retos'|'hito'|'boss'|'online'|'evento', t:ms } }, seen:{ id:1 } }
  *   Dañado → copia en 'make-the-cut.look.bak' y lost(); v > 1 (versión más nueva) → solo lectura (readOnly) y mergeRaw no lo rebaja.
  *   No se escribe hasta la primera edición (setFit) o el primer desbloqueo (grant). Lo de inicio no se guarda en own.
  *   La Carrera guarda su propio fit en c.life.look (career-life.js); el inventario (own) es global para todo el juego.
@@ -54,8 +54,8 @@
   var COLOR_L = { acc: 'cA', acc2: 'cB', sock: 'cSock', shoe: 'cShoe', glass: 'cGlass', pad: 'cPad' };
   var VC_KEY = { A: 'acc', B: 'acc2', S: 'sock', H: 'shoe', G: 'glass', P: 'pad' };
   // origen de lo ganado (own[id].s): 'retos' (VB.Retos), 'hito' (nivel de perfil, VB.Profile), 'boss' (jefe de la Carrera) y
-  // 'online' (primer partido online: VB.NetRec)
-  var SRCS = ['carrera', 'tienda', 'gym', 'record', 'retos', 'hito', 'boss', 'online'];
+  // 'online' (primer partido online: VB.NetRec) y 'evento' (evento de temporada: VB.Navidad, el Partido de Navidad)
+  var SRCS = ['carrera', 'tienda', 'gym', 'record', 'retos', 'hito', 'boss', 'online', 'evento'];
 
   // ---------------------------------------------------------------- colores de identidad
   // Piel: los 10 SKINS de players.js (mismo orden) + 4 nuevos. Pelo: los 10 HAIRS + el del n.º 2 + canas, gris, platino y cobrizo.
@@ -154,6 +154,10 @@
     { id: 'diadema', name: 'Diadema', slot: 'head', vc: 'A', g: 'f', tris: [114, 132, 168] },
     { id: 'pinzas', name: 'Pinzas de pelo', slot: 'head', vc: 'A', g: 'f', pl: 1, tris: [84, 84, 84] },
     { id: 'gorroPompon', name: 'Gorro de lana', slot: 'head', venue: 'P', unlock: [shop(1200)], vc: 'AB', g: 'm', hint: 'De calentamiento, con pompón. ' + HIDE_HAIR_HINT, tris: [144, 189, 278] },
+    // EVENTO DE NAVIDAD (prototipo proto-navidad, js/navidad.js): gorro de Papá Noel. Solo se gana jugando: ganar el Partido de Navidad
+    // (Retos › Navidad, del 15 de diciembre al 6 de enero). No se vende. Rojo y blanco fijos (no usa fichas de color); copa de gorro de lana
+    // (doll.js, clase BEANIE) con la punta caída hacia atrás y el pompón al final. Vale en pista y en playa
+    { id: 'gorroNavidad', name: 'Gorro de Papá Noel', slot: 'head', rarity: 2, unlock: [{ navidad: 1 }], g: 'm', hint: 'Del Partido de Navidad. ' + HIDE_HAIR_HINT, tris: [178, 223, 330] },
     { id: 'pescadorCuadros', name: 'Pescador de cuadros', slot: 'head', venue: 'Y', rarity: 1, unlock: [shop(6000), reto('r_digs', 2)], vc: 'AB', g: 'm', hint: HIDE_HAIR_HINT, tris: [196, 197, 410] },
     { id: 'viseraGafas', name: 'Visera con gafas', slot: 'head', venue: 'Y', rarity: 1, unlock: [shop(5000), reto('r_kills', 2)], vc: 'AB', g: 'f', hint: 'Las gafas de sol, apoyadas en la visera', tris: [246, 316, 442] },
     { id: 'pendientes', name: 'Pendientes de aro', slot: 'ears', g: 'm', pl: 1, tris: [72, 96, 96], hint: 'Con melena, melenita, ondas o semirrecogido el pelo los tapa' },   // (ronda 1: ranura propia, con cualquier gorro)
@@ -354,7 +358,7 @@
   var STYLE_FALLBACK = 'tupe';   // al quitar un peinado que choca (ninguna regla lo nombra)
   // gorros de copa (gorra, gorra al revés, pescador y gorra TTC = gorraMTC): el pelo solo asoma por debajo (doll.js HAT_CLASS; HAIR_UNDER_CAP dice
   // qué peinados asoman enteros)
-  var HIDE_HAIR = ['gorra', 'gorraAtras', 'pescador', 'gorraMTC', 'bandana', 'gorroPompon', 'pescadorCuadros'];   // (bandana: 1.18, WP3, un casquete de verdad; WP7: gorro de lana y pescador de cuadros)
+  var HIDE_HAIR = ['gorra', 'gorraAtras', 'pescador', 'gorraMTC', 'bandana', 'gorroPompon', 'pescadorCuadros', 'gorroNavidad'];   // (bandana: 1.18, WP3, un casquete de verdad; WP7: gorro de lana y pescador de cuadros)
 
   // ---------------------------------------------------------------- utilidades
   function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -820,6 +824,7 @@
     if (u.lvl) return 'Perfil: Nv ' + u.lvl;
     if (u.chem) return 'Química: ' + chemLabel(u.chem, hall);
     if (u.online) return 'Online: termina tu primer partido';
+    if (u.navidad) return 'Navidad: gana el Partido de Navidad (del 15 de diciembre al 6 de enero)';
     return '';
   }
   /** Cómo se gana, una línea por alternativa (vacío si es de inicio). hall = Carrera de pista (nombres de logro de pista). */
@@ -891,7 +896,7 @@
     if (isStart(id)) return true;
     return own(load().own, id);
   }
-  /** Concede un objeto (src: 'carrera' | 'tienda' | 'gym' | 'record' | 'retos' | 'hito' | 'boss' | 'online'). true si es nuevo (false también
+  /** Concede un objeto (src: 'carrera' | 'tienda' | 'gym' | 'record' | 'retos' | 'hito' | 'boss' | 'online' | 'evento'). true si es nuevo (false también
    *  si el guardado es de solo lectura). */
   function grant(id, src) {
     if (!lockable(id)) return false;

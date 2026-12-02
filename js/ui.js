@@ -1217,6 +1217,12 @@
             try { retoEnd = VB.Retos.endMatch(g, { win: e.team === 0, map: VB.Arena && VB.Arena.map ? VB.Arena.map() : '', sets: e.sets }, !!ctx.debug); }
             catch (er) { console.error('[VB][ERROR] Retos.endMatch: ' + er); retoEnd = null; }
           }
+          // evento de Navidad (js/navidad.js): el Partido de Navidad se cierra antes de la hoja; si ganas, el gorro de Papá Noel entra en el
+          // inventario y la hoja lo enseña como nuevo (endUnlocks). En depuración, en seco
+          navEnd = null;
+          if (g && g.navidad && VB.Navidad && !e.replay) {
+            try { navEnd = VB.Navidad.endMatch(g, { win: e.team === 0 }, !!ctx.debug); } catch (er) { console.error('[VB][ERROR] Navidad.endMatch: ' + er); navEnd = null; }
+          }
           showEnd(e);
           endFlow(e);
           break;
@@ -1225,7 +1231,7 @@
   }
   var missT = -9999;
   // S4-D1 / D2: resultado de VB.Retos.endMatch y de VB.Profile.noteMatch del último partido (los lee la hoja de B6, T19)
-  var retoEnd = null, profEnd = null;
+  var retoEnd = null, profEnd = null, navEnd = null;   // (navEnd: VB.Navidad.endMatch del último Partido de Navidad)
   // E1 (sprint 5): rótulos por point.move y la última colocación de tu equipo (¿en salto?) para el sello de la jugada perfecta
   var E1_MOVE = { feint: 'Finta', roll: 'Colocado', edge: 'En la raya', quick: 'Rápida' }, lastSetJ = false;
   // (en frases de aviso: «Un punto para ganar el primer set», «Fin del segundo set»; las abreviaturas se quedan en etiquetas)
@@ -3593,6 +3599,7 @@
     var rs = rtSrc(g);
     var pk = [{ h: 'Set ' + g.setNo + SEP_V + g.score[0] + '-' + g.score[1] }, nm || OPT.difficulty.labels[optIndex('difficulty')]];
     if (rs && !rs.sc) pk.push('Nota ' + rtNum(+rs.v || 0));
+    if (g && g.navidad && !g.demo) pk.unshift('Partido de Navidad');
     if (g && g.reto && !g.demo) pk.unshift('Reto del día');   // D1: «Reto del día ◆ Set 1 | 24-10 ◆ Difícil»
     if (g && g.sit && !g.demo) { pk[0] = { h: nw((g.bo1 ? 'Set único' : SET_ORD[(g.setNo | 0) - 1] + ' set') + SEP_V + g.score[0] + '-' + g.score[1]) }; pk.unshift('La jugada del día'); }   // «La jugada del día ◆ Set único | 22-24 ◆ Difícil»
     return pk;
@@ -3948,6 +3955,7 @@
       var stt = phMob() ? String(M.title).replace(/\s+\d+\s*[-–]\s*\d+\s*$/, '') : M.title;
       el.endTitle.textContent = stt; el.endTitle.classList.toggle('long', String(stt).length > 11);
     }
+    else if (g && g.navidad && !g.demo) setSep(el.endKicker, [{ h: nw('Partido de Navidad') }, { h: nw(escT(venueName())) + '<span class="ph-hide">' + SEP_V + nw('Sets a ' + ((g && g.points) || 15)) + '</span>' }], 'd');
     else if (d.reto) {
       var dn = VB.DIFF && g && VB.DIFF[g.difficulty] && VB.DIFF[g.difficulty].name;
       // (móvil: sin «Nivel …», que partía la sede en dos líneas y quedaba bajo el sello)
@@ -7781,7 +7789,38 @@
   // final del reto ofrece «Otra vez» (el reto de HOY, previa mini) y «Retos» (goRetosList). La pestaña se recuerda en
   // localStorage 'make-the-cut.retostab' (comodidad del aparato; nunca a la cuenta).
   var rtTab = '', rtTabsApi = null, rtStrip = '';
-  function rtTabLoad() { try { var v = localStorage.getItem('make-the-cut.retostab'); return v === 'maestria' || (v === 'semana' && VB.SemanaUI) ? v : 'hoy'; } catch (e) { return 'hoy'; } }
+  function rtTabLoad() { try { var v = localStorage.getItem('make-the-cut.retostab'); return v === 'maestria' || (v === 'semana' && VB.SemanaUI) || (v === 'navidad' && navOn()) ? v : 'hoy'; } catch (e) { return 'hoy'; } }
+  // ---- Evento de Navidad (js/navidad.js; prototipo proto-navidad): pestaña «Navidad» en Retos del 15 de diciembre al 6 de enero (o con
+  // ?navidad=1) con el Partido de Navidad y su premio, el gorro de Papá Noel. La pestaña se decide al montar Retos (no aparece ni se va a
+  // mitad de sesión: si el evento acaba con el juego abierto, sigue hasta recargar)
+  var navTabs = null, navOpened = false;
+  function navOn() { if (navTabs == null) { try { navTabs = !!(VB.Navidad && VB.Navidad.on()); } catch (e) { navTabs = false; } } return navTabs; }
+  function navState() { try { return VB.Navidad ? VB.Navidad.state() : null; } catch (e) { return null; } }
+  /** Pestaña Navidad: tique con el sello (el gorro o la medalla de oro si ya lo tienes), el escenario y los datos en pegatinas, el premio y
+   *  «Jugar» en parche cosido (mismo esqueleto que el reto del día: sin CSS nuevo salvo el sello del gorro). */
+  function navHTML() {
+    var N = VB.Navidad, st = navState(); if (!N || !st) return '';
+    var left = st.left | 0, bits = '<i class="sp-chip sp-ink">2 contra 2</i><i class="sp-chip sp-ink">Normal</i><i class="sp-chip sp-ink">Sets a 15</i>' +
+      '<i class="sp-chip">' + (left > 1 ? 'Quedan ' + left + ' días' : left === 1 ? 'Último día' : escT(N.RANGE)) + '</i>';
+    var Lk = LK(), prize = Lk && Lk.name ? Lk.name(N.ITEM) : 'Gorro de Papá Noel';
+    var tier = '<span class="rt-tier t3' + (st.has ? ' on' : '') + '">' + medalSVG(st.has ? 3 : 0, st.has ? '' : 'off') +
+      '<span>' + escT(st.has ? 'Ya es tuyo: ' + prize + '. Póntelo en Jugador › Vestuario' : 'Premio: ' + prize + '. Gana el partido') + '</span></span>';
+    var med = st.n ? (st.w ? (st.w === 1 ? 'Una victoria' : st.w + ' victorias') : 'Sin ganar') + ', ' + st.n + (st.n === 1 ? ' partido' : ' partidos') : 'Sin jugar';
+    return '<div class="rt-day rt-nav sp-ticket sp-noshine" data-shape="1"><span class="sp-stamp rt-stamp" aria-hidden="true" data-ring="FELICES FIESTAS"><span class="sp-sc">' +
+      (st.has ? medalSVG(3) : NAV_HAT) + '<b>Navidad</b></span></span>' +
+      '<div class="rt-dm"><p class="rt-k">' + sepHTML(['Partido de Navidad', N.RANGE], 'd') + '</p><p class="rt-map">' + escT('Palau del Mar, con nieve') + '</p><p class="rt-bits">' + bits + '</p></div></div>' +
+      '<div class="rt-tiers">' + tier + '</div>' +
+      '<button class="mi primary rt-go sp-patch" data-nav="go"><span class="sp-l"><span class="sp-t">' + (st.n ? 'Jugar otra vez' : 'Jugar') + '</span><small class="sp-s rt-med">' + escT(med) + '</small></span></button>';
+  }
+  // gorro de Papá Noel del sello (SVG pequeño: copa roja, vuelta y pompón blancos)
+  var NAV_HAT = '<svg class="rt-hat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17C5 9 9 4.5 14 4.5c3 0 5 2 5.6 5.2L17 9c-.6-1.4-1.6-2-3-2-3 0-5.6 4-6.4 10z" fill="#d42630"/>' +
+    '<circle cx="19.6" cy="11.2" r="2.2" fill="#f6f3ec"/><rect x="2.5" y="16.2" width="17" height="4.3" rx="2.1" fill="#f6f3ec"/></svg>';
+  /** Al Partido de Navidad (cortinilla + startMatch con las opciones de VB.Navidad.matchOpts). */
+  function goNavidad() {
+    var N = VB.Navidad; if (!N || !N.matchOpts) return;
+    var o = N.matchOpts(); var f = function () { ctx.actions.startMatch(o); };
+    if (!wipeRun(2, f) && !wp.cb) f();
+  }
   function rtTabSave(v) { try { localStorage.setItem('make-the-cut.retostab', v); } catch (e) { } }
   function rtDaily() { try { return VB.Retos && VB.Retos.daily ? VB.Retos.daily() : null; } catch (e) { return null; } }
   /** MV-6: el objetivo del oro en corto (móvil con 380 de alto o menos), desde {id, n} de VB.Retos.daily().goal; '' = sin versión corta */
@@ -7802,7 +7841,7 @@
     }
     return '';
   }
-  function rtFocusEl() { return el.rtBody ? el.rtBody.querySelector('[data-reto="day"]') || el.rtBody.querySelector('[data-sem="go"]') || el.rtBody.querySelector('button') || el.btnRetosBack : null; }
+  function rtFocusEl() { return el.rtBody ? el.rtBody.querySelector('[data-reto="day"]') || el.rtBody.querySelector('[data-nav="go"]') || el.rtBody.querySelector('[data-sem="go"]') || el.rtBody.querySelector('button') || el.btnRetosBack : null; }
   /** Franja de Jugar: «Reto del día: Cala dels Fanals» + pastilla «Sin jugar» / «Hoy: plata», la medalla de hoy y el punto de nuevo. */
   function renderRetoStrip() {
     if (!el.btnRetos) return;
@@ -7822,7 +7861,7 @@
   function renderRetos() {
     if (!el.rtBody) return;
     if (!rtTab) rtTab = rtTabLoad();
-    if (!rtTabsApi && el.rtTabs) rtTabsApi = makeTabs(el.rtTabs, (VB.SemanaUI ? [{ id: 'semana', label: 'Oportunidad' }] : []).concat([{ id: 'hoy', label: 'Reto' }, { id: 'maestria', label: 'Maestría' }]),   // (Semana = la situación de la semana, js/semana-ui.js: la 1ª pestaña, decisión «junto»: la situación va en la 1ª pestaña y en el sello de la portada, menu-jugador.js; la franja «Reto del día» de Jugar abre la pestaña que recuerde, Hoy la 1ª vez)
+    if (!rtTabsApi && el.rtTabs) rtTabsApi = makeTabs(el.rtTabs, (navOn() ? [{ id: 'navidad', label: 'Navidad' }] : []).concat(VB.SemanaUI ? [{ id: 'semana', label: 'Oportunidad' }] : []).concat([{ id: 'hoy', label: 'Reto' }, { id: 'maestria', label: 'Maestría' }]),   // (Semana = la situación de la semana, js/semana-ui.js: la 1ª pestaña, decisión «junto»: la situación va en la 1ª pestaña y en el sello de la portada, menu-jugador.js; la franja «Reto del día» de Jugar abre la pestaña que recuerde, Hoy la 1ª vez)
       { value: rtTab, label: 'Retos', pane: el.rtBody, onChange: function (id, dir, how) {
         // Q/E (o LB/RB) con el foco en una fila: renderRetos la destruye; el foco vuelve al panel nuevo (si no, se iba al body)
         var a = document.activeElement, inP = !!(a && el.rtBody && el.rtBody.contains(a)), kb = inP && (a.classList.contains('kf') || how === 'key' || how === 'pad');
@@ -7832,7 +7871,11 @@
     else if (rtTabsApi && rtTabsApi.get() !== rtTab) rtTabsApi.set(rtTab, 'api');
     var R = VB.Retos, h, foot = '';
     if (!R) h = '<p class="rt-none">Los retos no están disponibles.</p>';
-    else if (rtTab === 'semana') {   // la situación de la semana (js/semana-ui.js pinta; aquí solo se monta)
+    else if (rtTab === 'navidad') {
+      h = navHTML() || '<p class="rt-none">El Partido de Navidad no está disponible.</p>';
+      var nst = navState();
+      foot = nst ? sepHTML([{ h: 'Partidos: <b>' + (nst.n | 0) + '</b>' }, { h: 'Ganados: <b>' + (nst.w | 0) + '</b>' }], 'v') : '';
+    } else if (rtTab === 'semana') {   // la situación de la semana (js/semana-ui.js pinta; aquí solo se monta)
       try { h = VB.SemanaUI ? VB.SemanaUI.tabHTML(semMap, semVw) : ''; foot = VB.SemanaUI ? VB.SemanaUI.foot() : ''; } catch (e) { console.error('[VB][ERROR] SemanaUI.tabHTML: ' + e); h = ''; }
       if (!h) h = '<p class="rt-none">«Una oportunidad» no está disponible.</p>';
     } else if (rtTab === 'maestria') {
@@ -9093,7 +9136,7 @@
     /** D1: el menú en la página Retos (escena debug=retos; tab = 'hoy' | 'semana' | 'maestria'). */
     openRetos: function (tab) {
       if (ctx.state !== 'menu') return false;
-      if (tab === 'hoy' || tab === 'maestria' || (tab === 'semana' && VB.SemanaUI)) { rtTab = tab; rtTabSave(tab); }
+      if (tab === 'hoy' || tab === 'maestria' || (tab === 'semana' && VB.SemanaUI) || (tab === 'navidad' && navOn())) { rtTab = tab; rtTabSave(tab); }
       mstack.length = 0; mstack.push({ p: 'main', f: 'btnPlay' }); mstack.push({ p: 'play', f: 'btnRetos' });
       setPage('retos'); focusSoon(pageFocus(), false);
       return true;
@@ -9341,7 +9384,11 @@
         var d = el.btnAgainAlt.getAttribute('data-d'); uiSound('start');
         goMatch(d || null, undefined, true);
       });
-      if (el.btnRetos) el.btnRetos.addEventListener('click', function () { menuGo('retos'); });
+      if (el.btnRetos) el.btnRetos.addEventListener('click', function () {
+        // evento de Navidad: mientras no tengas el gorro, la primera vez de la sesión la franja abre la pestaña Navidad
+        if (navOn() && !navOpened) { navOpened = true; var ns = navState(); if (ns && !ns.has) { rtTab = 'navidad'; if (rtTabsApi) rtTabsApi.set('navidad', 'api'); } }
+        menuGo('retos');
+      });
       // D2: perfil (chip de la portada → página; huecos: elegir, y en táctil un 2º toque fija en la vitrina)
       if (el.btnProf) el.btnProf.addEventListener('click', function () { if (ctx.state === 'menu' && !panel) menuGo('prof'); });
       if (el.btnProfBack) el.btnProfBack.addEventListener('click', function () { menuBack(); });
@@ -9361,6 +9408,7 @@
       if (el.rtBody) el.rtBody.addEventListener('click', function (ev) {
         var b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b || !el.rtBody.contains(b)) return;
         if (b.getAttribute('data-reto') === 'day') { uiSound('start'); goReto(false); }
+        else if (b.getAttribute('data-nav') === 'go') { uiSound('start'); goNavidad(); }
         else if (b.getAttribute('data-sem') === 'go') { if (b.getAttribute('aria-disabled') === 'true') { uiSound('back'); semToast('Hoy ya no quedan intentos. Mañana, otra jugada'); } else { uiSound('start'); goSemana(false); } }
         else if (b.getAttribute('data-sem') === 'share') { click(); semShare(); }
         else if (b.hasAttribute('data-semmap')) { var mm = b.getAttribute('data-semmap') === 'A' ? 'A' : 'S'; if (mm !== semMap) { semMap = mm; click(); renderRetos(); var nb = el.rtBody.querySelector('[data-semmap="' + mm + '"]'); if (nb) focusEl(nb, kbNow()); } }
