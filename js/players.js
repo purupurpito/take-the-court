@@ -220,7 +220,10 @@
       }
       LOOK_SIG = LOOK_OVR[0] || LOOK_OVR[1] || LOOK_OVR[2] || LOOK_OVR[3] ? fitSig(LOOK_OVR[0]) + '/' + fitSig(LOOK_OVR[1]) + (LOOK_OVR[2] || LOOK_OVR[3] ? '/' + fitSig(LOOK_OVR[2]) + '/' + fitSig(LOOK_OVR[3]) : '') : '';
     }
-    var sig = [shirt, acc, sh, pat, rk ? [rk.base, rk.accent, rk.shorts, rk.pattern].join('/') : '', lib0, lib1, k1 ? 'k1' : ''].join(':') +
+    // capitanía (Carrera de pista, js/career-capt.js): st.capt = [dorsal del capitán del equipo 0, del equipo 1] (0 = ninguno): su camiseta
+    // lleva la raya bajo el número del pecho (regla de juego: el capitán se marca así, no con brazalete). undefined conserva; null quita
+    if (st.capt !== undefined) { var cp = Array.isArray(st.capt) ? st.capt : null; CAPT[0] = cp ? cp[0] | 0 : 0; CAPT[1] = cp ? cp[1] | 0 : 0; }
+    var sig = [shirt, acc, sh, pat, rk ? [rk.base, rk.accent, rk.shorts, rk.pattern].join('/') : '', lib0, lib1, k1 ? 'k1' : '', CAPT[0] + '/' + CAPT[1]].join(':') +
       (sk ? ':peto/' + [sk[0].base, sk[0].shorts, sk[0].bib, sk[1].bib].join('/') : '') + (LOOK_SIG ? ':' + LOOK_SIG : '');
     if (sig === TEAMS._sig) return false;
     TEAMS[0] = t0; TEAMS[1] = best; TEAMS._sig = sig; kitSig++; LIBC[0] = lib0; LIBC[1] = lib1;
@@ -340,7 +343,10 @@
   // siempre. Lo fija setKit con st.looks. LOOK_SIG: firma de los dos ('' sin looks); entra en la firma de setKit (un cambio de look
   // libera la caché) y en la clave de caché de tus rigs (rigFor). ME6_ID: en el 6v6, id de g.ctrlBase (tu atleta; -1 en 2v2 y con
   // espectador). Todo es estética: nada de esto llega a la sim, a attrs, a badges ni a g.rng.
-  var LOOK_OVR = [null, null, null, null], LOOK_SIG = '', ME6_ID = -1;   // (2 y 3: el rival online, equipo 1: setKit st.looks1)
+  var LOOK_OVR = [null, null, null, null], LOOK_SIG = '', ME6_ID = -1;
+  var CAPT = [0, 0];   // dorsales de los capitanes del partido (setKit st.capt; 0 = ninguno): raya bajo el número del pecho en el 6v6
+  /** ¿Lleva la raya de capitán? Solo en el 6v6 de pista (p.role), por dorsal del capitán de su equipo. */
+  function isCapt(p) { return !!(p && p.role && VEN !== 'beach' && (p.team === 0 || p.team === 1) && CAPT[p.team] && (p.num | 0) === CAPT[p.team]); }   // (2 y 3: el rival online, equipo 1: setKit st.looks1)
   // D7: los NPC ganan extras del atlas por hash (manguitos, coderas, calcetines, rodilleras, zapatillas; en la playa rayas, pecas y
   // manguito): 0 triángulos y ninguna pieza de geometría, así el 6v6 no sube. false = los NPC como antes del Vestuario.
   var NPC_EXTRAS = true;
@@ -382,7 +388,8 @@
    *  desde r.look y no pueden ver otro. tc = su equipación (las fichas de color eq/ac/os del look salen de ella).
    *  La altura h es siempre la de hoy (puesto y dorsal en el 6v6, MY_LOOKS para tus dos del 2v2, hash para los NPC): el look nunca
    *  aporta h. Sin look guardado (o sin VB.Look) devuelve exactamente lo de hoy, más los extras de los NPC (NPC_EXTRAS). */
-  function lookOf(p, tc) {
+  function lookOf(p, tc) { var L = lookOf0(p, tc); return isCapt(p) ? Object.freeze(Object.assign({}, L, { capt: 1 })) : L; }   // (con la raya de capitán)
+  function lookOf0(p, tc) {
     var beach = VEN === 'beach', s = lookSlot(p), L;
     if (s >= 0 && LOOK_OVR[s] && VB.Look && VB.Look.resolve) {
       var hm = p.role ? (ROLE_H[p.role] || 1) * (1 + ((p.num * 13) % 5 - 2) * 0.006) : MY_LOOKS[s & 1].h;
@@ -4228,7 +4235,8 @@
   function rigFor(p) {
     var key = p.id + ':' + p.team + ':' + p.num + ':' + kitSig + (p.role ? ':' + p.role : '') + ':' + VEN +   // 6v6: el puesto cambia aspecto y equipación; TAJO: escenario
       (meSlot(p) >= 0 ? ':me' + LOOK_SIG : lookSlot(p) >= 2 ? ':rv' + LOOK_SIG : '') +   // Vestuario: tus atletas (look propio) no comparten rig con el NPC del mismo id (online: tampoco el rival)
-      (BOSS.fit && isBoss(p) ? ':boss' + BOSS.fitSig : '');   // S3-C2/R22: el jefe con su aspecto, tampoco
+      (BOSS.fit && isBoss(p) ? ':boss' + BOSS.fitSig : '') +   // S3-C2/R22: el jefe con su aspecto, tampoco
+      (isCapt(p) ? ':capt' : '');   // la raya de capitán bajo el número del pecho
     var r = cache[key];
     if (!r) { r = cache[key] = buildRig(p); }
     r.p = p; return r;

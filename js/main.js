@@ -428,7 +428,7 @@
   // curLooks = VB.Look.matchLooks(o) del partido en curso: [fit del n.º 1 | null, fit del n.º 2 | null] o null sin look.js. Solo
   // estética: va a Players.setKit (st.looks) y nunca a la sim (ni attrs, ni badges, ni g.rng). o: {} en Partido rápido, Entrenamiento,
   // demo y 6v6 humano; {watch:true} en el 6v6 espectador (nadie lleva tu look); en la Carrera {career, hall, look, mate} (spec §2.4).
-  var curLooks = null;
+  var curLooks = null, curCapt = null;   // (curCapt: dorsales de los capitanes del partido, careerLookOpts capts)
   function lookOptsOf(g) { return g && g.watch ? { watch: true } : {}; }
   function calcLooks(o) {
     if (o && Array.isArray(o.fits)) return [o.fits[0] || null, o.fits[1] || null];   // (online: los looks que se mandaron al rival, VB.NetLobby.myLook)
@@ -439,10 +439,12 @@
   function careerLookOpts(cs, hall) {
     var look = null, CL = VB.CareerLife;
     try { if (CL && CL.lookNow) look = CL.lookNow() || null; } catch (e) { reportError('CareerLife.lookNow', e); }
-    return { career: true, hall: !!hall, look: look, mate: cs && cs.mate ? String(cs.mate) : null, capt: !!(hall && cs && cs.capt) };   // (capt: brazalete, js/career-capt.js)
+    // (capts: dorsales de los capitanes del acta, js/career-capt.js: su camiseta lleva la raya bajo el número del pecho; Players.setKit st.capt)
+    var A = hall && cs && cs.acta && Array.isArray(cs.acta.capt) ? cs.acta.capt : null;
+    return { career: true, hall: !!hall, look: look, mate: cs && cs.mate ? String(cs.mate) : null, capts: A ? [A[0] | 0, A[1] | 0] : null };
   }
   /** Kit para Players.setKit con los looks del partido (copia: nunca se escribe en ctx.settings ni en el kit del club). */
-  function kitWithLooks(kit) { return Object.assign({}, kit || ctx.settings, { looks: curLooks }); }
+  function kitWithLooks(kit) { return Object.assign({}, kit || ctx.settings, { looks: curLooks, capt: curCapt }); }
 
   function setGame(g, kit, lookOpts) {
     call('Replay', 'abort');   // S3-C1: una repetición en curso se corta sin cortinilla (menú, revancha, reiniciar, escenas)
@@ -459,6 +461,7 @@
     // equipación personalizada (Ajustes · Equipación) antes de construir atletas; en Carrera, la del club. Con ella, el aspecto de
     // tus jugadores en este partido (Vestuario; lookOpts lo da startMatch, si no sale de g: espectador o el resto)
     curLooks = calcLooks(lookOpts || lookOptsOf(g));
+    curCapt = lookOpts && Array.isArray(lookOpts.capts) ? lookOpts.capts : null;
     call('Players', 'setKit', kitWithLooks(kit), null);
     Sim.drainEvents(g, pendingEvents); // eventos iniciales (newMatch, serveReady...) se entregan en el primer frame
     for (var i = 0; i < MODS.length; i++) call(MODS[i], 'onGameStart', g);
@@ -2491,7 +2494,7 @@
    *  no cambia a medias (el Vestuario nunca se abre desde la pausa): sus looks se fijan en setGame. */
   ctx.actions.looksChanged = function () {
     var g = ctx.game; if (!g || !g.demo) return false;
-    curLooks = calcLooks(lookOptsOf(g));
+    curLooks = calcLooks(lookOptsOf(g)); curCapt = null;
     call('Players', 'setKit', kitWithLooks(ctx.settings), g);
     call('UI', 'refreshMenu');   // B3: la portada repinta «Continuar carrera» (cambia la clave del retrato)
     return true;

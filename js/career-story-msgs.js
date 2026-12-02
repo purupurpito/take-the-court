@@ -785,7 +785,7 @@
 
   // ================================================================== remitentes y avisos de Partido (puros)
   /** Quien lleva la capitanía en pista (como el acta: la mejor media de la plantilla que no sea líbero); SOLO LECTURA de c.sq6. Con el
-   *  brazalete tuyo (js/career-capt.js, c.capt.st 2) es la vicecapitanía: la misma cuenta, que nunca te incluye. */
+   *  capitanía tuya (js/career-capt.js, c.capt.st 2) es la vicecapitanía: la misma cuenta, que nunca te incluye. */
   function captMine(c) { return !!(c && c.capt && c.capt.st === 2); }
   function captainOf(c) {
     var L = c && c.sq6 && Array.isArray(c.sq6.list) ? c.sq6.list : [], best = null;

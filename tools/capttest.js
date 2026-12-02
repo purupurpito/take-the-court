@@ -1,13 +1,13 @@
 /* TAKE THE COURT — tools/capttest.js (owner: carrera)
  * Pruebas de la capitanía de la Carrera de pista (js/career-capt.js, VB.CareerCapt). Node puro (vm, sin DOM): node tools/capttest.js
- *  1. Carga y ensure: guardado sin c.capt y c.capt corrupto reparan sin lanzar; en la playa nunca hay brazalete.
- *  2. Temporadas reales (pista, varias semillas): st solo pasa a 2 tras una votación con mayoría; con el brazalete, el acta te pone de
- *     capitán y el look lo pide (career.capt); sin él, el acta nunca te pone a ti. Logro 'capt' ⇔ c.capt.ever.
- *  3. Líbero: nunca llega a votación ni lleva el brazalete.
+ *  1. Carga y ensure: guardado sin c.capt y c.capt corrupto reparan sin lanzar; en la playa nunca hay capitanía.
+ *  2. Temporadas reales (pista, varias semillas): st solo pasa a 2 tras una votación con mayoría; con la capitanía, el acta te pone de
+ *     capitán y career.capt (de ahí sale la raya bajo el número); sin él, el acta nunca te pone a ti. Logro 'capt' ⇔ c.capt.ever.
+ *  3. Líbero: nunca llega a votación ni tiene la capitanía.
  *  4. Perderlo: química baja KEEP.bad jornadas seguidas → st 0 con mensaje; cambiar de club → st 0.
  *  5. Determinismo: la misma semilla da el mismo c.capt.
  *  6. Textos de la bandeja 'capt': sin «{», «undefined», «NaN», «·» ni «1.er».
- *  7. Calibrado (informativo): en qué temporada (1-5) llega el brazalete.
+ *  7. Calibrado (informativo): en qué temporada (1-5) llega la capitanía.
  * Salida «TODO OK» o los fallos; process.exit(fails ? 1 : 0).
  */
 'use strict';
@@ -58,7 +58,7 @@ sec('1 carga y ensure');
   ok(!thrown, 'sin c.capt, reqs/voteOf/cardHTML no lanzan ' + (thrown && thrown.message));
   const b = B.C.create({ mode: 'beach', name: 'Playa', num: 7, role: 'atk', seed: 3, now: 1 });
   CC.ensure(b); b.capt.st = 2; CC.ensure(b);
-  ok(b.capt.st === 0 && !CC.isCapt(b), 'playa: nunca brazalete');
+  ok(b.capt.st === 0 && !CC.isCapt(b), 'playa: nunca capitanía');
 }
 
 // ------------------------------------------------------------------ 2 + 6 + 7
@@ -71,7 +71,7 @@ for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
   for (let s = 0; s < 5; s++) {
     season(B, c => {
       const o = c.capt;
-      if (o.st === 2 && prevSt !== 2) { ok(!!o.last && o.last.y * 2 > o.last.n, 'semilla ' + seed + ': brazalete con mayoría (' + JSON.stringify(o.last) + ')'); sawVote = true; }
+      if (o.st === 2 && prevSt !== 2) { ok(!!o.last && o.last.y * 2 > o.last.n, 'semilla ' + seed + ': capitanía con mayoría (' + JSON.stringify(o.last) + ')'); sawVote = true; }
       if (o.st === 2 && got < 0) got = s;
       prevSt = o.st;
       const n = K.next(c);
@@ -79,8 +79,8 @@ for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
         const ms = K.matchSetup(K.load());
         if (ms && ms.career && ms.career.acta) {
           const mine = ms.career.acta.capt[0] === c.player.num;
-          if (o.st === 2) ok(mine && ms.career.capt === 1, 'semilla ' + seed + ': con brazalete, capitán en el acta y career.capt');
-          else ok(!mine && !ms.career.capt, 'semilla ' + seed + ': sin brazalete, no eres capitán en el acta');
+          if (o.st === 2) ok(mine && ms.career.capt === 1, 'semilla ' + seed + ': con capitanía, capitán en el acta y career.capt');
+          else ok(!mine && !ms.career.capt, 'semilla ' + seed + ': sin capitanía, no eres capitán en el acta');
         }
       }
     });
@@ -91,14 +91,14 @@ for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
   ok(typeof CC.cardHTML(c, null) === 'string' && !/undefined|NaN/.test(CC.cardHTML(c, null)), 'tarjeta sin undefined/NaN');
   cal[got < 0 ? 5 : got]++;
 }
-console.log('  calibrado (' + N + ' carreras de receptor sin cambiar de club, 1 de cada 2 jugadas): brazalete en la temporada 1-5: ' + cal.slice(0, 5).join(', ') + '; nunca en 5: ' + cal[5]);
+console.log('  calibrado (' + N + ' carreras de receptor sin cambiar de club, 1 de cada 2 jugadas): capitanía en la temporada 1-5: ' + cal.slice(0, 5).join(', ') + '; nunca en 5: ' + cal[5]);
 
 // ------------------------------------------------------------------ 3
 sec('3 líbero');
 {
   const B = boot(), K = B.C;
   mk(B, 5, 'L');
-  for (let s = 0; s < 2; s++) season(B, c => ok(c.capt.st !== 2, 'líbero sin brazalete'));
+  for (let s = 0; s < 2; s++) season(B, c => ok(c.capt.st !== 2, 'líbero sin capitanía'));
   ok(!K.load().capt.ever, 'líbero: nunca');
 }
 
@@ -110,8 +110,8 @@ sec('4 perderlo');
   let c = K.load(); CC._demo(c, 'on'); K.save(c);
   for (let i = 0; i < 3; i++) { c = K.load(); c.chem = 10; K.save(c); step(B, 1); }
   c = K.load();
-  ok(c.capt.st === 0, 'química baja ' + 3 + ' jornadas: pierde el brazalete (st ' + c.capt.st + ')');
-  ok(captMsgs(c).some(m => /Ya no llevas el brazalete/.test(m.t)), 'mensaje de pérdida');
+  ok(c.capt.st === 0, 'química baja ' + 3 + ' jornadas: pierde la capitanía (st ' + c.capt.st + ')');
+  ok(captMsgs(c).some(m => /Ya no tienes la capitanía/.test(m.t)), 'mensaje de pérdida');
   c = K.load(); CC._demo(c, 'on'); K.save(c);
   B.VB.CareerExt.filter(x => x.id === 'capt')[0].hook(c, 'join', {});
   ok(c.capt.st === 0 && c.capt.jw === 0, 'cambiar de club: st 0 y jornadas a 0');

@@ -1363,7 +1363,7 @@ Registro abierto para los subsistemas de la Carrera que viven en su propio fiche
 `js/career-injury.js` (lesiones; `lesiones`), `js/contest.js` + `js/career-allstar.js` (Partido de las Estrellas y concursos;
 `estrellas`), `js/career-loan.js` (cesiones y traspaso; `cesiones`), `js/career-race.js` (carrera por los premios; `premios`),
 `js/career-dev.js` (cambio de puesto y plan; `puesto`), `js/career-prologue.js` (prólogo juvenil; `prologo`) y `js/career-capt.js` (capitanía de la
-pista, 1-dic-2026: requisitos, votación del vestuario, brazalete en el acta y en el brazo, logros 'capt'/'capt3' y hito de perfil 'brazalete'; `carrera`), con sus pruebas
+pista, 1-dic-2026: requisitos, votación del vestuario, capitán en el acta con la raya bajo el número del pecho (Players.setKit st.capt), logros 'capt'/'capt3' y hito de perfil 'capitania'; `carrera`), con sus pruebas
 `tools/natltest.js`, `injurytest.js`, `allstartest.js`, `loantest.js`, `racetest.js`, `devtest.js`, `prologuetest.js` y `capttest.js`. index.html
 los carga entre `career-story-season.js` y `career-story-ui.js`, en este orden: injury, natl, contest, allstar, loan, race, dev,
 prologue y capt. Sin entradas en los registros, la Carrera es idéntica (careertest con y sin `NOWORLD`, fingerprint6 en los 3 modos).

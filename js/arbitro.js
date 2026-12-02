@@ -177,7 +177,7 @@
       var p = dsp.s * (RATES.autoBase + RATES.autoHeat * st.heat) * RATES.autoK * RATES.level[st.level] * (st.mode === 'calm' ? RATES.calm : 1) * (dsp.kind === 'touch' ? RATES.autoTouch : 1);
       if (rnd(st, 0xA10) < p) { D.auto = autoWho(st, D, e, g); if (D.auto) st.cool[team] = st.n; }
     }
-    // ficha «Frenar a …» (solo con carácter, Carrera): salta un compañero de la IA de tu equipo y tú eres capitán (pista: el brazalete;
+    // ficha «Frenar a …» (solo con carácter, Carrera): salta un compañero de la IA de tu equipo y tú eres capitán (pista: la capitanía;
     // playa: siempre, con tu pareja). Comparte tope y separación con «Protestar»; su tirada es un hash fijo (sin st.k++), así que
     // cuando no sale, el resto de decisiones del partido no cambia
     if (st.brakeOn && mine && D.auto && D.auto.role === 'player' && D.auto.pid !== st.mePid && st.mode === 'full' && !(g && g.ctrlOut) &&

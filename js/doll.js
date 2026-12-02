@@ -212,6 +212,7 @@
     X.hairFx = typeof L.hairFx === 'string' && ITEMS.hairFx[L.hairFx] ? L.hairFx : '';
     X.brow = typeof L.brow === 'number' ? L.brow : X.hair;   // cejas y barba: con tinte de fantasía, un natural (VB.Look.resolve)
     X.beach = !!bch;
+    X.capt = !bch && !!L.capt;   // capitanía (pista): raya bajo el número del pecho (Players.lookOf; no es una prenda del Vestuario)
     return X;
   }
   // colores automáticos (-1): los de hoy (acento del equipo, oscuro del equipo, calcetín del acento)
@@ -274,7 +275,7 @@
   /** Firma de lo que se pinta en el ATLAS (ropa, dorsal, tiras, cara). */
   function atlasSig(L, tc, num, bch) {
     var X = normLook(L, bch), p = [bch ? 'Y' : 'P', num, X.skin, X.hair, X.brow, X.eyes, X.paint, X.marks, X.beard, X.under, X.band, X.armL, X.armR,
-      X.legs, X.knees, X.socks, X.ankle, X.cA, X.cB, X.cSock, X.cGlass, X.cPad, bch ? '' : X.shoes + ':' + X.cShoe];   // (la zapatilla: alto del calcetín y su color)
+      X.legs, X.knees, X.socks, X.ankle, X.cA, X.cB, X.cSock, X.cGlass, X.cPad, bch ? '' : X.shoes + ':' + X.cShoe, X.capt ? 'C' : ''];   // (la zapatilla: alto del calcetín y su color)
     for (var i = 0; i < TC_ATLAS.length; i++) p.push(tc ? tc[TC_ATLAS[i]] : '');
     return p.join('|');
   }
@@ -572,6 +573,16 @@
       num(W / 2, beach ? 70 : 62, beach ? 76 : 92, 1.0, false);
       if (beach) wrap(function (o) { num(o, 52, 56, 1.2, false); });
       else wrap(function (o) { num(o, 58, 44, 1.25, pat === 'diag'); });
+    }
+    // capitanía (regla de juego: el capitán se marca con una raya bajo el número del pecho, no con brazalete): del color del número,
+    // con el mismo contorno, para que se lea sobre el tajo y sobre la camiseta lisa
+    if (L && L.capt && !beach) {   // (L = normLook)
+      var cyR = pat === 'peto' ? 66 + 34 : 58 + 27, dkR = pat === 'diag';
+      wrap(function (o) {
+        g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = dkR ? (tc.numFill || '#ffffff') : hexCss(pat === 'peto' ? bibEd : tc.dark);
+        g.fillStyle = dkR ? hexCss(tc.dark) : (tc.numFill || '#ffffff');
+        g.strokeRect(o - 22, cyR - 4, 44, 8); g.fillRect(o - 22, cyR - 4, 44, 8);
+      });
     }
     // bajo de la camiseta (ribete fino) y pantalón (playa: malla corta del color de la camiseta)
     g.fillStyle = hexCss(beach ? tc.base : tc.shorts); g.fillRect(0, S, W, TR_R[1] - S + 1);

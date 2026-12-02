@@ -52,7 +52,7 @@
     { id: 'gymoro', name: 'Cinco oros', how: 'Oro en los 5 ejercicios', xp: 200 },
     { id: 'vida', name: 'Diez logros de Carrera', how: 'Consigue 10 logros de Carrera', xp: 100 },
     { id: 'titulo', name: 'Primer título', how: 'Gana un título en la Carrera', xp: 100 },
-    { id: 'brazalete', name: 'Brazalete', how: 'Tu plantilla te vota para llevar el brazalete en la Carrera de pista', xp: 150 }   // (1-dic-2026: logro de Carrera 'capt', js/career-capt.js)
+    { id: 'capitania', name: 'Capitanía', how: 'Tu plantilla te vota para la capitanía en la Carrera de pista', xp: 150 }   // (1-dic-2026: logro de Carrera 'capt', js/career-capt.js)
   ];
   var HIT_BY = {}; HITOS.forEach(function (h) { HIT_BY[h.id] = h; });
   var SRC_TXT = { carrera: ' en la Carrera', boss: ' en la Carrera', tienda: ' en la tienda', gym: ' en el Entrenamiento',
@@ -389,7 +389,7 @@
       case 'gymoro': return GYM_IDS.every(function (k) { return g[k].m >= 3; });
       case 'vida': return Object.keys(s.ach).length >= 10;
       case 'titulo': return Object.keys(s.car).some(function (k) { return s.car[k].tit > 0; });
-      case 'brazalete': return !!s.ach.capt;
+      case 'capitania': return !!s.ach.capt;
     }
     return false;
   }
