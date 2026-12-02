@@ -178,7 +178,7 @@ async function gl() {
       function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
       var c = VB.ctx, out = {};
       c.actions.setSetting('mapHall', 'canrebot'); c.actions.setSetting('format', '6v6');   // (ajustes que NO deben mandar en el Partido de Navidad)
-      var b = document.getElementById('btnAgain'); if (c.state !== 'over' || !b || b.offsetParent === null) return { err: 'sin hoja final (' + c.state + ')' };
+      var b = document.getElementById('btnAgain'); if (c.state !== 'over' || !b || b.textContent.trim() !== 'Otra vez') return { err: 'sin hoja final (' + c.state + ')' };
       b.click(); await wait(3500);
       var g = c.game; out.again = { nav: !!(g && g.navidad), map: VB.Arena.map(), size: g && g.size, pts: g && g.points, state: c.state };
       c.actions.pause(); await wait(300);
@@ -193,7 +193,7 @@ async function gl() {
       check(ag.restart.nav && ag.restart.fresh && ag.restart.map === 'palau' && ag.restart.size === 2, '«Reiniciar partido» de la pausa: el Partido de Navidad otra vez (' + JSON.stringify(ag.restart) + ')');
     }
     // f) Retos › Navidad en el móvil (vertical y apaisado)
-    for (const [sz, nm] of [['390x844', 'vertical'], ['844x390', 'apaisado']]) {
+    for (const [sz, nm] of [['390x844', 'vertical'], ['360x740', 'vertical estrecho'], ['844x390', 'apaisado']]) {
       await page.setSize(sz, true, 2);
       await page.navigate('navidad=1&map=palau&seed=7&nonews=1'); await CDP.sleep(5500);
       const rt = await page.evalJs(`(async function(){
@@ -206,7 +206,10 @@ async function gl() {
         var cut = 0; document.querySelectorAll('#rtBody .sp-t, #rtBody .rt-map, #rtBody .rt-tier span').forEach(function (e) { if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis') cut++; });
         // (revisión: con «Navidad» son 4 pestañas; que ninguna se salga ni se corte su rótulo)
         var tOver = [], tabsEl = document.getElementById('rtTabs');
-        if (tabsEl) tabsEl.querySelectorAll('[data-tab]').forEach(function (e) { var q = e.getBoundingClientRect(); if (q.width && (q.right > innerWidth + 1 || q.left < -1 || e.scrollWidth > e.clientWidth + 1)) tOver.push((e.textContent || '').trim() + ' ' + Math.round(q.left) + '..' + Math.round(q.right)); });
+        var tops = [];   // (la pestaña elegida va algo torcida y subida: otra fila = más de 20 px por debajo)
+        if (tabsEl) tabsEl.querySelectorAll('[data-tab]').forEach(function (e) { var q = e.getBoundingClientRect(), t = e.querySelector('.tb-t') || e, qt = t.getBoundingClientRect(); tops.push(q.top);
+          if (q.width && (q.right > innerWidth + 1 || q.left < -1 || qt.left < q.left - 1 || qt.right > q.right + 1)) tOver.push((e.textContent || '').trim() + ' ' + Math.round(q.left) + '..' + Math.round(q.right)); });
+        var rows = tops.sort(function (a, b) { return a - b; }).filter(function (t, i, A) { return i === 0 || t - A[i - 1] > 20; }).length; if (rows > 1) tOver.push('en ' + rows + ' filas');
         var tabN = tabsEl ? tabsEl.querySelectorAll('[data-tab]').length : 0;
         return { tabN: tabN, tOver: tOver, tab: !!tab, on: tab && tab.classList.contains('on'), btn: !!b, txt: body ? body.textContent.replace(/\\s+/g, ' ').trim() : '', over: over, fx: fx, cut: cut, sep: /·/.test(body ? body.textContent : '') };
       })()`, true);
@@ -214,7 +217,7 @@ async function gl() {
       check(rt.over === 0 && !rt.sep, 'Retos › Navidad (' + nm + '): nada se sale de la pantalla (' + rt.over + (rt.fx.length ? ': ' + rt.fx.join(', ') : '') + ') y sin «·»');
       check(rt.tabN >= 3 && rt.tOver.length === 0, 'Retos › Navidad (' + nm + '): las ' + rt.tabN + ' pestañas caben sin cortarse' + (rt.tOver.length ? ' (' + rt.tOver.join(', ') + ')' : ''));
       if (nm === 'vertical') console.log('  texto: ' + rt.txt.slice(0, 220));
-      await page.shot(path.join(OUT, 'navidad-retos-' + nm + '.png'));
+      await page.shot(path.join(OUT, 'navidad-retos-' + nm.replace(/ /g, '-') + '.png'));
     }
     // g) partido en el móvil apaisado con la nieve (captura) y fps (informativo: en este PC sin ventana no son los del móvil)
     await page.navigate('debug=serve&navidad=1&map=palau&seed=7'); await CDP.sleep(5000);

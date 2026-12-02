@@ -8762,6 +8762,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tb-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:2px 2px 0;overflow:visible;-webkit-mask:none;mask:none}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tab{min-width:0;width:auto;height:44px;min-height:44px;--sp-tbh:44px;--sp-tbs:15px;padding:0 6px;justify-content:center}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tab .tb-t{white-space:nowrap;overflow:visible;text-overflow:clip}
+/* (evento de Navidad, js/navidad.js: con la pestaña «Navidad» son 4; en una fila de 4 —antes la 4ª bajaba sola a otra fila— y algo más
+   pequeñas para que «Oportunidad» quepa a 360) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tb-row:has(.tab ~ .tab ~ .tab ~ .tab){grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tb-row:has(.tab ~ .tab ~ .tab ~ .tab) .tab{--sp-tbs:13px;padding:0 2px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #mpRetos #rtBody{flex:1 1 auto;min-height:0;max-height:none;margin-top:-4px;padding:6px 2px 12px;gap:12px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpRetos{padding-bottom:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpRetos>.rt-foot{flex:none;margin:-8px 0 0;padding:10px var(--pv-g) calc(var(--pv-gb) + 4px);font-size:13px;line-height:1.3;background:linear-gradient(rgba(21,16,42,0),rgba(21,16,42,.9) 10px);position:relative;z-index:2}
