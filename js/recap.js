@@ -572,7 +572,8 @@
       rs.push({ id: 'group', label: 'Ver el grupo' }, { id: 'menu', label: 'Menú' });
       M.buttons = { primary: pr, rest: rs };
     }
-    else if (d.reto) M.buttons = { primary: { id: 'again', label: 'Otra vez' }, rest: [{ id: 'retos', label: 'Retos' }, { id: 'menu', label: 'Menú' }] };
+    // (reto del día y Partido de Navidad, d.navidad: «Otra vez» repite el mismo; sin «Revancha en…» ni «Opciones», que serían otro partido)
+    else if (d.reto || d.navidad) M.buttons = { primary: { id: 'again', label: 'Otra vez' }, rest: [{ id: 'retos', label: 'Retos' }, { id: 'menu', label: 'Menú' }] };
     else {
       var rest = [];
       if (d.altDiffName) rest.push({ id: 'againAlt', label: 'Revancha en ' + d.altDiffName });

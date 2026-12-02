@@ -3779,7 +3779,7 @@
     else if (record.winRun > 1 && !career && !online && !noRec) rec += '<span class="new">' + record.winRun + ' victorias seguidas</span>';
     // siguiente paso en un clic: tras ganar, revancha un nivel por encima; tras perder (salvo en Fácil), uno por debajo
     var di = optIndex('difficulty'), alt = win ? (di < OPT.difficulty.vals.length - 1 ? di + 1 : -1) : (di > 0 ? di - 1 : -1);
-    if (!win && alt >= 0 && !career && !online && !sitG) rec += '<span class="new">Prueba en <b>' + OPT.difficulty.labels[alt] + '</b> un rato</span>';
+    if (!win && alt >= 0 && !career && !online && !sitG && !(ctx.game && ctx.game.navidad)) rec += '<span class="new">Prueba en <b>' + OPT.difficulty.labels[alt] + '</b> un rato</span>';
     el.btnAgainAlt.hidden = alt < 0; el.btnAgainAlt.setAttribute('data-act', 'againAlt');   // (la situación de la semana lo cambia a «share» en endButtons)
     if (alt >= 0) { el.btnAgainAlt.textContent = alt > di ? 'Más difícil' : 'Más fácil'; el.btnAgainAlt.setAttribute('aria-label', 'Revancha en ' + OPT.difficulty.labels[alt]); el.btnAgainAlt.setAttribute('data-d', OPT.difficulty.vals[alt]); endAltName = OPT.difficulty.labels[alt]; }
     el.btnAgainAlt.setAttribute('data-short', alt >= 0 ? (alt > di ? 'Más difícil' : 'Más fácil') : '');   // (móvil: rótulo corto, CSS «SPLAT · PAUSA Y HOJA FINAL»)
@@ -3875,6 +3875,7 @@
       to: (g && g.points) || 25, size: (g && g.size) || 2, career: cs, cpu: g && g.netCr ? 'el rival' : 'la CPU', pl: pl, spSaved: stats.spSaved.slice(), moments: mo, close: stats.close,
       longest: stats.longest, watch: !!(g && g.watch0 && !g.demo), drill: false, reto: g && g.reto && !cs ? g.reto : null, plays: replayN(), unlocks: endUnlocks(),
       profile: profEnd || dbgProf() };
+    if (g && g.navidad && !g.demo && !cs) d.navidad = true;   // Partido de Navidad (recap.js: «Otra vez» y «Retos», como el reto del día)
     if (g && g.sit && !g.demo && !cs) d.sit = semData(g);   // la situación de la semana (recap.js: título, bloque «Situación» y botones)
     if (cs) {
       d.sum = sum || null; x = x || {};
@@ -6261,6 +6262,7 @@
     if (act === 'next' || ctx.net) { goMenu(); return; }   // (online: si no, al menú)
     if (g && g.sit && !g.demo) { if (act === 'share') semShare(); else goSemana(true); return; }   // la situación: «Otro intento» / «Compartir»
     if (g && g.retoOpts && !g.demo) { goReto(true); return; }
+    if (g && g.navidad && !g.demo) { goNavidad(true); return; }   // Partido de Navidad: «Otra vez» es otro Partido de Navidad (no una revancha normal)
     if (g && g.playNow && !g.career && !g.demo && g.size !== 6) { goNow(g.playNow); return; }   // («Jugar ya»: la revancha, también corta)
     goMatch(null, undefined, !(g && g.career));
   }
@@ -7815,10 +7817,10 @@
   // gorro de Papá Noel del sello (SVG pequeño: copa roja, vuelta y pompón blancos)
   var NAV_HAT = '<svg class="rt-hat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17C5 9 9 4.5 14 4.5c3 0 5 2 5.6 5.2L17 9c-.6-1.4-1.6-2-3-2-3 0-5.6 4-6.4 10z" fill="#d42630"/>' +
     '<circle cx="19.6" cy="11.2" r="2.2" fill="#f6f3ec"/><rect x="2.5" y="16.2" width="17" height="4.3" rx="2.1" fill="#f6f3ec"/></svg>';
-  /** Al Partido de Navidad (cortinilla + startMatch con las opciones de VB.Navidad.matchOpts). */
-  function goNavidad() {
+  /** Al Partido de Navidad (cortinilla + startMatch con las opciones de VB.Navidad.matchOpts). mini = previa mini («Otra vez», reiniciar). */
+  function goNavidad(mini) {
     var N = VB.Navidad; if (!N || !N.matchOpts) return;
-    var o = N.matchOpts(); var f = function () { ctx.actions.startMatch(o); };
+    var o = N.matchOpts(); if (mini) o.introKind = 'mini'; var f = function () { ctx.actions.startMatch(o); };
     if (!wipeRun(2, f) && !wp.cb) f();
   }
   function rtTabSave(v) { try { localStorage.setItem('make-the-cut.retostab', v); } catch (e) { } }
@@ -9360,7 +9362,8 @@
         if (restartArm > 0 && performance.now() - restartArm < 2000) { disarmRestart();
           // (la situación de la semana sin intentos hoy: el atajo no abandona el que está en juego; avisa y sigue)
           if (ctx.game && ctx.game.sit && !ctx.game.demo && VB.Semana && VB.Semana.left && VB.Semana.left() <= 0) { semToast('Hoy ya no quedan intentos. Mañana, otra jugada'); return; }
-          if (ctx.game && (ctx.game.retoOpts || ctx.game.sit) && !ctx.game.demo) goRestart(); else if (isDrill()) goGym(ctx.game.drill.kind); else goMatch(); return; }
+          if (ctx.game && ctx.game.navidad && !ctx.game.demo) goNavidad(true);   // (Partido de Navidad: el mismo, con su sede y equipaciones)
+          else if (ctx.game && (ctx.game.retoOpts || ctx.game.sit) && !ctx.game.demo) goRestart(); else if (isDrill()) goGym(ctx.game.drill.kind); else goMatch(); return; }
         disarmRestart(); restartArm = performance.now();
         el.btnRestart.textContent = armTxt('reiniciar');
         el.btnRestart.classList.add('arm');

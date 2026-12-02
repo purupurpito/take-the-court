@@ -155,7 +155,9 @@ async function gl() {
         await wait(2500);
         var st = VB.Navidad.state(), un = VB.Look.unseen();
         return { map: map, fin: !!g.finished, win: g.sets ? g.sets[0] > g.sets[1] : null, sets: g.sets, st: st, unseen: un.indexOf('gorroNavidad') >= 0, state: c.state,
-          kit0: kit && kit.t0 ? kit.t0.base : null, kick: (document.getElementById('endKicker') || {}).textContent || '' };
+          kit0: kit && kit.t0 ? kit.t0.base : null, kick: (document.getElementById('endKicker') || {}).textContent || '',
+          btnA: (document.getElementById('btnAgain') || {}).textContent || '', btnO: (document.getElementById('btnEndOpts') || { getAttribute: function () { return ''; } }).getAttribute('data-act'),
+          altH: !!(document.getElementById('btnAgainAlt') || {}).hidden, endTxt: ((document.getElementById('end') || {}).textContent || '').replace(/\\s+/g, ' ') };
       })(${tries})`, true);
       if (r.err) { check(false, 'Partido de Navidad: ' + r.err); break; }
       console.log('  partido ' + (tries + 1) + ': ' + r.map + ', sets ' + JSON.stringify(r.sets) + (r.win ? ' (gana el autopilot)' : ' (pierde)') + ', guardado ' + JSON.stringify({ n: r.st.n, w: r.st.w, has: r.st.has }) + ', hoja «' + r.kick.trim() + '»');
@@ -163,11 +165,33 @@ async function gl() {
         check(r.map === 'palau' && r.fin && r.st.n === 1, 'el Partido de Navidad se juega en Palau y la hoja lo cuenta (1 jugado)');
         check(r.kit0 === 0xd42630 || r.kit0 == null, 'tu equipación es la roja de Navidad');
         check(/Navidad/.test(r.kick), 'la hoja final dice «Partido de Navidad»');
+        // (revisión: antes salían «Revancha» y «Revancha en Difícil», que empezaban un Partido rápido normal en la sede de Ajustes)
+        check(r.btnA.trim() === 'Otra vez' && r.btnO === 'retos' && r.altH, 'hoja final: «Otra vez» y «Retos», sin «Revancha en…» (' + r.btnA.trim() + ', ' + r.btnO + ', alt ' + (r.altH ? 'oculto' : 'visible') + ')');
+        check(!/Prueba en/.test(r.endTxt) && !/·/.test(r.endTxt), 'hoja final: sin «Prueba en … un rato» (la dificultad es fija) y sin «·»');
       }
       if (r.win) { won = r; check(r.st.has && r.unseen && r.st.w >= 1, 'con la victoria, el gorro de Papá Noel entra en el inventario y sale como nuevo'); }
       else check(!r.st.has, 'sin ganar, sin gorro');
     }
     if (!won) console.log('  (el autopilot no ganó en ' + tries + ' partidos: la victoria ya la cubre la parte de node)');
+    // e2) «Otra vez» de la hoja y «Reiniciar partido» de la pausa repiten el Partido de Navidad (marca, Palau, 2 contra 2), no un Partido rápido
+    const ag = await page.evalJs(`(async function(){
+      function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+      var c = VB.ctx, out = {};
+      c.actions.setSetting('mapHall', 'canrebot'); c.actions.setSetting('format', '6v6');   // (ajustes que NO deben mandar en el Partido de Navidad)
+      var b = document.getElementById('btnAgain'); if (c.state !== 'over' || !b || b.offsetParent === null) return { err: 'sin hoja final (' + c.state + ')' };
+      b.click(); await wait(3500);
+      var g = c.game; out.again = { nav: !!(g && g.navidad), map: VB.Arena.map(), size: g && g.size, pts: g && g.points, state: c.state };
+      c.actions.pause(); await wait(300);
+      var r = document.getElementById('btnRestart'); r.click(); await wait(150); r.click(); await wait(3500);
+      var g2 = c.game; out.restart = { nav: !!(g2 && g2.navidad), fresh: g2 !== g, map: VB.Arena.map(), size: g2 && g2.size, state: c.state };
+      c.actions.setSetting('format', '2v2'); c.actions.setSetting('mapHall', 'palau'); c.actions.toMenu(); await wait(800);
+      return out;
+    })()`, true);
+    if (ag.err) check(false, '«Otra vez»: ' + ag.err);
+    else {
+      check(ag.again.nav && ag.again.map === 'palau' && ag.again.size === 2 && ag.again.pts === 15, '«Otra vez» de la hoja: otro Partido de Navidad (' + JSON.stringify(ag.again) + ')');
+      check(ag.restart.nav && ag.restart.fresh && ag.restart.map === 'palau' && ag.restart.size === 2, '«Reiniciar partido» de la pausa: el Partido de Navidad otra vez (' + JSON.stringify(ag.restart) + ')');
+    }
     // f) Retos › Navidad en el móvil (vertical y apaisado)
     for (const [sz, nm] of [['390x844', 'vertical'], ['844x390', 'apaisado']]) {
       await page.setSize(sz, true, 2);
@@ -180,10 +204,15 @@ async function gl() {
         var over = 0, fx = []; if (body) { var R = body.getBoundingClientRect(); body.querySelectorAll('*').forEach(function (e) { if (e.closest('svg')) return; var q = e.getBoundingClientRect();   // (el balón de adorno del parche se recorta con overflow: no cuenta)
  if (q.width && (q.right > innerWidth + 1 || q.left < -1)) { over++; if (over < 4) fx.push(e.tagName + '.' + String(e.className).slice(0, 30) + ' ' + Math.round(q.left) + '..' + Math.round(q.right)); } }); }
         var cut = 0; document.querySelectorAll('#rtBody .sp-t, #rtBody .rt-map, #rtBody .rt-tier span').forEach(function (e) { if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis') cut++; });
-        return { tab: !!tab, on: tab && tab.classList.contains('on'), btn: !!b, txt: body ? body.textContent.replace(/\\s+/g, ' ').trim() : '', over: over, fx: fx, cut: cut, sep: /·/.test(body ? body.textContent : '') };
+        // (revisión: con «Navidad» son 4 pestañas; que ninguna se salga ni se corte su rótulo)
+        var tOver = [], tabsEl = document.getElementById('rtTabs');
+        if (tabsEl) tabsEl.querySelectorAll('[data-tab]').forEach(function (e) { var q = e.getBoundingClientRect(); if (q.width && (q.right > innerWidth + 1 || q.left < -1 || e.scrollWidth > e.clientWidth + 1)) tOver.push((e.textContent || '').trim() + ' ' + Math.round(q.left) + '..' + Math.round(q.right)); });
+        var tabN = tabsEl ? tabsEl.querySelectorAll('[data-tab]').length : 0;
+        return { tabN: tabN, tOver: tOver, tab: !!tab, on: tab && tab.classList.contains('on'), btn: !!b, txt: body ? body.textContent.replace(/\\s+/g, ' ').trim() : '', over: over, fx: fx, cut: cut, sep: /·/.test(body ? body.textContent : '') };
       })()`, true);
       check(rt.tab && rt.on && rt.btn, 'Retos › Navidad (' + nm + '): pestaña elegida y botón Jugar');
       check(rt.over === 0 && !rt.sep, 'Retos › Navidad (' + nm + '): nada se sale de la pantalla (' + rt.over + (rt.fx.length ? ': ' + rt.fx.join(', ') : '') + ') y sin «·»');
+      check(rt.tabN >= 3 && rt.tOver.length === 0, 'Retos › Navidad (' + nm + '): las ' + rt.tabN + ' pestañas caben sin cortarse' + (rt.tOver.length ? ' (' + rt.tOver.join(', ') + ')' : ''));
       if (nm === 'vertical') console.log('  texto: ' + rt.txt.slice(0, 220));
       await page.shot(path.join(OUT, 'navidad-retos-' + nm + '.png'));
     }

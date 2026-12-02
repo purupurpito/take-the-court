@@ -761,6 +761,8 @@
     var RSM = VB.Resume, rsOk = !!RSM && !!gKeep && !auto && !opts.autopilot && !net && !sitO && !g.watch && !g.drill && (cs || !ctx.debug || Q.resume === '1') &&
       (!cs || (RSM.CAREER && !cs.trial && !cs._debug));   // (Carrera: la jornada y las extensiones —selección, Estrellas, juvenil—; nunca la prueba)
     if (rs) rsKeep = g;
+    // (Partido de Navidad retomado: la foto no guarda el kit; las equipaciones de Navidad salen otra vez de js/navidad.js)
+    if (g.navidad && !opts.kit && VB.Navidad && VB.Navidad.matchOpts) { try { opts = Object.assign({}, opts, { kit: VB.Navidad.matchOpts().kit }); } catch (e) { } }
     setGame(g, opts.kit || null, cs ? careerLookOpts(cs, cvK === 'hall') : lookOptsOf(g));
     if (rsOk) {
       var rsOpts = null; try { rsOpts = JSON.parse(JSON.stringify(opts, function (k, v) { return k === 'career' || k === 'kit' || k === 'resume' ? undefined : v; })); } catch (e) { rsOpts = {}; }
