@@ -58,9 +58,11 @@
     return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();
   }
   function inRange(k) { k = +k; if (!validKey(k)) return false; var m = Math.floor(k / 100) % 100, d = k % 100; return (m === 12 && d >= 15) || (m === 1 && d <= 6); }
-  /** ¿Hay evento? (sin now: ?navidad= manda sobre la fecha) */
+  /** ¿Es la beta? (beta.takethecourt.com o ttc-beta.pages.dev: otro origen y otro Firebase, sus guardados no son los del juego) */
+  function beta() { try { return /(^|\.)(beta\.takethecourt\.com|ttc-beta\.pages\.dev)$/.test(String(root.location && root.location.hostname || '')); } catch (e) { return false; } }
+  /** ¿Hay evento? (sin now: ?navidad= manda sobre la fecha; en la beta, siempre encendido para probarlo antes, 3-dic por decisión de Ferran) */
   function on(now) {
-    if (now == null) { var f = forced(); if (f != null) return f === 1; }
+    if (now == null) { var f = forced(); if (f != null) return f === 1; if (beta()) return true; }
     return inRange(today(now));
   }
   function season(now) { var k = today(now), y = Math.floor(k / 10000), m = Math.floor(k / 100) % 100; return m === 1 ? y - 1 : y; }
@@ -141,7 +143,7 @@
 
   VB.Navidad = {
     KEY: KEY, VER: VER, ITEM: ITEM, RANGE: RANGE, KIT0: KIT0, KIT1: KIT1,
-    on: on, forced: forced, season: season, today: today, inRange: inRange, daysLeft: daysLeft,
+    on: on, forced: forced, beta: beta, season: season, today: today, inRange: inRange, daysLeft: daysLeft,
     matchOpts: matchOpts, endMatch: endMatch, state: state, counts: counts,
     load: load, save: save, clean: clean,
     reset: function () { try { root.localStorage.removeItem(KEY); } catch (e) { } lastG = null; lastRes = null; },

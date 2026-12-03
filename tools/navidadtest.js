@@ -21,11 +21,11 @@ let fail = 0;
 const check = (c, m) => { if (!c) { fail++; console.error('FALLO:', m); } else console.log('ok:', m); return !!c; };
 setTimeout(() => { console.error('TIEMPO AGOTADO'); process.exit(2); }, 8 * 60e3).unref();
 
-function sandbox(search) {
+function sandbox(search, host) {
   const store = {};
   const localStorage = { getItem: k => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   const VB = {};
-  const win = { VB, localStorage, location: { search: search || '' } };
+  const win = { VB, localStorage, location: { search: search || '', hostname: host || 'localhost' } };
   const ctx = vm.createContext({ window: win, VB, localStorage, location: win.location, URLSearchParams, Date, Math, JSON, console });
   ctx.globalThis = ctx;
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/look.js'), 'utf8'), ctx);
@@ -85,6 +85,8 @@ console.log('== navidad.js (node) ==');
   const dbg = o => { o.VB.ctx = { debug: 'menu', params: null }; return o; };   // (?navidad= y ?navidate= solo valen en depuración)
   const a = dbg(sandbox('?navidad=1')), b = dbg(sandbox('?navidad=0')), c = dbg(sandbox('?navidate=20261225')), d = dbg(sandbox('?navidate=20261125'));
   const pa = sandbox('?navidad=1'), pc = sandbox('?navidate=20261225');
+  const bt = sandbox('', 'beta.takethecourt.com'), bp = sandbox('', 'ttc-beta.pages.dev'), pr = sandbox('', 'takethecourt.com');
+  check(bt.VB.Navidad.on() === true && bp.VB.Navidad.on() === true && pr.VB.Navidad.on() === pr.VB.Navidad.inRange(pr.VB.Navidad.today()) && bt.VB.Navidad.on(20261203) === false, 'en la beta el evento está siempre encendido; en takethecourt.com, solo en fecha');
   check(pa.VB.Navidad.forced() === null && pc.VB.Navidad.today() === pc.VB.Navidad.today(new Date()), 'sin ?debug=, ?navidad=1 y ?navidate= no hacen nada (nadie gana el gorro antes de tiempo por la dirección)');
   check(a.VB.Navidad.on() === true && a.VB.Navidad.forced() === 1, '?navidad=1 lo enciende fuera de fecha');
   check(b.VB.Navidad.on() === false && b.VB.Navidad.forced() === 0, '?navidad=0 lo apaga');
