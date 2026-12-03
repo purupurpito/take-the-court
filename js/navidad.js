@@ -13,8 +13,8 @@
  *  - una prenda que solo se gana jugando: el Gorro de Papá Noel (VB.Look 'gorroNavidad', origen 'evento'), al ganar el Partido de Navidad.
  *    No se vende. Fuera del evento la prenda ganada se queda (el inventario es para siempre) y el Vestuario dice cómo se gana.
  *
- * Fechas: on() = hoy está entre el 15-dic y el 6-ene (los dos incluidos). ?navidad=1 lo enciende (pruebas, fuera de fecha) y ?navidad=0
- * lo apaga. ?navidate=AAAAMMDD hace de «hoy» (pruebas). La temporada es el año del diciembre (el 3-ene-2027 es la de 2026).
+ * Fechas: on() = hoy está entre el 15-dic y el 6-ene (los dos incluidos). Solo con ?debug=… en la dirección: ?navidad=1 lo enciende (pruebas,
+ * fuera de fecha), ?navidad=0 lo apaga y ?navidate=AAAAMMDD hace de «hoy». La temporada es el año del diciembre (el 3-ene-2027 es la de 2026).
  *
  * API (VB.Navidad):
  *   on(now?) → bool, forced() → 1 | 0 | null (lo que diga ?navidad=), season(now?) → AAAA, today(now?) → AAAAMMDD, inRange(k) → bool
@@ -48,10 +48,11 @@
     try { var q = new URLSearchParams(root.location && root.location.search || ''); var v = q.get(name); return v == null ? null : v; } catch (e) { return null; }
   }
   /** Lo que diga ?navidad= (1 encendido, 0 apagado) o null. */
-  function forced() { var v = param('navidad'); return v === '1' ? 1 : v === '0' ? 0 : null; }
+  // (3-dic, por decisión: ?navidad= y ?navidate= solo con ?debug=…: en depuración el gorro no se concede, así nadie lo gana antes de tiempo por la dirección)
+  function forced() { if (!dbg()) return null; var v = param('navidad'); return v === '1' ? 1 : v === '0' ? 0 : null; }
   /** Clave local AAAAMMDD. now = Date | ms | AAAAMMDD; sin now, ?navidate= (pruebas) o la hora del aparato. */
   function today(now) {
-    if (now == null) { var p = param('navidate'); if (p != null && validKey(+p)) return +p; now = new Date(); }
+    if (now == null) { var p = dbg() ? param('navidate') : null; if (p != null && validKey(+p)) return +p; now = new Date(); }
     if (typeof now === 'number' && validKey(now)) return now;
     var dt = now instanceof Date ? now : new Date(+now);
     return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();

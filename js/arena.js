@@ -1995,6 +1995,9 @@
   // algún verde de duende)
   var XMAS = null, XMAS_HAT_P = 0.3, XMAS_HATS = ['#d42630', '#c41e2a', '#e0383e', '#d42630', '#1f8a4c'];
   function xmasOn() { if (XMAS == null) { try { XMAS = !!(VB.Navidad && VB.Navidad.on()); } catch (e) { XMAS = false; } } return XMAS; }
+  // ajuste «Decoración de Navidad» (Ajustes › Imagen, navDeco): con el evento y sin apagarla. En vivo: luces, nieve y guirnaldas se quitan o
+  // vuelven (onSettings 'navDeco') y los gorros del público se pliegan con el uniforme uXmas (la malla con gorro se queda: es la del evento)
+  function decoOn() { return xmasOn() && !(ctx.settings && ctx.settings.navDeco === false); }
   function crowdGeometry(hi, chibi) {
     var pos = [], nor = [], dat = [], idx = [], off = 0, mk3 = chibi ? 10 : 0, xmas = xmasOn();
     function M(x, y, z, rx, ry, rz, sx, sy, sz) {
@@ -2128,7 +2131,7 @@
   var CROWD_GLSL_HEAD = [
     'attribute vec4 aAnim; attribute vec3 aSkin; attribute vec3 aHair; attribute vec3 aPants; attribute vec4 aAcc;',
     'varying vec3 vFace; varying float vFaceK; varying float vHazeD;',
-    'uniform float uTime; uniform vec2 uCheer; uniform vec2 uCheerAge; uniform vec2 uWave; uniform float uTension; uniform vec3 uBall; uniform float uLook; uniform float uCrowdLight;',
+    'uniform float uTime; uniform vec2 uCheer; uniform vec2 uCheerAge; uniform vec2 uWave; uniform float uTension; uniform vec3 uBall; uniform float uLook; uniform float uCrowdLight; uniform float uXmas;',
     AMB_GLSL,
     CROWD_FALL_GLSL,
     'vec3 vbRotX(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }',
@@ -2150,7 +2153,7 @@
   }
   function crowdMaterial() {
     crowdU = { uTime: { value: 0 }, uCheer: { value: new THREE.Vector2() }, uCheerAge: { value: new THREE.Vector2(9, 9) }, uWave: { value: new THREE.Vector2() },
-      uTension: { value: 0 }, uBall: { value: new THREE.Vector3(0, 3, 0) }, uLook: { value: 1 }, uCrowdLight: { value: 1 }, uHaze: { value: 0.34 }, uHazeC: { value: new THREE.Vector3(0.0041, 0.0046, 0.0059) },
+      uTension: { value: 0 }, uBall: { value: new THREE.Vector3(0, 3, 0) }, uLook: { value: 1 }, uCrowdLight: { value: 1 }, uXmas: { value: decoOn() ? 1 : 0 }, uHaze: { value: 0.34 }, uHazeC: { value: new THREE.Vector3(0.0041, 0.0046, 0.0059) },
       // ambiente de Carrera (AMB_GLSL): todo a 0 = la grada de siempre
       uSplit: { value: new THREE.Vector2() }, uSwap: { value: 0 }, uBoo: { value: new THREE.Vector2() }, uClap: { value: new THREE.Vector2() }, uClapK: { value: 0 }, uHeat: { value: 0 }, uHush: { value: 0 } };
     // CARTOON (arreglos finales): sombreado por bandas (MeshToonMaterial) en vez de Lambert suave; rampa propia más clara que la
@@ -2205,7 +2208,7 @@
         .replace('#include <begin_vertex>', [
           'vec3 transformed = vec3(position);',
           // aAcc.w: 0 nada, 1 bufanda o sombrero (lo de siempre), 2 gorro de Papá Noel (Navidad), 3 bufanda y gorro. Lo que no lleva, se pliega dentro
-          'float aw = aAcc.w; bool shSc = (aw > 0.5 && aw < 1.5) || aw > 2.5; bool shHat = aw > 0.5 && aw < 1.5; bool shXm = aw > 1.5;',
+          'float aw = aAcc.w; bool shSc = (aw > 0.5 && aw < 1.5) || aw > 2.5; bool shHat = aw > 0.5 && aw < 1.5; bool shXm = aw > 1.5 && uXmas > 0.5;',
           'if ((mk > 0.5 && mk < 1.5 && !shSc) || (mk > 2.5 && mk < 3.5 && !shHat) || (mk > 3.5 && !shXm)) transformed = vec3(0.0, 0.6, 0.0);',
           'if (armCode != 0.0) {',
           ' vec3 el = mix(vec3(side * ' + CROWD_EL[0] + ', ' + CROWD_EL[1] + ', ' + CROWD_EL[2] + '), vec3(side * ' + CROWD_CHB.el[0] + ', ' + CROWD_CHB.el[1] + ', ' + CROWD_CHB.el[2] + '), chb);',
@@ -2237,7 +2240,7 @@
         ' diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.18, fk);',
         '}'].join('\n'));
     };
-    m.customProgramCacheKey = function () { return 'vb-crowd-10'; };
+    m.customProgramCacheKey = function () { return 'vb-crowd-11'; };
     return m;
   }
   /* Banderas de la grada (ARN-02): atlas de 8 banderas ORIGINALES de peña (4 locales en naranja/arena/marino, 4 visitantes en
@@ -5163,7 +5166,7 @@
   function crowdInst(G, seats, o) {
     var n = seats.length; if (!n || !crowdMeshes.length || !crowdGeos.hi) return null;
     var c = new THREE.Color(), anim = new Float32Array(n * 4), skin = new Float32Array(n * 3), hair = new Float32Array(n * 3), pants = new Float32Array(n * 3), acc = new Float32Array(n * 4);
-    var mesh = new THREE.InstancedMesh(crowdGeos.hi, crowdMeshes[0].material, n), xm = xmasOn();
+    var mesh = new THREE.InstancedMesh(crowdGeos.hi, crowdMeshes[0].material, n), xm = decoOn();
     mesh.userData.seats = seats;   // (la decoración de Navidad cuelga las luces de la grada de estos asientos)
     for (var k = 0; k < n; k++) {
       var st = seats[k], rr = rnd(), bt = o.fan(st);
@@ -5685,7 +5688,7 @@
    *  dentro de arena.js: tipo, red (media anchura de postes y altura), asientos del público (de Palau, de la playa o de la sede) y el volumen
    *  del pabellón. Sin evento o sin el módulo, nada. */
   function xmasDeco() {
-    var D = VB.NavidadDeco; if (!D || !xmasOn()) return;
+    var D = VB.NavidadDeco; if (!D || !decoOn()) return;
     var beach = VENUE.id === 'beach', cm = beach ? BEACH.crowd : HMAP.grp ? HMAP.crowd : null;
     var seats = cm && cm.userData.seats ? cm.userData.seats : (!beach && (!HMAP.grp || (VENUE.def && VENUE.def.skin === 'palau')) ? palauSeats : null);
     try {
@@ -5764,7 +5767,7 @@
       this.setQuality(c.quality);
       BEACH.light = wantLight();
       setVenue(wantVenue()); // sede: ajustes `arena` + `mapHall` / `mapBeach`, o ?map=beach / ?map=<id>
-      if (VB.NavidadDeco && xmasOn() && !VB.NavidadDeco.info().kind) xmasDeco();   // (Palau de salida: setVenue no lo vuelve a montar y no pasa por xmasDeco)
+      if (VB.NavidadDeco && decoOn() && !VB.NavidadDeco.info().kind) xmasDeco();   // (Palau de salida: setVenue no lo vuelve a montar y no pasa por xmasDeco)
     },
     /** Ajustes `arena` ('hall' | 'beach'), `mapHall`, `mapBeach` (id o 'rand'): cambia la sede en vivo (también en el menú,
      *  con la demo de fondo). main.js manda una copia de los ajustes con el tipo (o el id) que quiere forzar. */
@@ -5778,6 +5781,10 @@
         setVenue(resolveMap(s.forceMap || kind, s));
       }
       else if (k === 'beachLight' && s) VB.Arena.beachLight(s.beachLight);
+      else if (k === 'navDeco' && xmasOn()) {   // Navidad: decoración encendida o apagada en vivo
+        if (crowdU && crowdU.uXmas) crowdU.uXmas.value = decoOn() ? 1 : 0;
+        if (VB.NavidadDeco) { try { if (decoOn()) xmasDeco(); else VB.NavidadDeco.clear(); } catch (e) { } }
+      }
     },
     /** Luz de la playa: 'dia' | 'tarde' (en vivo; sin argumento devuelve la actual). Las sedes de luz fija la ignoran. */
     beachLight: function (mode) {

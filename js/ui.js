@@ -1221,7 +1221,7 @@
           // inventario y la hoja lo enseña como nuevo (endUnlocks). En depuración, en seco
           navEnd = null;
           if (g && g.navidad && VB.Navidad && !e.replay) {
-            try { navEnd = VB.Navidad.endMatch(g, { win: e.team === 0 }, !!ctx.debug); } catch (er) { console.error('[VB][ERROR] Navidad.endMatch: ' + er); navEnd = null; }
+            try { navEnd = VB.Navidad.endMatch(g, { win: e.team === 0 });   /* (en depuración va en seco él solo, salvo _force de las pruebas) */ } catch (er) { console.error('[VB][ERROR] Navidad.endMatch: ' + er); navEnd = null; }
           }
           showEnd(e);
           endFlow(e);
@@ -6827,6 +6827,8 @@
     arena: { vals: ['hall', 'beach'], labels: ['Pabellón', 'Playa'] },
     // luz de la playa (Ajustes · Imagen): arena.js la cambia en vivo (VB.Arena.beachLight, onSettings 'beachLight'); en el pabellón no se nota
     beachLight: { vals: ['dia', 'tarde'], labels: ['Día', 'Tarde'] },
+    // evento de Navidad (js/navidad.js): luces, nieve, guirnaldas y gorros del público (arena.js, en vivo). La fila solo sale con el evento
+    navDeco: { vals: [true, false], labels: ['Sí', 'No'] },
     // E3 (sprint 5). Imagen: resolución (0 = auto) y tope de fotogramas, contador de FPS (main.js)
     resScale: { vals: [0, 1, 0.85, 0.7, 0.5], labels: ['Auto', '100%', '85%', '70%', '50%'] },
     fpsCap: { vals: [0, 30], labels: ['Máx.', '30'] },
@@ -6896,7 +6898,7 @@
     return mod === 'Audio';
   }
   /** E3: claves de cada apartado para «Restablecer este apartado» (ctx.actions.resetSettings). keys / pad: los de Controles. */
-  var TAB_KEYS = { audio: ['volume', 'sfxVol', 'crowdVol', 'musicVol', 'xarVol', 'toonSfx', 'onoma'], image: ['quality', 'resScale', 'fpsCap', 'showFps', 'beachLight', 'mapHall', 'mapBeach'], cam: ['camSens', 'camZoom', 'camCuts', 'cam6'],
+  var TAB_KEYS = { audio: ['volume', 'sfxVol', 'crowdVol', 'musicVol', 'xarVol', 'toonSfx', 'onoma'], image: ['quality', 'resScale', 'fpsCap', 'showFps', 'beachLight', 'navDeco', 'mapHall', 'mapBeach'], cam: ['camSens', 'camZoom', 'camCuts', 'cam6'],
     game: ['coachCalls', 'ambient', 'aimSet', 'jsetAim', 'jsetNote', 'hitMeter', 'msTiming', 'replays', 'subs6', 'zone', 'serveSig', 'serveGest', 'hideNames', 'netReport'], a11y: ['camStable', 'rumble', 'hudScale', 'softFlash', 'lessMotion', 'cbColors', 'ballStyle', 'ctrlMark', 'ctrlMarkCol', 'landAid'],
     kit: ['kitShirt', 'kitAccent', 'kitShorts', 'kitPattern'], keys: ['keys'], pad: ['padKeys', 'padDead'] };
   var resetArm = { b: null, t: 0, to: 0 };
@@ -7194,6 +7196,7 @@
     var rowH = document.querySelector('#optList [data-opt="mapHall"]'), rowB = document.querySelector('#optList [data-opt="mapBeach"]'), rowL = document.querySelector('#optList [data-opt="beachLight"]');
     var rowS6 = document.querySelector('[data-opt="subs6"]'); if (rowS6) rowS6.hidden = ctx.settings.format !== '6v6';   // «Cambios de tu equipo»: solo con 6 contra 6
     if (rowH) rowH.hidden = OPT.mapHall.vals.length < 2;
+    var rowX = document.querySelector('#optList [data-opt="navDeco"]'); if (rowX) rowX.hidden = !navOn();   // Navidad: solo con el evento
     if (rowB) rowB.hidden = OPT.mapBeach.vals.length < 2;
     if (rowL) {   // con «Al azar» o «Sede de un club», manda la sede de playa montada (o ya sorteada): la de luz fija oculta la fila
       var mb = ctx.settings.mapBeach, AR = VB.Arena;

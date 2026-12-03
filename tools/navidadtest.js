@@ -82,7 +82,10 @@ console.log('== navidad.js (node) ==');
   store['make-the-cut.navidad'] = '{roto'; check(N.state(20261220).n === 0, 'guardado ilegible: se empieza de cero sin romper');
 }
 {
-  const a = sandbox('?navidad=1'), b = sandbox('?navidad=0'), c = sandbox('?navidate=20261225'), d = sandbox('?navidate=20261125');
+  const dbg = o => { o.VB.ctx = { debug: 'menu', params: null }; return o; };   // (?navidad= y ?navidate= solo valen en depuración)
+  const a = dbg(sandbox('?navidad=1')), b = dbg(sandbox('?navidad=0')), c = dbg(sandbox('?navidate=20261225')), d = dbg(sandbox('?navidate=20261125'));
+  const pa = sandbox('?navidad=1'), pc = sandbox('?navidate=20261225');
+  check(pa.VB.Navidad.forced() === null && pc.VB.Navidad.today() === pc.VB.Navidad.today(new Date()), 'sin ?debug=, ?navidad=1 y ?navidate= no hacen nada (nadie gana el gorro antes de tiempo por la dirección)');
   check(a.VB.Navidad.on() === true && a.VB.Navidad.forced() === 1, '?navidad=1 lo enciende fuera de fecha');
   check(b.VB.Navidad.on() === false && b.VB.Navidad.forced() === 0, '?navidad=0 lo apaga');
   check(c.VB.Navidad.on() === true && c.VB.Navidad.today() === 20261225 && d.VB.Navidad.on() === false, '?navidate=AAAAMMDD hace de «hoy» (25-dic sí, 25-nov no)');
@@ -109,11 +112,11 @@ async function gl() {
   try {
     page = await CDP.open({ size: '960x540' });
     // a) sin evento: nada
-    await page.navigate('navidad=0&map=palau&seed=7&nonews=1'); await CDP.sleep(5000);
+    await page.navigate('debug=menu&navidad=0&map=palau&seed=7&nonews=1'); await CDP.sleep(5000);
     const off = await page.evalJs(`(function(){ var s = VB.ctx.scene, d = s.getObjectByName('xmasDeco'); return { deco: !!d, on: VB.Navidad.on(), fps: Math.round(VB.ctx.fps || 0) }; })()`);
     check(!off.deco && !off.on, '?navidad=0: sin decoración en la escena');
     // b) con evento: Palau
-    await page.navigate('navidad=1&map=palau&seed=7&nonews=1'); await CDP.sleep(6000);
+    await page.navigate('debug=menu&navidad=1&map=palau&seed=7&nonews=1'); await CDP.sleep(6000);
     const on = await page.evalJs(`(function(){
       var s = VB.ctx.scene, d = s.getObjectByName('xmasDeco'), i = VB.NavidadDeco.info(), c0 = s.getObjectByName('crowd0'), w2 = 0, n = 0;
       if (c0) { var a = c0.geometry.attributes.aAcc; for (var k = 0; k < a.count; k++) { n++; if (a.array[k * 4 + 3] === 2) w2++; } }
@@ -123,6 +126,18 @@ async function gl() {
     check(on.info.kind === 'hall' && on.info.bulbs > 150 && on.info.flakes > 0 && on.info.drawn > 0 && on.info.garland > 0, 'Palau: ' + on.info.bulbs + ' bombillas, ' + on.info.drawn + ' de ' + on.info.flakes + ' copos dibujados, guirnaldas');
     check(on.hats > on.crowd * 0.12 && on.hats < on.crowd * 0.45, 'gorros en el público: ' + on.hats + ' de ' + on.crowd + ' en la grada 0');
     await page.shot(path.join(OUT, 'navidad-palau.png'));
+    // b2) Ajustes › Imagen › «Decoración de Navidad»: se apaga y se enciende en vivo (luces, nieve y guirnaldas; los gorros con uXmas)
+    const tg = await page.evalJs(`(async function(){
+      function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+      var c = VB.ctx, s = c.scene, out = {};
+      c.actions.setSetting('navDeco', false); await wait(300);
+      out.off = { deco: !!s.getObjectByName('xmasDeco'), kind: VB.NavidadDeco.info().kind };
+      c.actions.setSetting('navDeco', true); await wait(300);
+      out.on = { deco: !!s.getObjectByName('xmasDeco'), kind: VB.NavidadDeco.info().kind };
+      out.row = !!document.querySelector('#optList [data-opt="navDeco"]');
+      return out;
+    })()`, true);
+    check(!tg.off.deco && !tg.off.kind && tg.on.deco && tg.on.kind === 'hall' && tg.row, 'ajuste «Decoración de Navidad»: No la quita y Sí la vuelve a montar en vivo (' + JSON.stringify(tg) + ')');
     // c) playa y vuelta sin fugas
     const cyc = await page.evalJs(`(async function(){
       var c = VB.ctx, r = c.renderer; function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
@@ -195,7 +210,7 @@ async function gl() {
     // f) Retos › Navidad en el móvil (vertical y apaisado)
     for (const [sz, nm] of [['390x844', 'vertical'], ['360x740', 'vertical estrecho'], ['844x390', 'apaisado']]) {
       await page.setSize(sz, true, 2);
-      await page.navigate('navidad=1&map=palau&seed=7&nonews=1'); await CDP.sleep(5500);
+      await page.navigate('debug=menu&navidad=1&map=palau&seed=7&nonews=1'); await CDP.sleep(5500);
       const rt = await page.evalJs(`(async function(){
         function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
         try { if (VB.Install && VB.Install.isOpen()) VB.Install.close(); localStorage.setItem(VB.Install.KEY, '1'); } catch (e) { }   // (el aviso de instalar sale tras el 1r partido)
