@@ -2,3 +2,4 @@ tools/out/
 node_modules/
 .DS_Store
 _site/
+_artifact/
