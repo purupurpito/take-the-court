@@ -321,17 +321,25 @@
 
 
   // ---------------------------------------------------------------- pabellón: el trineo estrellado al fondo (4-dic, Ferran)
-  /* En la pista ya no pasa el trineo volando: está estrellado en el suelo, al fondo (detrás de la línea de fondo del campo de enfrente, hacia la banda
-   * del juez de línea de fondo, entre la pista y las vallas: es lo único del fondo que la cámara ve también en el móvil en vertical), con el morro clavado, un patín
+  /* En la pista ya no pasa el trineo volando: está estrellado en el suelo, al fondo (Ferran: fuera del área de juego. Detrás de las vallas del fondo de
+   * enfrente, en el pasillo hasta la grada, todo en fila a lo largo: el fondo es lo único fuera de la pista que la cámara ve también en el móvil en vertical), con el morro clavado, un patín
    * suelto, regalos por el suelo, el gorro de Papá Noel caído, humo saliendo y los tres renos comiendo de sus montones de paja (bajan y
    * suben la cabeza). 4 dibujos fijos (trineo, suelo, renos con su cabeza) + 1 del humo. Si la cámara cambia de lado, se da la vuelta. */
-  var WK_AT = { x: -12.0, y: 7.6 }, SMOKE_N = 70;
+  var WK_AT = { x: -16.8, y: 5.6 }, SMOKE_N = 70, WK_E = 0.95;   // (WK_E: alto del montón de nieve; las vallas tapan ~0,9 m detrás)
   function buildWreck(o) {
     var red = 0xd42630, redD = 0xa81c25, gold = 0xf2c14e, white = 0xfbf8f2, brown = 0x7a4a2a, brownD = 0x4e2e1a, sack = 0x9c6b3e, hay = 0xe2c062, hayD = 0xc49a3c, horn = 0xd9c7a0, ink = 0x1d1530;
     var box = function (w, h, d) { return new T.BoxGeometry(w, h, d); }, sph = function (r) { return new T.SphereGeometry(r, 10, 8); }, cyl = function (a, b, h) { return new T.CylinderGeometry(a, b, h, 8); };
     var mat = VB.TOON && VB.TOON.toonMat ? VB.TOON.toonMat({ vertexColors: true }) : new T.MeshLambertMaterial({ vertexColors: true });
     var pivot = new T.Group(); pivot.name = 'xmasWreck';
-    var at = new T.Group(); at.position.copy(th(WK_AT.x, WK_AT.y, 0)); pivot.add(at);
+    // (y: el montón acaba en y ≈ 9,6, antes del fotógrafo de la esquina, en (−16,3, 10,15))
+    // x: en el pasillo entre las vallas del fondo (zona libre hasta 15,5 m) y la primera fila de la grada de fondo, si la hay
+    var front = -1e9; (o.seats || []).forEach(function (q) { if (q.x < -12 && Math.abs(q.y) < 10 && q.x > front) front = q.x; });
+    var wx = front > -1e8 ? Math.min(WK_AT.x, (front + 0.45 - 15.75) / 2) : WK_AT.x;
+    var at = new T.Group(); at.position.copy(th(wx, WK_AT.y, WK_E)); pivot.add(at);
+    // el montón de nieve contra el que se ha estrellado (tres bultos a lo largo del pasillo; la mitad de abajo queda bajo el suelo)
+    var MD = [{ g: sph(1), y: -WK_E, sx: 1.05, sy: WK_E + 0.03, sz: 2.1, c: 0xf2f6fc }, { g: sph(1), y: -WK_E, z: 3.25, sx: 1.0, sy: WK_E, sz: 1.7, c: 0xeef3fb }, { g: sph(1), y: -WK_E, z: -2.7, sx: 1.0, sy: WK_E, sz: 1.3, c: 0xeef3fb },
+      { g: sph(1), y: -WK_E, z: 1.6, sx: 0.9, sy: WK_E - 0.15, sz: 1.2, c: 0xf2f6fc }, { g: sph(1), y: -WK_E, z: -1.6, sx: 0.9, sy: WK_E - 0.15, sz: 1.2, c: 0xf2f6fc }];
+    var mound = new T.Mesh(merge(MD), mat); mound.name = 'xmasWreckSnow'; at.add(mound);
     // trineo (a lo largo de z, que es la banda: la cámara lo ve de lado), con el morro clavado en el suelo y algo volcado; le falta un patín
     var S = [{ g: box(1.3, 0.55, 1.9), y: 0.55, c: red }, { g: box(1.3, 0.75, 0.25), y: 0.95, z: -0.85, c: redD }, { g: box(1.36, 0.08, 1.96), y: 0.84, c: gold },
       { g: box(0.08, 0.06, 2.4), x: -0.55, y: 0.05, z: 0.1, c: gold }, { g: cyl(0.03, 0.03, 0.35), x: -0.55, y: 0.22, z: -0.5, c: gold }, { g: cyl(0.03, 0.03, 0.35), x: -0.55, y: 0.22, z: 0.6, c: gold },
@@ -341,15 +349,15 @@
     var sm = new T.Mesh(merge(S), mat); sm.name = 'xmasWreckSleigh';
     sm.rotation.set(0.24, 0, 0.2); sm.position.set(0, 0.12, 0); at.add(sm);
     // suelo: el patín suelto, regalos, el gorro caído, la paja de los renos y los cuerpos de los renos
-    var G = [{ g: box(0.08, 0.06, 2.4), x: -1.2, y: 0.03, z: 0.9, ry: 0.7, c: gold }, { g: new T.TorusGeometry(0.28, 0.04, 6, 10, Math.PI), x: -0.65, y: 0.04, z: 1.7, rx: -Math.PI / 2, rz: 0.4, c: gold }];
-    var GIFT = [[1.3, -2.0, 0.34, 0x39d36a, gold, 0.3], [-0.5, -1.7, 0.28, 0x4aa8ff, white, -0.5], [1.4, 1.2, 0.3, gold, red, 0.9], [-0.9, 1.5, 0.24, white, red, 0.2], [0.3, -2.3, 0.22, red, gold, 1.2]];
+    var G = [{ g: box(0.08, 0.06, 1.2), x: 0.5, y: 0.03, z: 1.75, ry: 0.25, c: gold }, { g: new T.TorusGeometry(0.28, 0.04, 6, 10, Math.PI), x: 0.62, y: 0.04, z: 2.3, rx: -Math.PI / 2, rz: 0.4, c: gold }];
+    var GIFT = [[0.45, -1.75, 0.34, 0x39d36a, gold, 0.3], [-0.45, -1.6, 0.28, 0x4aa8ff, white, -0.5], [-0.5, 1.7, 0.3, gold, red, 0.9], [0.05, -2.1, 0.22, red, gold, 1.2]];
     GIFT.forEach(function (q) {
       var h = q[2]; G.push({ g: box(h, h * 0.8, h), x: q[0], y: h * 0.4, z: q[1], ry: q[5], c: q[3] });
       G.push({ g: box(h + 0.02, h * 0.8 + 0.02, 0.06), x: q[0], y: h * 0.4, z: q[1], ry: q[5], c: q[4] }, { g: box(0.06, h * 0.8 + 0.02, h + 0.02), x: q[0], y: h * 0.4, z: q[1], ry: q[5], c: q[4] });
     });
-    G.push({ g: new T.ConeGeometry(0.22, 0.45, 10), x: 0.6, y: 0.15, z: -1.3, rz: 1.35, ry: 0.4, c: red }, { g: new T.TorusGeometry(0.2, 0.06, 6, 12), x: 0.42, y: 0.2, z: -1.35, ry: Math.PI / 2 + 0.4, c: white }, { g: sph(0.07), x: 0.82, y: 0.1, z: -1.25, c: white });
+    G.push({ g: new T.ConeGeometry(0.22, 0.45, 10), x: -0.3, y: 0.15, z: -2.05, rz: 1.35, ry: 0.4, c: red }, { g: new T.TorusGeometry(0.2, 0.06, 6, 12), x: -0.48, y: 0.2, z: -2.1, ry: Math.PI / 2 + 0.4, c: white }, { g: sph(0.07), x: -0.08, y: 0.1, z: -2.0, c: white });
     // renos: [x, z, giro] (miran hacia su paja); cuerpo y patas aquí, cuello y cabeza aparte para que coman
-    var RD = [[1.4, 1.7, 2.6], [2.1, -1.4, -0.9], [0.6, 2.4, 1.3]], heads = [];
+    var RD = [[-0.35, 2.9, 0.12], [0.4, 3.6, -0.15], [0.05, -2.55, Math.PI + 0.1]], heads = [];
     var e = new T.Euler(), m4 = new T.Matrix4(), v = new T.Vector3();
     RD.forEach(function (d, ri) {
       var c = Math.cos(d[2]), s = Math.sin(d[2]);
