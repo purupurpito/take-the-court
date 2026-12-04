@@ -150,11 +150,13 @@ async function gl() {
       out.down = !!(a && a.heads.filter(function (h) { return h > 0.8; }).length >= 1);
       if (a) { var v = new THREE.Vector3().fromArray(a.pos).project(VB.ctx.camera); out.ndc = [+v.x.toFixed(2), +v.y.toFixed(2)]; }
       out.farSide = !!(a && Math.sign(a.pos[0]) !== Math.sign(VB.ctx.camera.position.x));
+      if (w) { var bx = new THREE.Box3().setFromObject(w); out.box = [+bx.min.x.toFixed(2), +bx.max.x.toFixed(2)]; out.outside = bx.max.x <= -15.5 || bx.min.x >= 15.5; }
       var c = VB.ctx; c.actions.setSetting('navDeco', false); await wait(200); out.offGone = !s.getObjectByName('xmasWreck'); c.actions.setSetting('navDeco', true); await wait(200);
       out.back = !!s.getObjectByName('xmasWreck');
       return out;
     })()`, true);
     check(!x2.fly && !x2.sleighObj && x2.wreck && x2.smoke, 'Palau: no pasa el trineo volando; está el trineo estrellado con su humo (' + JSON.stringify({ fly: x2.fly, wreck: x2.wreck, smoke: x2.smoke }) + ')');
+    check(x2.outside, 'el trineo estrellado, los renos y el montón de nieve, fuera del área de juego (zona libre hasta |x| = 15,5; x de ' + JSON.stringify(x2.box) + ')');
     check(x2.moves && x2.down, 'los renos comen: cabezas abajo y moviéndose (' + JSON.stringify([x2.a && x2.a.heads, x2.b && x2.b.heads]) + ')');
     check(x2.offGone && x2.back, 'con la decoración apagada no está y vuelve al encenderla');
     check(!tg.off.deco && !tg.off.kind && tg.on.deco && tg.on.kind === 'hall' && tg.row, 'ajuste «Decoración de Navidad»: No la quita y Sí la vuelve a montar en vivo (' + JSON.stringify(tg) + ')');
