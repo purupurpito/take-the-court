@@ -162,6 +162,17 @@
   var LOOK_SLOTS = ['head', 'eyes', 'paint', 'marks', 'beard', 'neck', 'under', 'band', 'armL', 'armR', 'elbows', 'wristL', 'wristR',
     'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears'];
   var VENUE_STRICT = { under: 1, socks: 1, ankle: 1, shoes: 1 };
+  // ---------- CALENDARIO DE ADVIENTO (dic-2026): prendas de dibujo con colores FIJOS (no siguen ni el kit ni las fichas) ----------
+  // Calcetines, manguitos, malla y térmica van pintados en sus tiras como sus hermanas; muñequeras y rodilleras leen el atlas en la parte
+  // de la tira del antebrazo / de la rodilla que tapan ellas mismas (XM_WROWS, XM_KROWS), y los mitones van por color de vértice
+  var XM_R = 0xd42630, XM_W = 0xf6f3ec, XM_G = 0x1f7a44, XM_O = 0xf2c14e, XM_B = 0x3d72d6, XM_N = 0x1d2b5e;
+  var XM_SOCK = { calcCopos: 1, calcFeo: 1, calcSuerte: 1 }, XM_WRIST = { muneqCaramelo: 1, muneqCopo: 1 }, XM_KNEE = { rodiCaramelo: 1, rodiCopos: 1 };
+  var XM_ARM = { manguitoRenos: [XM_G, XM_R], manguitoLuces: [XM_N, 0x10152e] };   // [cuerpo y bola del codo, puño]
+  (function () {
+    var add = { socks: XM_SOCK, wristL: XM_WRIST, wristR: XM_WRIST, knees: XM_KNEE, armL: XM_ARM, legs: { mallaNavidad: 1 }, hands: { mitonesPunto: 1 }, under: { termicaNavidad: 1 } };
+    var ven = { socks: 'P', knees: 'P', armL: 'P', legs: 'A', wristL: 'A', wristR: 'A', hands: 'Y', under: 'P' };
+    for (var s in add) for (var id in add[s]) ITEMS[s][id] = ven[s];   // (armL y armR comparten ARMS)
+  })();
   // lo que lleva cada sede cuando el campo no llega (L viejas {skin, hair, style, acc} y NPC): exactamente lo de hoy
   var SLOT_DEF = { hall: { knees: 'cortas', socks: 'media', ankle: 'blanca', shoes: 'clasicas' }, beach: { paint: 'zinc', ankle: 'tela' } };
   // gorros de copa (clases CAP, CAPB y BUCKET de HAT_CLASS): el pelo solo asoma por debajo del borde; lo que cuelga sale por la abertura
@@ -220,11 +231,11 @@
   function colB(X, tc) { return X.cB >= 0 ? X.cB : tc.dark; }
   /** Color de la camiseta interior (térmica de pista, licras de playa): cB si se elige; en automático el oscuro del equipo, salvo que
    *  se funda con la camiseta (marino sobre marino: parecía la manga de la propia camiseta) → blanco o casi negro (T6 del plan). */
-  function underHex(X, tc) { return X.cB >= 0 ? X.cB : hexDist(tc.dark, tc.base) >= 140 ? tc.dark : pick(tc.dark, tc.base, tc, 140); }
+  function underHex(X, tc) { if (X.under === 'termicaNavidad') return XM_R; return X.cB >= 0 ? X.cB : hexDist(tc.dark, tc.base) >= 140 ? tc.dark : pick(tc.dark, tc.base, tc, 140); }
   function colSock(X, tc) { return X.cSock >= 0 ? X.cSock : tc.accent; }
   var TC_GEO = ['base', 'accent', 'dark', 'shorts', 'pad', 'sole'], TC_ATLAS = ['base', 'accent', 'dark', 'trim', 'shorts', 'pad', 'numFill', 'pattern', 'libero', 'bib'];
   var TIES = { coleta: 1, mono: 1, trenzas: 1, dosmonos: 1, coletas: 1, coletaBaja: 1, trenza: 1, monoBajo: 1, semirrecogido: 1 };   // peinados con gomas de cA
-  function armVc(a) { return ARMS[a] && a !== 'kinesio' && a !== 'manguitoOro' && a !== 'manguitoLlamas' && a !== 'manguitoMazo' && a !== 'manguitoHolo'; }   // manguito con la bola del codo de cA
+  function armVc(a) { return ARMS[a] && a !== 'kinesio' && a !== 'manguitoOro' && a !== 'manguitoLlamas' && a !== 'manguitoMazo' && a !== 'manguitoHolo' && !XM_ARM[a]; }   // manguito con la bola del codo de cA
   // (1.18, WP7) qué tapa cada manguito: el medio solo el brazo (del ribete al codo), el de antebrazo solo del codo a la muñeca; bicolor y
   // degradado llevan cB en la bola del codo (la mitad de abajo es cB)
   var SLV_UP_ONLY = { manguitoMedio: 1 }, SLV_FORE_ONLY = { manguitoBajo: 1 }, SLV_AB = { manguitoBicolor: 1, manguitoFundido: 1 };
@@ -233,14 +244,16 @@
   /** Manga larga en cB por todo el brazo (la térmica en pista, la licra larga en playa). */
   /** Segundo color de los manguitos de dos colores (WP7): cB, o lo que se distinga de cA (pick) si se parecen. */
   function slvB(X, tc) { var a = colA(X, tc), b = colB(X, tc); return hexDist(a, b) < 150 ? pick(b, a, tc) : b; }
-  function longSleeve(X) { return X.beach ? X.under === 'licra' : X.under === 'termica'; }
+  function isTerm(u) { return u === 'termica' || u === 'termicaNavidad'; }   // (la de Navidad: roja fija, adviento)
+  function longSleeve(X) { return X.beach ? X.under === 'licra' : isTerm(X.under); }
   /** Malla que tapa la rodilla de la pierna k (0 izquierda): larga, 3/4 o la de un solo lado (la izquierda). k null: alguna pierna. */
-  function kneeTights(X, k) { return X.legs === 'mallaLarga' || X.legs === 'malla34' || (X.legs === 'mallaUnLado' && k !== 1); }
+  function kneeTights(X, k) { return X.legs === 'mallaLarga' || X.legs === 'mallaNavidad' || X.legs === 'malla34' || (X.legs === 'mallaUnLado' && k !== 1); }
   /** Color de las mallas que tapan la rodilla: la larga, cB (como siempre); la 3/4 y la de un lado (WP7), cB si se elige y, en automático,
    *  el primero de acento, base, oscuro, blanco o negro que se distinga del pantalón (luminancia ≥ 0,25 o color muy distinto) y de la
    *  piel: en cB automático —el oscuro del equipo, casi siempre como el pantalón— de espaldas no se veían. Solo equipación y piel (están
    *  en la firma de la malla: la bola de la rodilla lleva este color). */
   function tightsOf(X, tc) {
+    if (X.legs === 'mallaNavidad') return XM_R;
     if (X.legs === 'mallaLarga' || X.cB >= 0) return colB(X, tc);
     var top = X.beach ? tc.base : tc.shorts, c = [tc.accent, tc.base, tc.dark, 0xf4f4f4, NEUTRAL_DK], i;
     for (i = 0; i < c.length; i++) if (typeof c[i] === 'number' && (Math.abs(lumHex(c[i]) - lumHex(top)) >= 0.25 || hexDist(c[i], top) >= 260) && hexDist(c[i], X.skin) >= 120) return c[i];
@@ -259,12 +272,12 @@
   function geoSig(L, tc, bch) {
     var X = normLook(L, bch), p = [bch ? 'Y' : 'P', X.skin, X.hair, X.hair2, X.hairFx, X.style, X.head, X.eyes, X.neck, X.under, armSig(X.armL),
       armSig(X.armR), X.elbows, X.wristL, X.wristR, X.hands, kneeTights(X) ? X.legs : '', X.knees, X.ankle, X.shoes, X.ears];
-    var uA = !!((X.head && X.head !== 'gorroNavidad') || X.eyes === 'deporte' || X.eyes === 'oscuras' || X.eyes === 'espejo' || X.eyes === 'gafasVentisca' || TIES[X.style] || armVc(X.armL) || armVc(X.armR) || X.elbows || X.wristL || X.wristR ||
+    var uA = !!((X.head && X.head !== 'gorroNavidad') || X.eyes === 'deporte' || X.eyes === 'oscuras' || X.eyes === 'espejo' || X.eyes === 'gafasVentisca' || TIES[X.style] || armVc(X.armL) || armVc(X.armR) || X.elbows || (X.wristL && !XM_WRIST[X.wristL]) || (X.wristR && !XM_WRIST[X.wristR]) ||
       X.hands === 'mitones' || X.hands === 'dedosColor' || NECK_A[X.neck] || X.knees === 'rodillerasColor' ||
       (bch && (X.ankle === 'tela' || X.ankle === 'pulseraTob' || X.ankle === 'tobiPulpo' || X.ankle === 'escarpinesNeo' || X.ankle === 'cuentasTob')));
     // (malla larga: la bola de la rodilla sin rodillera va en cB y, con rodillera automática, su color depende de cB por el contraste)
     // (WP5: la cinta de la medalla es bicolor cA/cB; la muñequera busca contraste con el puño del manguito, que es cB)
-    var uB = !!(HEAD_B[X.head] || (!bch && X.under === 'termica') || (bch && isLicra(X)) || kneeTights(X) || X.neck === 'medalla' ||
+    var uB = !!(HEAD_B[X.head] || (!bch && X.under === 'termica') || (bch && isLicra(X)) || (kneeTights(X) && X.legs !== 'mallaNavidad') || X.neck === 'medalla' ||
       SLV_AB[X.armL] || SLV_AB[X.armR] || X.wristL === 'muneqDoble' || X.wristR === 'muneqDoble' ||
       (WRIST_BG[X.wristL] && armVc(X.armL)) || (WRIST_BG[X.wristR] && armVc(X.armR)));
     p.push(uA ? X.cA : '', uB ? X.cB : '', bch && X.ankle === 'escarpines' ? X.cSock : '', !bch && SHOE_VC[X.shoes] ? X.cShoe : '', X.eyes ? X.cGlass : '',
@@ -275,7 +288,7 @@
   /** Firma de lo que se pinta en el ATLAS (ropa, dorsal, tiras, cara). */
   function atlasSig(L, tc, num, bch) {
     var X = normLook(L, bch), p = [bch ? 'Y' : 'P', num, X.skin, X.hair, X.brow, X.eyes, X.paint, X.marks, X.beard, X.under, X.band, X.armL, X.armR,
-      X.legs, X.knees, X.socks, X.ankle, X.cA, X.cB, X.cSock, X.cGlass, X.cPad, bch ? '' : X.shoes + ':' + X.cShoe, X.capt ? 'C' : ''];   // (la zapatilla: alto del calcetín y su color)
+      X.legs, X.knees, X.socks, X.ankle, X.cA, X.cB, X.cSock, X.cGlass, X.cPad, bch ? '' : X.shoes + ':' + X.cShoe, X.capt ? 'C' : '', XM_WRIST[X.wristL] ? X.wristL : '', XM_WRIST[X.wristR] ? X.wristR : ''];   // (la zapatilla: alto del calcetín y su color)
     for (var i = 0; i < TC_ATLAS.length; i++) p.push(tc ? tc[TC_ATLAS[i]] : '');
     return p.join('|');
   }
@@ -553,7 +566,7 @@
       // cuello redondo (ribete) y hombros: canesú oscuro ligero en la espalda
       if (pat !== 'peto') { g.fillStyle = hexCss(tc.dark); g.globalAlpha = 0.3; g.fillRect(170, 0, 172, 16); g.globalAlpha = 1; }
       // (con la térmica, lo que asoma por el cuello es la térmica: cB; el cuello alto es un aro de la malla, neckGeo)
-      var skN = L.under === 'termica' ? hexCss(underHex(L, tc)) : sk;
+      var skN = isTerm(L.under) ? hexCss(underHex(L, tc)) : sk;
       wrap(function (o) { g.fillStyle = hexCss(pat === 'peto' ? tc.dark : tc.trim); g.beginPath(); g.ellipse(o, 0, 62, 20, 0, 0, PI * 2); g.fill(); g.fillStyle = skN; g.beginPath(); g.ellipse(o, -3, 54, 15, 0, 0, PI * 2); g.fill(); });
     }
     // dorsales: grande en la espalda (u 0,5), pequeño en el pecho dentro del tajo (oscuro); playa: grande también delante
@@ -615,6 +628,7 @@
     // ---- manguitos: cuerpo entre f0 y f1 de una columna (las llamas suben desde abajo: el codo en el brazo, la muñeca en el antebrazo)
     function sleeveFill(c, f0, f1, id, tr, len, part) {
       if (f1 <= f0) return;
+      if (XM_ARM[id]) { xmSleeve(c, f0, f1, id, tr, len, part); return; }   // (adviento)
       if (id === 'manguito' || id === 'manguitoMedio' || id === 'manguitoBajo') { band(c, f0, f1, cA); return; }
       // ---- WP7: bicolor (brazo cA, antebrazo cB), degradado (de cA en el hombro a cB en la muñeca, en escalones de cómic), estrellas y
       //      con tu número (grande, por fuera del brazo, como un dorsal; en el antebrazo, dos rayas finas)
@@ -830,6 +844,211 @@
         }
       });
     }
+    // ---- CALENDARIO DE ADVIENTO (dic-2026): dibujos de colores fijos. Medidas en metros: rpm = filas por metro (a lo largo del tubo),
+    //      upm = u por metro (alrededor), ax = u por fila (el de draw): lo redondo se dibuja con scale(1, 1 / ax). Lo que cruza la costura
+    //      de la columna se repite a ±1 vuelta
+    function xmRgba(h, a) { return 'rgba(' + (h >> 16 & 255) + ',' + (h >> 8 & 255) + ',' + (h & 255) + ',' + a + ')'; }
+    /** copo de seis brazos con dos ramitas en cada uno (r y lw en u), centrado en (x, y) */
+    function xmFlake(x, y, r, ax, hex, lw) {
+      g.save(); g.translate(x, y); g.scale(1, 1 / ax);
+      g.strokeStyle = hexCss(hex); g.lineWidth = lw || r * 0.24; g.lineCap = 'round'; g.beginPath();
+      for (var i = 0; i < 6; i++) {
+        var a = i * PI / 3 + PI / 2, ca = Math.cos(a), sa = Math.sin(a), bx = ca * r * 0.56, by = sa * r * 0.56, b = r * 0.36;
+        g.moveTo(0, 0); g.lineTo(ca * r, sa * r);
+        g.moveTo(bx, by); g.lineTo(bx + Math.cos(a + 0.85) * b, by + Math.sin(a + 0.85) * b);
+        g.moveTo(bx, by); g.lineTo(bx + Math.cos(a - 0.85) * b, by + Math.sin(a - 0.85) * b);
+      }
+      g.stroke(); g.restore();
+    }
+    /** franja de punto en zigzag entre las filas y0..y1 de la columna c: fondo bg (null = sin fondo) y una cinta fg de grosor kt × alto
+     *  con los picos a 45° de verdad (ax) y un número entero de picos por vuelta */
+    function xmZig(c, y0, y1, ax, bg, fg, kt) {
+      var H = y1 - y0, w = c.x1 - c.x0, a = H * 0.22, t = H * (kt || 0.28), ym = (y0 + y1) / 2, n = Math.max(3, Math.round(w / (4 * Math.max(0.5, a * ax)))), i, pts = [];
+      if (bg != null) { g.fillStyle = hexCss(bg); g.fillRect(c.x0, y0, w, H); }
+      for (i = -2; i <= 2 * n + 2; i++) pts.push([c.x0 + i * w / (2 * n), ym + (i % 2 ? -a : a)]);
+      g.fillStyle = hexCss(fg); g.beginPath();
+      for (i = 0; i < pts.length; i++) { if (i) g.lineTo(pts[i][0], pts[i][1] - t / 2); else g.moveTo(pts[i][0], pts[i][1] - t / 2); }
+      for (i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i][0], pts[i][1] + t / 2);
+      g.closePath(); g.fill();
+    }
+    /** arbolito de jersey (dos pisos y tronco) con la base en (x, yb) y alto h en u */
+    function xmTree(x, yb, h, ax, hex) {
+      g.save(); g.translate(x, yb); g.scale(1, 1 / ax); g.fillStyle = hexCss(hex);
+      g.beginPath(); g.moveTo(-h * 0.4, -h * 0.18); g.lineTo(0, -h * 0.62); g.lineTo(h * 0.4, -h * 0.18); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(-h * 0.3, -h * 0.5); g.lineTo(0, -h); g.lineTo(h * 0.3, -h * 0.5); g.closePath(); g.fill();
+      g.fillRect(-h * 0.08, -h * 0.2, h * 0.16, h * 0.2);
+      g.restore();
+    }
+    /** manguitos: de renos (verde abeto, franja de zigzag blanco con filetes rojos, arbolitos blancos y puntos rojos) y de luces (azul
+     *  noche con un cable que da vueltas y bombillas de cuatro colores con halo: el muñeco no tiene emisivo, el brillo es el halo y el
+     *  centro casi blanco) */
+    function xmSleeve(c, f0, f1, id, tr, len, part) {
+      band(c, f0, f1, XM_ARM[id][0]);
+      draw(c, f0, f1, tr, len, function (xc, y0, y1, ax, w) {
+        var rpm = (c.r[1] - c.r[0] + 1) / len, upm = rpm * ax, H = y1 - y0, i, j, y;
+        if (id === 'manguitoRenos') {
+          var bh = 0.03 * rpm, ym = y0 + H * (part === 'up' ? 0.48 : 0.32), fl = 0.004 * rpm, th = 0.03 * upm, n = 4, dy = 0.048 * rpm;
+          var row = function (yb, jj) {
+            for (var q = -1; q <= n; q++) {
+              var x = c.x0 + (q + (jj % 2 ? 0.5 : 0) + 0.25) * w / n;
+              xmTree(x, yb, th, ax, XM_W);
+              g.fillStyle = hexCss(XM_R); ell(g, x + w / (2 * n), yb - th * 0.45 / ax, 0.0055 * upm, 0.0055 * upm / ax); g.fill();
+            }
+          };
+          g.fillStyle = hexCss(XM_R); g.fillRect(c.x0, ym - bh / 2 - fl, w, bh + 2 * fl);
+          xmZig(c, ym - bh / 2, ym + bh / 2, ax, XM_W, XM_G, 0.34);
+          for (j = 0, y = ym - bh / 2 - fl - 0.008 * rpm; y - th / ax > y0 - dy; y -= dy, j++) row(y, j);
+          for (j = 1, y = ym + bh / 2 + fl + 0.008 * rpm + th / ax; y < y1 + dy; y += dy, j++) row(y, j);
+          return;
+        }
+        // luces: una vuelta del cable cada 9 cm (la hélice es una recta en la tira: y = y0 + o + (x − x0)·P/w) y 5 bombillas por vuelta
+        var P = 0.1 * rpm, sl = P / w, cw = 0.006 * rpm, BUL = [0xff3434, 0xffd21f, 0x2fe06a, 0x3f8cff], nb = 5, WIRE = 0x3f8a4c, L;
+        var wireY = function (o, x) { return y0 + o + (x - c.x0) * sl; };
+        g.fillStyle = hexCss(WIRE);
+        for (L = -3; L * P < H + P; L++) {
+          var o = L * P; g.beginPath();
+          g.moveTo(c.x0 - w, wireY(o, c.x0 - w) - cw / 2); g.lineTo(c.x1 + w, wireY(o, c.x1 + w) - cw / 2);
+          g.lineTo(c.x1 + w, wireY(o, c.x1 + w) + cw / 2); g.lineTo(c.x0 - w, wireY(o, c.x0 - w) + cw / 2); g.closePath(); g.fill();
+        }
+        var halo = 0.036 * upm, bw = 0.0095 * upm, bl = 0.0155 * upm;
+        [0, 1].forEach(function (pass) {   // primero todos los halos y luego las bombillas (un halo no tapa la bombilla de al lado)
+          for (L = -3; L * P < H + P; L++) for (var b = -1; b <= nb; b++) {
+            var x = c.x0 + (b + 0.5) * w / nb, yw = wireY(L * P, x), col = BUL[(((b + L * nb) % 4) + 4) % 4];
+            g.save(); g.translate(x, yw); g.scale(1, 1 / ax);
+            if (!pass) {
+              var gr = g.createRadialGradient(0, bl * 0.9, 0, 0, bl * 0.9, halo);
+              gr.addColorStop(0, xmRgba(mixHex(col, 0xffffff, 0.3), 0.85)); gr.addColorStop(0.45, xmRgba(col, 0.42)); gr.addColorStop(1, xmRgba(col, 0));
+              g.fillStyle = gr; g.beginPath(); g.arc(0, bl * 0.9, halo, 0, PI * 2); g.fill();
+            } else {
+              g.fillStyle = hexCss(0x16301c); g.fillRect(-bw * 0.55, -bl * 0.1, bw * 1.1, bl * 0.42);                           // casquillo
+              g.fillStyle = hexCss(mixHex(col, 0xffffff, 0.12)); ell(g, 0, bl, bw, bl * 0.72); g.fill();                         // bombilla
+              g.fillStyle = hexCss(mixHex(col, 0xffffff, 0.62)); ell(g, 0, bl * 1.05, bw * 0.55, bl * 0.42); g.fill();           // centro encendido
+              g.fillStyle = '#ffffff'; ell(g, -bw * 0.3, bl * 0.8, bw * 0.22, bl * 0.2); g.fill();                               // brillo
+            }
+            g.restore();
+          }
+        });
+      });
+    }
+    /** térmica de jersey navideño (roja): franja verde con zigzag blanco y filetes blancos en el brazo y el antebrazo, y puños verdes */
+    function xmTermica(cu, cf) {
+      var stripe = function (c, f0, f1, len) {
+        draw(c, f0, f1, TUBE_ARM, len, function (xc, y0, y1, ax, w) {
+          var H = y1 - y0, e = Math.max(1, H * 0.1);
+          g.fillStyle = hexCss(XM_W); g.fillRect(c.x0, y0, w, H);
+          xmZig(c, y0 + e, y1 - e, ax, XM_G, XM_W, 0.3);
+          g.fillStyle = hexCss(XM_O);   // puntitos dorados en los huecos del zigzag
+          var a = (H - 2 * e) * 0.22, n = Math.max(3, Math.round(w / (4 * Math.max(0.5, a * ax)))), ym = (y0 + y1) / 2;
+          for (var i = -1; i <= 2 * n; i++) { ell(g, c.x0 + (i + 0.5) * w / (2 * n) + w / (4 * n), ym + (i % 2 ? 1 : -1) * a * 1.25, Math.min(w / (10 * n), a * ax * 0.45), Math.min(w / (10 * n), a * ax * 0.45) / ax); g.fill(); }
+        });
+      };
+      stripe(cu, 0.6, 0.86, UPPER);
+      stripe(cf, 0.2, 0.46, FORE);
+      band(cf, 0.85, 1, XM_G); band(cf, 0.885, 0.9, mixHex(XM_G, 0x000000, 0.3)); band(cf, 0.925, 0.94, mixHex(XM_G, 0x000000, 0.3));
+    }
+    /** malla de rayas horizontales rojas y blancas (franja blanca de 1,4 cm cada 3 cm) entre las fracciones f0..f1 */
+    function xmStripes(c, f0, f1, tr, len) {
+      draw(c, f0, f1, tr, len, function (xc, y0, y1, ax, w) {
+        var rpm = (c.r[1] - c.r[0] + 1) / len; g.fillStyle = hexCss(XM_W);
+        for (var y = c.r[0] + 0.01 * rpm; y < y1; y += 0.03 * rpm) if (y + 0.014 * rpm > y0) g.fillRect(c.x0, y, w, 0.014 * rpm);
+      });
+    }
+    /** calcetines del calendario hasta debajo de la rodilla: de copos (rojo, copos blancos, puño blanco), de jersey feo (franjas verdes
+     *  con zigzag blanco o dorado y franjas rojas con puntitos) y de la suerte (crema con bolas doradas numeradas, como las del sorteo de
+     *  Navidad, y puño dorado) */
+    function xmSock(c, top, id) {
+      // (hs: el borde de arriba, que la bola de la rodilla tapa; cb: el bajo del puño, 2,4 cm por debajo de lo que tapa la bola)
+      var tr = TUBE_LEG * 0.96, hs = Math.min(SHIN, top), cb = Math.min(hs - 0.012, SHIN - kneeVis(X, tr) - 0.024), w0c = shoeTopH(X);
+      if (id === 'calcCopos') {
+        band(c, legF(hs), 1, XM_R);
+        draw(c, legF(cb - 0.003), 1, tr, SHIN, function (xc, y0, y1, ax, w) {
+          var rpm = (c.r[1] - c.r[0] + 1) / SHIN, upm = rpm * ax, r = 0.0155 * upm, dy = 0.04 * rpm, j = 0, y;
+          for (y = y0 + 0.021 * rpm; y < y1 + r / ax; y += dy, j++) for (var i = -1; i <= 4; i++) xmFlake(c.x0 + (i + (j % 2 ? 0.5 : 0) + 0.25) * w / 4, y, r, ax, XM_W, 0.0036 * upm);
+        });
+        band(c, legF(hs), legF(cb), XM_W); band(c, legF(cb), legF(cb - 0.003), mixHex(XM_R, INK, 0.45));   // puño blanco
+        band(c, legF(w0c + 0.03), legF(w0c + 0.021), XM_W);
+      } else if (id === 'calcFeo') {
+        band(c, legF(hs), 1, XM_R);
+        draw(c, legF(hs), 1, tr, SHIN, function (xc, y0, y1, ax, w) {
+          var rpm = (c.r[1] - c.r[0] + 1) / SHIN, upm = rpm * ax, bh = 0.027 * rpm, rh = 0.019 * rpm, yc = rowOf(c, legF(cb)), y = yc + 0.004 * rpm, j = 0, i;
+          g.fillStyle = hexCss(XM_W); g.fillRect(c.x0, yc, w, 0.003 * rpm);   // puño rojo con su filete blanco
+          while (y < y1) {
+            xmZig(c, y, y + bh, ax, XM_G, j % 2 ? XM_O : XM_W, 0.3);
+            y += bh;
+            var cy = y + rh / 2, rr = 0.0042 * upm;
+            g.fillStyle = hexCss(j % 2 ? XM_W : XM_O);
+            for (i = -1; i <= 8; i++) { ell(g, c.x0 + (i + (j % 2 ? 0.5 : 0)) * w / 8, cy, rr, rr / ax); g.fill(); }
+            y += rh; j++;
+          }
+        });
+      } else {   // calcSuerte
+        var CR = 0xf4e9cf, OD = 0xa8741c;
+        band(c, legF(hs), 1, CR);
+        draw(c, legF(cb - 0.003), 1, tr, SHIN, function (xc, y0, y1, ax, w) {
+          var rpm = (c.r[1] - c.r[0] + 1) / SHIN, upm = rpm * ax, r = 0.018 * upm, dy = 0.046 * rpm, n = 4, j = 0, y;
+          var NUM = ['22', '7', '13', '48', '5', '91', '36', '64', '18', '50'];
+          for (y = y0 + 0.023 * rpm; y < y1 + r / ax; y += dy, j++) for (var i = -1; i <= n; i++) {
+            g.save(); g.translate(c.x0 + (i + (j % 2 ? 0.5 : 0) + 0.25) * w / n, y); g.scale(1, 1 / ax);
+            g.beginPath(); g.arc(0, 0, r, 0, PI * 2); g.fillStyle = hexCss(XM_O); g.fill(); g.lineWidth = r * 0.16; g.strokeStyle = hexCss(OD); g.stroke();
+            g.fillStyle = hexCss(0x4a2c08); g.font = '800 ' + (r * 1.15) + 'px ' + NUM_FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+            if (c.flip) g.scale(-1, 1);   // (la columna izquierda va espejada: el número se lee bien desde fuera)
+            g.fillText(NUM[(((i + n) % n) + j * 3) % NUM.length], 0, r * 0.06);
+            g.beginPath(); g.arc(-r * 0.48, -r * 0.5, r * 0.2, 0, PI * 2); g.fillStyle = 'rgba(255,255,255,0.85)'; g.fill();   // brillo
+            g.restore();
+          }
+        });
+        band(c, legF(hs), legF(cb), XM_O); band(c, legF(cb), legF(cb - 0.003), OD);   // puño dorado
+        band(c, legF(w0c + 0.03), legF(w0c + 0.021), XM_O);
+      }
+    }
+    /** muñequeras del calendario: se pintan en el trozo de la tira del antebrazo que tapa la propia muñequera (xmWristRows; wristGeo
+     *  le pone esa UV): de bastón de caramelo (rayas a 45° rojas y blancas) y de copo (azul con un copo blanco grande por fuera) */
+    function xmWrist(k, id) {
+      var c = col(ARM_R, COL_FORE[k]), R = xmWristRows(), y0 = R[0], y1 = R[1], w = c.x1 - c.x0, H = y1 - y0, i;
+      var rpm = H / WRIST_H, upm = w / (2 * PI * (TUBE_ARM + 0.016)), ax = upm / rpm, e = 0.007 * rpm;
+      g.save(); g.beginPath(); g.rect(c.x0, y0 - 1, w, H + 2); g.clip();
+      if (id === 'muneqCaramelo') {
+        g.fillStyle = hexCss(XM_W); g.fillRect(c.x0, y0 - 1, w, H + 2);
+        var n = 6, sw = w / n, run = (H + 2) * ax;
+        g.fillStyle = hexCss(XM_R);
+        for (i = -n - 2; i <= n + 1; i++) { var x = c.x0 + i * sw; g.beginPath(); g.moveTo(x, y0 - 1); g.lineTo(x + sw * 0.5, y0 - 1); g.lineTo(x + sw * 0.5 + run, y1 + 1); g.lineTo(x + run, y1 + 1); g.closePath(); g.fill(); }
+        g.fillStyle = hexCss(mixHex(XM_R, INK, 0.35)); g.fillRect(c.x0, y0 - 1, w, e + 1); g.fillRect(c.x0, y1 - e, w, e + 1);
+      } else {
+        g.fillStyle = hexCss(XM_B); g.fillRect(c.x0, y0 - 1, w, H + 2);
+        g.fillStyle = hexCss(mixHex(XM_B, INK, 0.4)); g.fillRect(c.x0, y0 - 1, w, e + 1); g.fillRect(c.x0, y1 - e, w, e + 1);
+        xmFlake(c.x0 + w / 2, (y0 + y1) / 2, 0.027 * upm, ax, XM_W, 0.0062 * upm);
+        [0.25, 0.75].forEach(function (o) { xmFlake(c.x0 + o * w, (y0 + y1) / 2, 0.019 * upm, ax, XM_W, 0.0048 * upm); });   // delante y detrás
+        [0, 1].forEach(function (o) { xmFlake(c.x0 + o * w, (y0 + y1) / 2, 0.012 * upm, ax, XM_W, 0.0042 * upm); });          // por dentro
+      }
+      g.restore();
+    }
+    /** rodilleras del calendario: la funda pintada que asoma encima y debajo de la bola y, la de caramelo, su bola (shinGeo le pone la
+     *  UV de las filas que tapa la bola, xmKneeRows): rayas diagonales rojas y blancas. La de copos lleva la bola azul por vértice con
+     *  un copo de verdad delante y otro detrás (flakeDecal) y aquí solo la funda azul con copitos */
+    function xmKnee(k, id) {
+      var ct = col(TH_R, COL_TH[k]), cs = col(SHN_R, COL_SHN[k]), w = ct.x1 - ct.x0, cand = id === 'rodiCaramelo', i;
+      var base = cand ? XM_W : XM_B, rim = cand ? XM_R : mixHex(XM_B, INK, 0.4);
+      var fT = thighF(kr + 0.014), fS = legF(SHIN - kr - 0.018);
+      band(ct, fT, 1, base); band(cs, 0, fS, base);
+      var deco = function (c, f0, f1, tr, len) {
+        draw(c, f0, f1, tr, len, function (xc, y0, y1, ax, ww) {
+          var rpm = (c.r[1] - c.r[0] + 1) / len, upm = rpm * ax;
+          if (cand) {   // rayas a 45°
+            var n = 8, sw = ww / n, run = (y1 - y0) * ax; g.fillStyle = hexCss(XM_R);
+            for (var q = -n - 2; q <= n + 1; q++) { var x = c.x0 + q * sw; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + sw * 0.5, y0); g.lineTo(x + sw * 0.5 + run, y1); g.lineTo(x + run, y1); g.closePath(); g.fill(); }
+          } else for (var p = -1; p <= 6; p++) xmFlake(c.x0 + (p + 0.5) * ww / 6, (y0 + y1) / 2, 0.008 * upm, ax, XM_W, 0.003 * upm);
+        });
+      };
+      deco(ct, fT, thighF(kr - 0.03), TUBE_LEG, THIGH); deco(cs, legF(SHIN - kr + 0.03), fS, TUBE_LEG * 0.96, SHIN);
+      band(ct, fT, thighF(kr + 0.01), rim); band(cs, legF(SHIN - kr - 0.014), fS, rim);
+      if (!cand) return;
+      var R = xmKneeRows(), y0 = R[0], y1 = R[1], H = y1 - y0, upm = w / (2 * PI * BALL_KN * 1.06), ax = upm / (H / (PI * BALL_KN));
+      g.save(); g.beginPath(); g.rect(ct.x0, y0 - 1, w, H + 2); g.clip();
+      g.fillStyle = hexCss(XM_W); g.fillRect(ct.x0, y0 - 1, w, H + 2);
+      var nn = 8, sw2 = w / nn, run2 = (H + 2) * ax * 0.8; g.fillStyle = hexCss(XM_R);
+      for (i = -nn - 6; i <= nn + 1; i++) { var x2 = ct.x0 + i * sw2; g.beginPath(); g.moveTo(x2, y0 - 1); g.lineTo(x2 + sw2 * 0.5, y0 - 1); g.lineTo(x2 + sw2 * 0.5 + run2, y1 + 1); g.lineTo(x2 + run2, y1 + 1); g.closePath(); g.fill(); }
+      g.restore();
+    }
     // ---- calcetines nuevos (WP7), en la columna c de la espinilla con el borde de arriba a la altura top (h sobre el tobillo):
     /** compresión: hasta debajo de la rodilla, canalé vertical, más oscuro hacia el tobillo (la presión) y un puño ancho de contraste */
     function compSock(c, top, sc, st) {
@@ -934,7 +1153,7 @@
       band(c, legF(w0c + 0.03), legF(w0c + 0.02), mixHex(sc, 0xffe27a, 0.6));
     }
     // ---- manguitos: puño de la muñeca a partir de la fracción f (con la térmica debajo, el manguito acaba antes y asoma la térmica)
-    function cuff(c, id, f) { band(c, f, f + 0.09, id === 'manguitoOro' ? GOLD_DK : id === 'manguitoHolo' ? HOLO_DK : id === 'manguitoLlamas' || id === 'manguitoMazo' ? cA : SLV_AB[id] ? cuffHex(cB2) : cB); }
+    function cuff(c, id, f) { band(c, f, f + 0.09, XM_ARM[id] ? XM_ARM[id][1] : id === 'manguitoOro' ? GOLD_DK : id === 'manguitoHolo' ? HOLO_DK : id === 'manguitoLlamas' || id === 'manguitoMazo' ? cA : SLV_AB[id] ? cuffHex(cB2) : cB); }
     /** kinesio de verdad (ronda 1 de WP5): cinta estrecha que sigue el músculo, como trazo con las puntas redondas por los puntos pts
      *  ([fracción a lo largo, du]: du = 0 fuera, + delante, − detrás, en vueltas del brazo) y de ancho wm metros: borde oscuro, cinta y
      *  un brillo por el centro. Se dibuja en metros reales (u por fila) para que la cinta no salga aplastada y se repite a ±1 vuelta
@@ -960,6 +1179,7 @@
     }
     // color de lo que hay debajo del brazalete (fracción 0,49-0,83 del brazo): el manguito, la camiseta interior o la piel
     function armBg(arm, lsl) {
+      if (XM_ARM[arm]) return XM_ARM[arm][0];
       if (ARMS[arm] && arm !== 'kinesio' && !SLV_FORE_ONLY[arm]) return arm === 'manguitoOro' ? SLV_GOLD : arm === 'manguitoLlamas' ? tc.dark : arm === 'manguitoMazo' ? MAZO_DK : arm === 'manguitoHolo' ? HOLO : cA;
       return lsl ? cU : sk;
     }
@@ -967,7 +1187,7 @@
     // WP5 (T1): la licra de playa y la térmica de pista son de MANGA LARGA en cB por todo el brazo y el antebrazo, con un puño acanalado
     // más oscuro en la muñeca (antes la licra acababa debajo de la bola del hombro y solo se veían dos hombreras negras)
     // WP7: licra de manga CORTA (playa): la manga cB hasta media altura del brazo con un ribete más oscuro; el antebrazo, de piel
-    var lsl = beach ? X.under === 'licra' : X.under === 'termica', cuffU = cuffHex(cU);
+    var lsl = beach ? X.under === 'licra' : isTerm(X.under), cuffU = cuffHex(cU);
     for (k = 0; k < 2; k++) {
       var arm = k ? X.armR : X.armL, cu = col(ARM_R, COL_UP[k]), cf = col(ARM_R, COL_FORE[k]), f0 = beach ? 0.14 : 0.46, sl = ARMS[arm] && arm !== 'kinesio';
       if (beach && lsl) { segs(cu, [[0, cU]]); f0 = 0; }                                                // licra: manga larga
@@ -976,6 +1196,7 @@
       else if (lsl) segs(cu, [[0, tc.base], [0.38, tc.accent], [0.46, cU]]);                          // manga corta → térmica
       else segs(cu, [[0, tc.base], [0.38, tc.accent], [0.46, sk]]);                                   // manga corta con ribete → piel
       if (lsl) { segs(cf, [[0, cU], [0.85, cuffU], [0.97, cU]]); band(cf, 0.885, 0.9, cU); band(cf, 0.925, 0.94, cU); }   // hasta la muñeca, puño acanalado
+      if (!beach && X.under === 'termicaNavidad') xmTermica(cu, cf);                                // (adviento) antes que el manguito
       // la licra de playa (manga larga), con la costura lateral de color por fuera del brazo, como la del costado: se distingue de la
       // térmica de pista, que es lisa con el puño acanalado
       if (beach && lsl) { var lsc = pick(cA, cU, tc); sideSeam(cu, UPPER, lsc); sideSeam(cf, FORE, lsc); }
@@ -1022,6 +1243,7 @@
         });
       }
     }
+    for (k = 0; k < 2; k++) if (XM_WRIST[k ? X.wristR : X.wristL]) xmWrist(k, k ? X.wristR : X.wristL);   // (adviento: bajo la muñequera)
     // ---- muslos (WP4: la malla corta en su color —cB o uno que se distinga del pantalón—; las rodilleras altas siguen por fuera de la
     //      bola, así se ven. Ronda 1: con rodillera, la malla corta pasa por debajo y acaba en la espinilla con el bajo del acento: de
     //      espaldas en el partido el pantalón tapa el muslo entero y no se veía nada)
@@ -1032,6 +1254,7 @@
       segs(c, beach ? [[0, tc.base], [0.3, tc.accent], [0.36, sk]] : [[0, tc.shorts], [0.42, tc.accent], [0.48, sk]]);   // malla corta / pernera → piel
       if (X.legs === 'malla') band(c, fs, 1, tiH);   // malla corta: hasta la bola de la rodilla (y, con rodillera, asoma por debajo)
       else if (kneeTights(X, k)) band(c, fs, 1, tLg);   // (larga, 3/4 y la de un lado —solo la pierna izquierda—, WP7)
+      if (X.legs === 'mallaNavidad') xmStripes(c, fs, 1, TUBE_LEG, THIGH);   // (adviento)
       if (KNEE_HI[X.knees]) {
         var ft0 = thighF(kr + padUpH(X));
         band(c, ft0, 1, X.knees === 'rodiPulpo' ? PULPO : pad);
@@ -1077,7 +1300,8 @@
         // calcetín o el tobillo (una pierna entera de color frente a la otra de piel: de espaldas se ve de lejos)
         var m34 = X.legs === 'malla34', mb = m34 ? SHIN - kneeVis(X, TUBE_LEG * 0.96) - 0.03 : X.legs === 'mallaUnLado' ? w0 - 0.01 : SHIN * 0.5;
         if (sock && top < mb) mb = top;
-        band(c, 0, legF(mb), tLg); band(c, legF(mb + (m34 ? 0.012 : 0.009)), legF(mb), m34 ? onCol(tc.accent, tLg, tc) : mixHex(tLg, 0x000000, 0.3));
+        band(c, 0, legF(mb), tLg); if (X.legs === 'mallaNavidad') xmStripes(c, 0, legF(mb), TUBE_LEG * 0.96, SHIN);
+        band(c, legF(mb + (m34 ? 0.012 : 0.009)), legF(mb), m34 ? onCol(tc.accent, tLg, tc) : mixHex(tLg, 0x000000, 0.3));
       }
       if (sock) {
         // rayas: blancas u oscuras, las que de lejos (mezcladas con el calcetín) se alejen más de la piel (rojo + blanco = rosa = piel clara)
@@ -1100,6 +1324,7 @@
         else if (sock === 'sandia') melonSock(c, top);
         else if (sock === 'calcBalones') ballSock(c, top, sc);
         else if (sock === 'calcLlamas') flameSock(c, top, sc);
+        else if (XM_SOCK[sock]) xmSock(c, top, sock);
       }
       if (KNEE_HI[X.knees]) {
         var fb = legF(SHIN - kr - padDnH(X));
@@ -1121,6 +1346,7 @@
         });
       }
     }
+    if (!beach && XM_KNEE[X.knees]) for (k = 0; k < 2; k++) xmKnee(k, X.knees);   // (adviento: funda y bola de la rodillera)
   }
 
   // ---------- HOJA DE CARAS ----------
@@ -1795,7 +2021,8 @@
   function elbowHex(X, tc, k) { return X.elbows === 'coderas' ? elbowPadHex(X, tc, k) : underElbowHex(X, tc, k); }
   function underElbowHex(X, tc, k) {
     var arm = k ? X.armR : X.armL, c = X.skin;
-    if (longSleeve(X)) c = colB(X, tc);
+    if (longSleeve(X)) c = X.under === 'termicaNavidad' ? XM_R : colB(X, tc);
+    if (XM_ARM[arm]) return XM_ARM[arm][0];
     if (ARMS[arm] && arm !== 'kinesio') c = arm === 'manguitoOro' ? SLV_GOLD : arm === 'manguitoLlamas' ? tc.dark : arm === 'manguitoMazo' ? MAZO_DK : arm === 'manguitoHolo' ? HOLO :
       arm === 'manguitoBicolor' ? slvB(X, tc) : arm === 'manguitoFundido' ? mixHex(colA(X, tc), slvB(X, tc), 0.5) : colA(X, tc);   // (WP7: bicolor y degradado)
     return c;
@@ -1827,6 +2054,8 @@
    *  larga o la piel. */
   function wristBg(X, tc, k) {
     var arm = k ? X.armR : X.armL, lsl = longSleeve(X);
+    if (XM_ARM[arm] && !lsl) return XM_ARM[arm][1];
+    if (lsl && X.under === 'termicaNavidad') return XM_G;
     // (WP7: el manguito medio no llega a la muñeca; el de antebrazo acaba en un puño cB2, y bicolor y degradado en uno más oscuro)
     if (ARMS[arm] && arm !== 'kinesio' && !lsl && !SLV_UP_ONLY[arm]) return arm === 'manguitoOro' ? GOLD_DK : arm === 'manguitoHolo' ? HOLO_DK : arm === 'manguitoLlamas' || arm === 'manguitoMazo' ? colA(X, tc) :
       SLV_FORE_ONLY[arm] ? slvB(X, tc) : SLV_AB[arm] ? cuffHex(slvB(X, tc)) : colB(X, tc);
@@ -1840,13 +2069,49 @@
   // centro de la muñequera sobre la muñeca y su alto (ronda 1 de WP5: de 6,4 a 7,8 cm y un punto más gruesa; en el primer plano del
   // torso se quedaba en 1,2 % de la caja, por debajo del 1,5 % del plan)
   var WRIST_Y = 0.047, WRIST_H = 0.078;
+  /** (adviento) Filas [arriba, abajo] de la tira del antebrazo que tapa la muñequera: ahí se pintan las del calendario (xmWrist) y su
+   *  banda lee esas filas con su propia UV (la tira va de v = 1 en el codo a v = 0 en la muñeca) */
+  function xmWristRows() { var s = ARM_R[1] - ARM_R[0]; return [ARM_R[1] - s * (WRIST_Y + WRIST_H / 2) / FORE, ARM_R[1] - s * (WRIST_Y - WRIST_H / 2) / FORE]; }
+  /** (adviento) Filas de las tiras del muslo y de la espinilla que quedan DENTRO de la bola de la rodilla (3,4 cm del muslo y 3,8 de la
+   *  espinilla: por detrás la bola tapa menos, va 4 mm adelantada) más las dos libres entre ellas: la bola de la rodillera de caramelo
+   *  lee ahí su dibujo (de arriba abajo). Las columnas del muslo y de la espinilla son las mismas (COL_TH = COL_SHN) */
+  function xmKneeRows() { return [TH_R[1] - (TH_R[1] - TH_R[0]) * 0.034 / THIGH, SHN_R[0] + (SHN_R[1] - SHN_R[0]) * 0.038 / SHIN]; }
+  /** (adviento) Copo de nieve en relieve: 6 brazos (y 12 ramitas si br) de láminas finas pegadas a un elipsoide (centro c, radios r) en la
+   *  dirección d de su superficie (en la esfera unidad), con el brazo 0 hacia up. R = radio del copo y lw = ancho de un brazo (m).
+   *  2 triángulos por lámina, sin tinta (la cara de atrás no se dibuja). */
+  function flakeDecal(G, hex, c, r, d, up, R, lw, br) {
+    var V = THREE.Vector3, D = new V(d[0], d[1], d[2]).normalize(), U = new V(up[0], up[1], up[2]), W = new V(), ra = (r[0] + r[1] + r[2]) / 3;
+    U.addScaledVector(D, -U.dot(D)).normalize(); W.crossVectors(D, U);
+    var m = new THREE.Matrix4(), e = new THREE.Euler(), owk = G.owk;
+    function surf(du, dw) { var q = D.clone().addScaledVector(U, du / ra).addScaledVector(W, dw / ra).normalize(); return { p: new V(c[0] + q.x * r[0], c[1] + q.y * r[1], c[2] + q.z * r[2]), n: new V(q.x / r[0], q.y / r[1], q.z / r[2]).normalize() }; }
+    function lam(a0, b0, a1, b1, wd) {   // lámina del punto (a0, b0) al (a1, b1) del plano tangente (metros)
+      var s0 = surf(a0, b0), s1 = surf(a1, b1), sm = surf((a0 + a1) / 2, (b0 + b1) / 2), t = s1.p.clone().sub(s0.p), len = t.length();
+      var n = sm.n, tt = t.addScaledVector(n, -t.dot(n)).normalize(), bb = new V().crossVectors(n, tt);
+      m.makeBasis(tt, bb, n); e.setFromRotationMatrix(m, 'XYZ');
+      var pc = s0.p.clone().add(s1.p).multiplyScalar(0.5).addScaledVector(n, 0.0016 + len * len / (8 * ra));   // (a media lámina, sobre la curva)
+      G.add(new THREE.PlaneGeometry(len + wd * 0.6, wd), hex, pc.x, pc.y, pc.z, e.x, e.y, e.z);
+    }
+    G.owk = 0;
+    for (var i = 0; i < 6; i++) {
+      var a = i * PI / 3, ca = Math.cos(a), sa = Math.sin(a);
+      lam(0, 0, ca * R, sa * R, lw);
+      if (br) [0.85, -0.85].forEach(function (o) { var bx = ca * R * 0.55, by = sa * R * 0.55, b = R * 0.36; lam(bx, by, bx + Math.cos(a + o) * b, by + Math.sin(a + o) * b, lw * 0.8); });
+    }
+    G.owk = owk;
+  }
   /** Muñequera de rizo, la de cañón y reloj (ranuras wristL / wristR) en el hueso del ANTEBRAZO, junto a la muñeca: así heredan el
    *  estirón (se alargan y adelgazan con el antebrazo, como el resto del brazo cartoon); en la mano, que recupera su tamaño con la escala
    *  inversa, quedarían flotando y más anchas que la muñeca estirada. Todo por encima de la manopla (tapa el antebrazo hasta ≈ 1 cm
    *  sobre la muñeca). La esfera del reloj mira hacia fuera (sin marca). */
   function wristGeo(G, X, tc, k) {
     var w = k ? X.wristR : X.wristL, s = k ? -1 : 1, y = -FORE + WRIST_Y, r0 = TUBE_ARM + 0.001;
-    if (w === 'muneq') {             // del acento (o lo que se distinga de lo de debajo), los rebordes un punto más oscuros
+    if (XM_WRIST[w]) {               // (adviento) la misma banda de rizo, con UV en la tira del antebrazo que tapa (xmWristRows)
+      var lg = cuffLathe(r0, WRIST_H), LP = lg.attributes.position, LU = lg.attributes.uv;
+      for (var iu = 0; iu < LP.count; iu++) LU.setY(iu, clamp(LP.getY(iu) / WRIST_H + 0.5, 0, 1));   // v por altura (no por punto del perfil)
+      G.owk = 0.6; G.mode = 'strip'; G.rows = xmWristRows(); G.su = COL_FORE[k];
+      G.add(lg, null, 0, y, 0, 0, TUBE_RY[k], 0);
+      G.mode = 'flat'; G.su = SU_ALL;
+    } else if (w === 'muneq') {             // del acento (o lo que se distinga de lo de debajo), los rebordes un punto más oscuros
       var cm = pick(colA(X, tc), wristBg(X, tc, k), tc, 130), cr = mixHex(cm, 0x000000, 0.2);
       G.owk = 0.6; G.vc = function (px, py) { return Math.abs(py) > WRIST_H / 2 - 0.022 ? cr : null; };
       G.add(cuffLathe(r0, WRIST_H), cm, 0, y, 0); G.vc = null;
@@ -1881,12 +2146,12 @@
    *  Ronda 1 de WP5: las franjas se cortan por ANILLOS de la esfera (bandas de latitud enteras, según los anillos de este LOD) y los gajos
    *  por sus meridianos: con un umbral cualquiera en y, en cada cuadrilátero un triángulo caía a cada lado y salían dientes de sierra. */
   function handGeo(G, X, tc, s) {
-    var K = HAND_K, tp = TAPED[X.hands], sk = X.skin, ca = colA(X, tc), mit = X.hands === 'mitones';
+    var K = HAND_K, tp = TAPED[X.hands], sk = X.skin, mitP = X.hands === 'mitonesPunto', ca = mitP ? XM_G : colA(X, tc), mit = X.hands === 'mitones' || mitP;   // (mitP: adviento)
     if (tp === -1) tp = pick(colA(X, tc), sk, tc, 130);   // (WP7: dedos vendados de color: esparadrapo de cA, o lo que se distinga de la piel)
     // (T4: sobre piel clara el esparadrapo blanco se fundía con la mano y solo se veían las rayas grises: ahí va NEGRO, con la raya de
     //  piel entre vuelta y vuelta, como el vendaje de tobillo de playa)
     var lt = lumHex(sk) > 0.62, blk = tp === TAPE && lt; if (blk) tp = 0x26262e;
-    var td = tp ? (tp === STEEL ? STEEL_DK : blk ? 0x5a5a66 : mixHex(tp, INK, lt ? 0.4 : 0.22)) : 0, cad = mixHex(ca, 0x000000, 0.28);
+    var td = tp ? (tp === STEEL ? STEEL_DK : blk ? 0x5a5a66 : mixHex(tp, INK, lt ? 0.4 : 0.22)) : 0, cad = mitP ? XM_R : mixHex(ca, 0x000000, 0.28);
     var gap = tp === STEEL ? td : blk ? sk : lt ? mixHex(sk, INK, 0.5) : sk;
     var hs = sg(12, 5), ws = sg(16, 8), dA = PI / hs, dW = 2 * PI / ws;
     // anillo (0 = muñeca, hs − 1 = punta) del triángulo con centro en y: su centro siempre cae entre los dos anillos de su banda
@@ -1895,12 +2160,14 @@
     if (mit) {
       // (los dedos SALEN del guante: la mitad de la mano es piel y la tela acaba en un dobladillo oscuro. Con el 64 % de tela y una
       // puntita de piel parecía un guante de boxeo)
-      var kTip = Math.round(hs * 0.38), kCuff = Math.round(hs * 0.17), hem = hs >= 8;
+      var kTip = Math.round(hs * 0.38), kCuff = Math.round(hs * 0.17), hem = hs >= 8, zr = hem ? kTip - 2 : kTip - 1;
       G.vc = function (px, py, pz) {
         var r = ring(py);
         if (r >= kTip) return sk;
         if (hem && r === kTip - 1) return cad;   // dobladillo donde salen los dedos
-        if (r < kCuff) return Math.floor((Math.atan2(px, pz) + PI * 2.5) / dW) % 2 ? cad : null;   // puño acanalado (un gajo de cada)
+        if (r < kCuff) { var rib = Math.floor((Math.atan2(px, pz) + PI * 2.5) / dW) % 2; return mitP ? (rib ? 0x9c1c25 : XM_R) : rib ? cad : null; }   // puño acanalado (un gajo de cada)
+        // (adviento, mitones de punto: en la última vuelta verde, el triángulo de arriba de cada casilla blanco = punto en zigzag)
+        if (mitP && r === zr && Math.acos(clamp(py, -1, 1)) / dA - r < 0.5) return XM_W;
         return null;
       };
     } else if (tp) {
@@ -1930,6 +2197,8 @@
     else G.vc = null;
     G.add(capsule(1, 1.4, 2, 8), mit ? ca : tp || sk, 0, -0.06 * K, 0.085 * K, -0.75, 0, 0, 0.034 * K, 0.034 * K, 0.034 * K);
     G.vc = null;
+    // (adviento) copo blanco en relieve en el dorso de los mitones de punto, sobre lo verde (entre el puño y donde salen los dedos)
+    if (mitP && LODR > 0) flakeDecal(G, XM_W, [0, -PALM, 0.004], [0.058 * K, 0.108 * K, 0.094 * K], [s * 0.8, 0.6, 0], [0, 1, 0], 0.024, 0.0052, LODR > 1);
     G.owk = 1;
   }
   // ---------- PIERNAS Y PIES (WP4 del plan del Vestuario): lo que se VE ----------
@@ -2008,6 +2277,7 @@
     if (sock === 'caido') return w0 + 0.92 * (w1 - w0);                          // arrugado, casi hasta la rodilla (ronda 1 de WP7)
     if (sock === 'sandia' || sock === 'calcLlamas') return w1 + 0.02;            // (premios de nivel alto, 24-nov) hasta debajo de la rodilla
     if (sock === 'calcBalones') return w0 + 0.84 * (w1 - w0);                    // a media espinilla, como «media»
+    if (XM_SOCK[sock]) return w1 + 0.02;                                         // (adviento) hasta debajo de la rodilla
     return 0;
   }
   // un detalle de color c sobre el color bg: el pedido si se distingue; si no, el base del equipo y, si tampoco, oscuro o blanco
@@ -2126,7 +2396,15 @@
     // rodilla: bola = RODILLERA (padHex); en la playa, la rodilla desnuda (piel); altas: algo mayor
     var hi = !!KNEE_HI[X.knees], sr = TUBE_LEG * 0.96, yA = -SHIN;
     if (X.knees === 'rodiPulpo' && LODR === 2) G.vc = pulpoDots;   // ventosas por delante
-    G.add(sph(BALL_KN, 16, 12), kneeHex(X, tc, k), 0, 0, 0.004, 0, 0, 0, hi ? 1.08 * 1.12 : 1.08, hi ? 1.1 : 1, hi ? 1.04 * 1.12 : 1.04);
+    if (X.knees === 'rodiCaramelo') {   // (adviento) bola con UV en las filas que tapa ella misma (xmKneeRows); la derecha, girada: delante en las dos igual
+      var kb = sph(BALL_KN, 16, 12); if (k) kb.rotateY(PI);
+      G.mode = 'strip'; G.rows = xmKneeRows(); G.su = COL_SHN[k]; G.add(kb, null, 0, 0, 0.004, 0, 0, 0, 1.08, 1, 1.04); G.mode = 'flat'; G.su = SU_ALL;
+    } else if (X.knees === 'rodiCopos') {   // (adviento) bola azul con un copo en relieve delante y otro más chico detrás (en el partido se ve de espaldas)
+      var KR = [BALL_KN * 1.08, BALL_KN, BALL_KN * 1.04];
+      G.add(sph(BALL_KN, 16, 12), XM_B, 0, 0, 0.004, 0, 0, 0, KR[0], KR[1], KR[2]);
+      flakeDecal(G, XM_W, [0, 0, 0.004], KR, [0, -0.05, 1], [0, 1, 0], 0.042, 0.0085, LODR > 0);
+      flakeDecal(G, XM_W, [0, 0, 0.004], KR, [0, -0.1, -1], [0, 1, 0], 0.03, 0.0075, false);
+    } else G.add(sph(BALL_KN, 16, 12), kneeHex(X, tc, k), 0, 0, 0.004, 0, 0, 0, hi ? 1.08 * 1.12 : 1.08, hi ? 1.1 : 1, hi ? 1.04 * 1.12 : 1.04);
     G.vc = null;
     G.mode = 'strip'; G.rows = SHN_R; G.su = COL_SHN[k]; G.add(tube(sr, SHIN), null, 0, -SHIN / 2, 0, 0, TUBE_RY[k], 0); G.mode = 'flat'; G.su = SU_ALL;
     if (hi) { G.owk = 0.5; G.add(cyl(sr + 0.0035, sr + 0.0035, 0.01, 14, true), padRim(X, tc), 0, -kneeR(X) - padDnH(X) + 0.004, 0); G.owk = 1; }   // borde de abajo de la funda
@@ -2300,7 +2578,7 @@
    *  Medalla: 188 / 120 / 112 triángulos (cinta de 16 tramos y disco de 12 lados: ≤ 120 en LOD1, el presupuesto del plan). */
   function neckGeo(G, X, tc) {
     if (!X.neck) return;
-    var hi = X.beach ? isLicra(X) : X.under === 'termica';   // con el cuello alto, por fuera de él
+    var hi = X.beach ? isLicra(X) : isTerm(X.under);   // con el cuello alto, por fuera de él
     var F = neckFrame(hi ? 0.02 : 0.012, -0.07, 0.03), t = F.t, cy = F.cy, cz = F.cz, ax = F.ax, az = F.az, co = F.co, cA0 = colA(X, tc), i, ph;
     function ringPt(p) { return [ax * Math.sin(p), cy - Math.sin(t) * az * Math.cos(p), cz + Math.cos(t) * az * Math.cos(p)]; }
     if (X.neck === 'medalla') {
@@ -4041,7 +4319,7 @@
     S.push(function () { on(r.head); headGeo(G, X, tc, r, hs.H); });
     S.push(function () {
       eyesGeo(G, X, tc); faceGeo(G, r, X, tc, on);
-      if (bch ? isLicra(X) : X.under === 'termica') collarGeo(on(r.chest), X, tc);   // cuello alto de la camiseta interior
+      if (bch ? isLicra(X) : isTerm(X.under)) collarGeo(on(r.chest), X, tc);   // cuello alto de la camiseta interior
       if (X.neck) neckGeo(on(r.chest), X, tc);
     });
     [0, 1].forEach(function (k) {

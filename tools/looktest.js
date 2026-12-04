@@ -73,7 +73,7 @@ check(C.every(x => Array.isArray(x.unlock) && x.unlock.length && x.unlock.every(
 check(C.every(x => Array.isArray(x.tris) && x.tris.length === 3 && x.tris[0] <= x.tris[1] && x.tris[1] <= x.tris[2]), 'tris [LOD0, LOD1, LOD2] crecientes');
 check(C.every(x => typeof x.geo === 'boolean' && typeof x.hint === 'string' && x.name && !/·|1\.er|2\.º/.test(x.name + x.hint)), 'geo booleano, hint y nombres sin «·»');
 check(C.filter(x => x.tris[2] > 0).every(x => x.geo), 'lo que suma triángulos cambia la malla (geo)');
-check(C.filter(x => ['paint', 'marks', 'beard', 'band', 'legs', 'socks'].includes(x.slot) && ['mallaLarga', 'mallaUnLado', 'malla34'].indexOf(x.id) < 0).every(x => !x.geo), 'pintura, marcas, barba, brazalete, malla corta y calcetines solo van en el atlas (las mallas que tapan la rodilla, no: su bola va en cB)');
+check(C.filter(x => ['paint', 'marks', 'beard', 'band', 'legs', 'socks'].includes(x.slot) && ['mallaLarga', 'mallaUnLado', 'malla34', 'mallaNavidad'].indexOf(x.id) < 0).every(x => !x.geo), 'pintura, marcas, barba, brazalete, malla corta y calcetines solo van en el atlas (las mallas que tapan la rodilla, no: su bola va en cB)');
 check(['licra', 'mallaLarga'].every(id => L.item(id).geo && L.item(id).vc === 'B'), 'licra y malla larga cambian la malla (bola del hombro / de la rodilla en cB, color por vértice)');
 check(C.every(x => Object.isFrozen(x)), 'objetos del catálogo congelados');
 
@@ -84,9 +84,9 @@ const SPEC = {
   head: 'cinta cintaRizo bandana gorra gorraAtras visera pescador corona gorraMTC' + ' diadema pinzas gorroPompon pescadorCuadros viseraGafas' + ' gorroNavidad', ears: 'pendientes' + ' pendientesBola',   // (gorraMTC: online, fase 3; + los de WP7; los pendientes, en su ranura)
   eyes: 'frente pasta oscuras deporte espejo gafasRedondas aviador gafasVentisca' + ' gafasEstrella gafas2027', paint: 'zinc rayas rayasEq estrella pinturaEquipo rayoOjo balonCara manchaTinta' + ' copoCara rayasCaramelo', marks: 'pecas tirita tiraNasal tiritaNariz' + ' narizReno', beard: 'bigote perilla tresDias barba bigote70',   // (barba: 1.16, WP3; WP7)
  
-  neck: 'medalla conchas bandanaCuello silbato cadenaPlata', under: 'termica licra licraCorta', band: 'capitan', legs: 'malla mallaLarga mallaUnLado malla34',
-  armL: 'manguito manguitoRayas manguitoCuadros manguitoLlamas manguitoRayos manguitoOro kinesio manguitoMazo manguitoMedio manguitoBajo manguitoBicolor manguitoFundido manguitoEstrella manguitoNumero manguitoOlas manguitoTinta manguitoRed manguitoHolo', elbows: 'coderas',
-  wristL: 'muneq reloj munhCanon cintaMuneca muneqDoble', hands: 'dedos mitones dedosMuro dedosColor', knees: 'cortas altas bajadas rodiPulpo rodillerasColor rodilleraUna', socks: 'tobilleros media altos altosRayas desparejados compresion lunares caido sandia calcBalones calcLlamas',
+  neck: 'medalla conchas bandanaCuello silbato cadenaPlata', under: 'termica licra licraCorta' + ' termicaNavidad', band: 'capitan', legs: 'malla mallaLarga mallaUnLado malla34' + ' mallaNavidad',   // (+ adviento, prendas de dibujo)
+  armL: 'manguito manguitoRayas manguitoCuadros manguitoLlamas manguitoRayos manguitoOro kinesio manguitoMazo manguitoMedio manguitoBajo manguitoBicolor manguitoFundido manguitoEstrella manguitoNumero manguitoOlas manguitoTinta manguitoRed manguitoHolo' + ' manguitoRenos manguitoLuces', elbows: 'coderas',
+  wristL: 'muneq reloj munhCanon cintaMuneca muneqDoble' + ' muneqCaramelo muneqCopo', hands: 'dedos mitones dedosMuro dedosColor' + ' mitonesPunto', knees: 'cortas altas bajadas rodiPulpo rodillerasColor rodilleraUna' + ' rodiCaramelo rodiCopos', socks: 'tobilleros media altos altosRayas desparejados compresion lunares caido sandia calcBalones calcLlamas' + ' calcCopos calcFeo calcSuerte',
   ankle: 'blanca tela pulseraTob escarpines tobiPulpo escarpinesNeo vendajeTob cuentasTob', shoes: 'clasicas negras neon doradas botinAlto suelaGorda bicolor retro',
   hairTint: 'tAzul tRosa tVerde tMorado tTurquesa tDorado tRojo tNaranja tLila tMenta tPlata tEquipo tLima tNoche', color: 'dorado',
   hairFx: 'raiz puntas mechas flequilloFx mitad arcoiris' + ' mechasEspumillon puntasNieve peloNavidad'   // (+ calendario de adviento)
@@ -99,8 +99,8 @@ check(L.STYLES.length === 32 && L.TINTS.length === 14 && L.SKINS.length === 14 &
 check(L.STYLES.filter(id => L.isStart(id)).length === 9 + 18, '18 de los 22 peinados nuevos son de inicio (27 de 32)');
 // sede (§1.4.1)
 const ONLY_Y = ('gorra gorraAtras visera pescador frente oscuras espejo zinc conchas licra mitones tela pulseraTob escarpines tobiPulpo' +
-  ' pescadorCuadros viseraGafas aviador gafasVentisca licraCorta escarpinesNeo vendajeTob cuentasTob').split(' ');   // (+ WP7)
-const ONLY_P = ['termica', 'bajadas', 'blanca', 'rodiPulpo', 'cortas', 'altas', 'coderas', 'gorroPompon', 'rodillerasColor', 'rodilleraUna'].concat(SPEC.armL.split(' ').filter(x => x !== 'kinesio')).concat(SPEC.socks.split(' '), SPEC.shoes.split(' '));
+  ' pescadorCuadros viseraGafas aviador gafasVentisca licraCorta escarpinesNeo vendajeTob cuentasTob' + ' mitonesPunto').split(' ');   // (+ WP7; + adviento)
+const ONLY_P = ['termica', 'bajadas', 'blanca', 'rodiPulpo', 'cortas', 'altas', 'coderas', 'gorroPompon', 'rodillerasColor', 'rodilleraUna', 'termicaNavidad', 'rodiCaramelo', 'rodiCopos'].concat(SPEC.armL.split(' ').filter(x => x !== 'kinesio')).concat(SPEC.socks.split(' '), SPEC.shoes.split(' '));
 check(C.filter(x => x.venue === 'Y').map(x => x.id).sort().join() === ONLY_Y.slice().sort().join(), 'solo en playa: la lista de §1.4');
 check(C.filter(x => x.venue === 'P').map(x => x.id).sort().join() === ONLY_P.slice().sort().join(), 'solo en pista: la lista de §1.4');
 // CLASH

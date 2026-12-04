@@ -302,6 +302,21 @@
     { id: 'rayasCaramelo', name: 'Rayas de caramelo bajo los ojos', slot: 'paint', rarity: 2, unlock: [{ adviento: 26 }], g: 'f', pl: 1, hint: 'Del calendario de adviento.' },
     { id: 'peloNavidad', name: 'Pelo mitad abeto, mitad rojo', slot: 'hairFx', rarity: 2, unlock: [{ adviento: 30 }], g: 'm', hint: 'Del calendario de adviento. Media cabeza verde abeto y media roja' },
     { id: 'gafas2027', name: 'Gafas «2027» de Nochevieja', slot: 'eyes', rarity: 3, unlock: [{ adviento: 31 }], vc: 'G', g: 'f', pl: 1, hint: 'Del calendario de adviento. Para despedir el año', tris: [80, 200, 200] },
+    // CALENDARIO DE ADVIENTO (dic-2026, js/adviento.js): prendas de dibujo de colores fijos (no usan fichas de color: ni vc ni pc).
+    // Muñequeras y rodilleras: la misma pieza que muneq / la bola de la rodilla (la de copos, con copos en relieve delante y detrás: sus tris);
+    // malla: tris [0, 0, 0] para que cuente como malla (la bola de la rodilla sin rodillera va de su rojo, como mallaLarga en cB)
+    { id: 'calcCopos', name: 'Calcetines de copos', slot: 'socks', venue: 'P', rarity: 2, unlock: [{ adviento: 1 }], geo: false, g: 'm', pl: 1, hint: 'Del calendario de adviento.' },
+    { id: 'muneqCaramelo', name: 'Muñequera de bastón de caramelo', slot: 'wrist', rarity: 2, unlock: [{ adviento: 3 }], g: 'f', tris: [80, 100, 160], hint: 'Del calendario de adviento.' },
+    { id: 'manguitoRenos', name: 'Manguito de jersey de renos', slot: 'arm', venue: 'P', rarity: 2, unlock: [{ adviento: 5 }], g: 'm', hint: 'Del calendario de adviento.' },
+    { id: 'rodiCaramelo', name: 'Rodilleras de bastón de caramelo', slot: 'knees', venue: 'P', rarity: 2, unlock: [{ adviento: 7 }], g: 'f', pl: 1, hint: 'Del calendario de adviento.' },
+    { id: 'mallaNavidad', name: 'Malla de rayas rojas y blancas', slot: 'legs', rarity: 2, unlock: [{ adviento: 12 }], g: 'f', tris: [0, 0, 0], hint: 'Del calendario de adviento.' },
+    { id: 'mitonesPunto', name: 'Mitones de punto', slot: 'hands', venue: 'Y', rarity: 2, unlock: [{ adviento: 13 }], g: 'm', pl: 1, tris: [0, 24, 72], hint: 'Del calendario de adviento.' },
+    { id: 'calcFeo', name: 'Calcetines de jersey feo', slot: 'socks', venue: 'P', rarity: 2, unlock: [{ adviento: 14 }], geo: false, g: 'm', pl: 1, hint: 'Del calendario de adviento.' },
+    { id: 'manguitoLuces', name: 'Manguito de luces de Navidad', slot: 'arm', venue: 'P', rarity: 2, unlock: [{ adviento: 19 }], g: 'm', hint: 'Del calendario de adviento.' },
+    { id: 'calcSuerte', name: 'Calcetines de la suerte', slot: 'socks', venue: 'P', rarity: 2, unlock: [{ adviento: 22 }], geo: false, g: 'm', pl: 1, hint: 'Del calendario de adviento.' },
+    { id: 'termicaNavidad', name: 'Térmica de jersey navideño', slot: 'under', venue: 'P', rarity: 2, unlock: [{ adviento: 23 }], g: 'f', tris: [22, 32, 48], hint: 'Del calendario de adviento.' },
+    { id: 'muneqCopo', name: 'Muñequera de copo', slot: 'wrist', rarity: 2, unlock: [{ adviento: 27 }], g: 'f', tris: [80, 100, 160], hint: 'Del calendario de adviento.' },
+    { id: 'rodiCopos', name: 'Rodilleras de copos', slot: 'knees', venue: 'P', rarity: 2, unlock: [{ adviento: 29 }], g: 'f', pl: 1, tris: [48, 96, 96], hint: 'Del calendario de adviento.' },
     // objetos de jefe (S3-C3 §2.1): solo de la Carrera, por la primera victoria contra un jefe de ese estilo. Son variantes de
     // piezas que ya existen: «as» = la pieza que dibuja doll.js mientras no sepa dibujar la variante (resolve la sustituye)
     { id: 'munhCanon', name: 'Muñequera de cañón', slot: 'wrist', rarity: 2, unlock: [boss('saque')], as: 'muneq', vc: 'A', g: 'f', tris: [80, 100, 160] },
