@@ -69,7 +69,7 @@ const CAM = {
 // ranuras: dónde se encuadra el primer plano y si se exige verlo en el partido (de espaldas)
 const SLOT_REGION = { style: 'head', hairTint: 'head', hairFx: 'head', head: 'head', ears: 'head', eyes: 'head', paint: 'head', marks: 'head', beard: 'head', neck: 'bust',
   under: 'torso', band: 'torsoL', armL: 'torsoL', armR: 'torsoR', elbows: 'torso', wristL: 'torsoL', wristR: 'torsoR', hands: 'torso',
-  legs: 'legs', knees: 'legs', socks: 'legs', ankle: 'feet', shoes: 'feet' };
+  legs: 'legs', knees: 'legs', socks: 'legs', ankle: 'feet', shoes: 'feet', back: 'torso' };
 // (WP5, ronda 1) Las ranuras de UN brazo (brazalete, brazo y muñeca izquierdos o derechos) se miden en la MITAD del torso de ese
 // brazo (torsoL / torsoR: misma cámara que torso, la caja solo de ese lado): su caja de ranura es ese lado. Con la caja del torso entero
 // un objeto de un solo brazo contaba contra los dos (la muñequera, el reloj o el brazalete se quedaban en 1,2 % y se veían bien).

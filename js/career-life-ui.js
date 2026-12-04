@@ -293,7 +293,7 @@
   // nombre corto de cada ranura (las filas del Vestuario, ui.js), para la ayuda de cada objeto de la tienda
   var SLOT_N = { style: 'Peinado', hairTint: 'Color de pelo', hairFx: 'Efecto de pelo', head: 'Gorro', eyes: 'Gafas', ears: 'Pendientes', paint: 'Pintura', marks: 'Marcas', beard: 'Barba', neck: 'Cuello',
     under: 'Interior', band: 'Brazalete', armL: 'Manguito', armR: 'Manguito', elbows: 'Coderas', wristL: 'Muñeca', wristR: 'Muñeca', hands: 'Manos',
-    legs: 'Mallas', knees: 'Rodilleras', socks: 'Calcetines', ankle: 'Tobillera', shoes: 'Zapatillas', color: 'Color' };
+    legs: 'Mallas', knees: 'Rodilleras', socks: 'Calcetines', ankle: 'Tobillera', shoes: 'Zapatillas', back: 'Espalda', color: 'Color' };
   /** Rareza 0-3 como «Rareza n/4». */
   function starsHTML(r) {
     var n = Math.max(0, Math.min(3, r | 0)) + 1;

@@ -56,7 +56,7 @@ check(!/localStorage\.(get|set|remove)Item/.test(SRC.replace(/try \{[^}]*localSt
 const API = ['item', 'name', 'stars', 'lockText', 'defaults', 'sane', 'fix', 'ok', 'resolve', 'geoSig', 'atlasSig', 'sig', 'fromSeed', 'random',
   'load', 'fit', 'setFit', 'owned', 'grant', 'wearable', 'unseen', 'markSeen', 'checkGlobal', 'matchLooks', 'mergeRaw'];
 check(API.every(k => typeof L[k] === 'function') && L.V === 1, 'API completa de §3 (' + API.length + ' funciones) y V = 1');
-check(eq(L.SLOTS, ['head', 'eyes', 'paint', 'marks', 'beard', 'neck', 'under', 'band', 'armL', 'armR', 'elbows', 'wristL', 'wristR', 'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears']), 'SLOTS en el orden de §3 (+ ears al final: WP7 ronda 1)');
+check(eq(L.SLOTS, ['head', 'eyes', 'paint', 'marks', 'beard', 'neck', 'under', 'band', 'armL', 'armR', 'elbows', 'wristL', 'wristR', 'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears', 'back']), 'SLOTS en el orden de §3 (+ ears al final: WP7 ronda 1; + back, la espalda del adviento)');
 
 // --- catálogo
 const C = L.CATALOG, IDRE = /^[a-z][a-zA-Z0-9]{1,15}$/;
@@ -81,13 +81,13 @@ check(C.every(x => Object.isFrozen(x)), 'objetos del catálogo congelados');
 const SPEC = {
   style: 'tupe coleta afro flequillo rapado mono trenzas dosmonos coletas cresta' +   // + los 22 de 1.16 (WP2 del plan del Vestuario)
     ' alCero degradado cepillo undercut crop pinchos rizosCortos afroCorto frohawk raices twists rastas despeinado cortina melenita mullet ondas melena semirrecogido coletaBaja trenza monoBajo',
-  head: 'cinta cintaRizo bandana gorra gorraAtras visera pescador corona gorraMTC' + ' diadema pinzas gorroPompon pescadorCuadros viseraGafas' + ' gorroNavidad', ears: 'pendientes' + ' pendientesBola',   // (gorraMTC: online, fase 3; + los de WP7; los pendientes, en su ranura)
+  head: 'cinta cintaRizo bandana gorra gorraAtras visera pescador corona gorraMTC' + ' diadema pinzas gorroPompon pescadorCuadros viseraGafas' + ' gorroNavidad' + ' orejeras cuernosReno gorroElfo coronaAcebo', ears: 'pendientes' + ' pendientesBola', back: 'monigote',   // (gorraMTC: online, fase 3; + los de WP7; los pendientes, en su ranura)
   eyes: 'frente pasta oscuras deporte espejo gafasRedondas aviador gafasVentisca' + ' gafasEstrella gafas2027', paint: 'zinc rayas rayasEq estrella pinturaEquipo rayoOjo balonCara manchaTinta' + ' copoCara rayasCaramelo', marks: 'pecas tirita tiraNasal tiritaNariz' + ' narizReno', beard: 'bigote perilla tresDias barba bigote70',   // (barba: 1.16, WP3; WP7)
  
-  neck: 'medalla conchas bandanaCuello silbato cadenaPlata', under: 'termica licra licraCorta' + ' termicaNavidad', band: 'capitan', legs: 'malla mallaLarga mallaUnLado malla34' + ' mallaNavidad',   // (+ adviento, prendas de dibujo)
+  neck: 'medalla conchas bandanaCuello silbato cadenaPlata' + ' bufandaPunto collarLuces', under: 'termica licra licraCorta' + ' termicaNavidad', band: 'capitan', legs: 'malla mallaLarga mallaUnLado malla34' + ' mallaNavidad',   // (+ adviento, prendas de dibujo)
   armL: 'manguito manguitoRayas manguitoCuadros manguitoLlamas manguitoRayos manguitoOro kinesio manguitoMazo manguitoMedio manguitoBajo manguitoBicolor manguitoFundido manguitoEstrella manguitoNumero manguitoOlas manguitoTinta manguitoRed manguitoHolo' + ' manguitoRenos manguitoLuces', elbows: 'coderas',
   wristL: 'muneq reloj munhCanon cintaMuneca muneqDoble' + ' muneqCaramelo muneqCopo', hands: 'dedos mitones dedosMuro dedosColor' + ' mitonesPunto', knees: 'cortas altas bajadas rodiPulpo rodillerasColor rodilleraUna' + ' rodiCaramelo rodiCopos', socks: 'tobilleros media altos altosRayas desparejados compresion lunares caido sandia calcBalones calcLlamas' + ' calcCopos calcFeo calcSuerte',
-  ankle: 'blanca tela pulseraTob escarpines tobiPulpo escarpinesNeo vendajeTob cuentasTob', shoes: 'clasicas negras neon doradas botinAlto suelaGorda bicolor retro',
+  ankle: 'blanca tela pulseraTob escarpines tobiPulpo escarpinesNeo vendajeTob cuentasTob tobiCascabeles', shoes: 'clasicas negras neon doradas botinAlto suelaGorda bicolor retro zapasElfo zapasRegalo',
   hairTint: 'tAzul tRosa tVerde tMorado tTurquesa tDorado tRojo tNaranja tLila tMenta tPlata tEquipo tLima tNoche', color: 'dorado',
   hairFx: 'raiz puntas mechas flequilloFx mitad arcoiris' + ' mechasEspumillon puntasNieve peloNavidad'   // (+ calendario de adviento)
 };
@@ -137,7 +137,7 @@ const TC = { base: 0x1144aa, accent: 0xffcc00, dark: 0x0a1a33, shorts: 0x111111,
 {
   const f = L.defaults(0); f.colors = { acc: 'eq', acc2: 'ac', sock: 'os', shoe: 'rojo', glass: 'bl' }; f.hair = 'tAzul';
   const R = L.resolve(f, 'hall', TC);
-  const KEYS = 'skin hair hair2 brow hairFx style acc eyes paint marks beard neck under band armL armR elbows wristL wristR hands legs knees socks ankle shoes ears cA cB cSock cShoe cGlass cPad'.split(' ');   // (ears: WP7 ronda 1)
+  const KEYS = 'skin hair hair2 brow hairFx style acc eyes paint marks beard neck under band armL armR elbows wristL wristR hands legs knees socks ankle shoes ears back cA cB cSock cShoe cGlass cPad'.split(' ');   // (ears: WP7 ronda 1)
   check(Object.isFrozen(R) && eq(Object.keys(R).sort(), KEYS.slice().sort()) && !('h' in R), 'resolve: L congelado, con los campos de §2.2 y sin h');
   check(R.cA === TC.base && R.cB === TC.accent && R.cSock === TC.dark && R.cShoe === 0xe0383e && R.cGlass === 0xf4f4f4 && R.hair === 0x3a6cf0, 'resolve: fichas eq/ac/os, paleta, blanco y tinte a hex');
   const R0 = L.resolve(L.defaults(0), 'beach');
@@ -370,7 +370,7 @@ fixed(F({ beach: { shoes: 'clasicas', socks: 'media', under: 'termica' } }), 'be
   check(L.stars('corona') === 'de lujo' && L.stars('pasta') === 'de mercadillo' && L.rarityLabel('espejo') === 'Rareza: 3 de 4', 'rareza en palabras y aria-label');
   check(L.choices('head', 'hall')[0] === '' && !L.choices('head', 'hall').includes('gorra') && L.choices('head', 'beach').includes('gorra') && L.choices('shoes', 'beach').length === 1 && L.choices('acc').length === 6 + 10 && L.choices('hair').length === 35 && L.choices('skin').length === 14 &&
     L.choices('hair').filter(v => typeof v === 'number').every((v, i, a) => !i || lumT(a[i - 1]) <= lumT(v)) && L.choices('hairFx')[0] === '' && L.choices('hairFx').length === 7 + C.filter(x => x.slot === 'hairFx' && x.unlock.some(u => u.adviento)).length, 'choices: filas de la UI por sede (lo que no vale en esa sede no sale); el pelo natural de oscuro a claro; efectos de pelo');
-  check(L.HIDE_HAIR.join() === 'gorra,gorraAtras,pescador,gorraMTC,bandana,gorroPompon,pescadorCuadros,gorroNavidad', 'HIDE_HAIR: gorra, gorra al revés, pescador, la gorra «MTC» del online, el pañuelo (1.16, WP3), el gorro de lana y el pescador de cuadros (WP7) y el gorro de Papá Noel (evento de Navidad)');
+  check(L.HIDE_HAIR.join() === 'gorra,gorraAtras,pescador,gorraMTC,bandana,gorroPompon,pescadorCuadros,gorroNavidad,gorroElfo', 'HIDE_HAIR: gorra, gorra al revés, pescador, la gorra «MTC» del online, el pañuelo (1.16, WP3), el gorro de lana y el pescador de cuadros (WP7), el gorro de Papá Noel y el de elfo del adviento (evento de Navidad)');
 }
 // pendientes (WP7 ronda 1): ranura propia 'ears'; un guardado con los pendientes en 'head' pasa a 'ears' y se pueden llevar con gorro
 {
