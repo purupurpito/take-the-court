@@ -139,13 +139,14 @@
       semirrecogido: 'A', twists: 'A', rastas: 'A', raices: 'A' },
     // (1.18, WP7: objetos nuevos que se leen de espaldas y de lejos; los de cada ranura van al final)
     head: { cinta: 'A', cintaRizo: 'A', bandana: 'A', gorra: 'Y', gorraAtras: 'Y', visera: 'Y', pescador: 'Y', corona: 'A', gorraMTC: 'A',
-      diadema: 'A', pinzas: 'A', gorroPompon: 'P', pescadorCuadros: 'Y', viseraGafas: 'Y', gorroNavidad: 'A' },   // (gorroNavidad: evento de Navidad, js/navidad.js)
+      diadema: 'A', pinzas: 'A', gorroPompon: 'P', pescadorCuadros: 'Y', viseraGafas: 'Y', gorroNavidad: 'A',   // (gorroNavidad: evento de Navidad, js/navidad.js)
+      orejeras: 'A', cuernosReno: 'A', gorroElfo: 'A', coronaAcebo: 'A' },   // (calendario de adviento, piezas: colores fijos, sin fichas)
     ears: { pendientes: 'A' },   // (WP7 ronda 1: ranura propia; antes iban en head y no cabían con ningún gorro)
     eyes: { frente: 'Y', pasta: 'A', oscuras: 'Y', deporte: 'A', espejo: 'Y', gafasRedondas: 'A', aviador: 'Y', gafasVentisca: 'Y' },
     paint: { zinc: 'Y', rayas: 'A', rayasEq: 'A', estrella: 'A', pinturaEquipo: 'A', rayoOjo: 'A', balonCara: 'A', manchaTinta: 'A' },
     marks: { pecas: 'A', tirita: 'A', tiraNasal: 'A', tiritaNariz: 'A' },
     beard: { bigote: 'A', perilla: 'A', tresDias: 'A', barba: 'A', bigote70: 'A' },   // (barba: 1.18, WP3)
-    neck: { medalla: 'A', conchas: 'Y', bandanaCuello: 'A', silbato: 'A', cadenaPlata: 'A' },
+    neck: { medalla: 'A', conchas: 'Y', bandanaCuello: 'A', silbato: 'A', cadenaPlata: 'A', bufandaPunto: 'A', collarLuces: 'A' },   // (las dos últimas: adviento)
     under: { termica: 'P', licra: 'Y', licraCorta: 'Y' },
     band: { capitan: 'A' },
     armL: ARMS, armR: ARMS,
@@ -155,21 +156,24 @@
     legs: { malla: 'A', mallaLarga: 'A', mallaUnLado: 'A', malla34: 'A' },
     knees: { cortas: 'P', altas: 'P', bajadas: 'P', rodiPulpo: 'P', rodillerasColor: 'P', rodilleraUna: 'P' },
     socks: { tobilleros: 'P', media: 'P', altos: 'P', altosRayas: 'P', desparejados: 'P', compresion: 'P', lunares: 'P', caido: 'P', sandia: 'P', calcBalones: 'P', calcLlamas: 'P' },
-    ankle: { blanca: 'P', tela: 'Y', pulseraTob: 'Y', escarpines: 'Y', tobiPulpo: 'Y', escarpinesNeo: 'Y', vendajeTob: 'Y', cuentasTob: 'Y' },
-    shoes: { clasicas: 'P', negras: 'P', neon: 'P', doradas: 'P', botinAlto: 'P', suelaGorda: 'P', bicolor: 'P', retro: 'P' },
+    ankle: { blanca: 'P', tela: 'Y', pulseraTob: 'Y', escarpines: 'Y', tobiPulpo: 'Y', escarpinesNeo: 'Y', vendajeTob: 'Y', cuentasTob: 'Y', tobiCascabeles: 'A' },   // (tobiCascabeles: adviento, en las dos sedes)
+    shoes: { clasicas: 'P', negras: 'P', neon: 'P', doradas: 'P', botinAlto: 'P', suelaGorda: 'P', bicolor: 'P', retro: 'P', zapasElfo: 'P', zapasRegalo: 'P' },   // (las dos últimas: adviento)
+    back: { monigote: 'A' },   // (adviento, día 28: ranura propia ESPALDA, al final de LOOK_SLOTS; pegado en la espalda de la camiseta)
     hairFx: { raiz: 'A', puntas: 'A', mechas: 'A', flequilloFx: 'A', mitad: 'A', arcoiris: 'A' }   // efectos de pelo (fit.hairFx con fit.hair2, 1.18): por color de vértice
   };
   var LOOK_SLOTS = ['head', 'eyes', 'paint', 'marks', 'beard', 'neck', 'under', 'band', 'armL', 'armR', 'elbows', 'wristL', 'wristR',
-    'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears'];
+    'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears', 'back'];
   var VENUE_STRICT = { under: 1, socks: 1, ankle: 1, shoes: 1 };
   // lo que lleva cada sede cuando el campo no llega (L viejas {skin, hair, style, acc} y NPC): exactamente lo de hoy
   var SLOT_DEF = { hall: { knees: 'cortas', socks: 'media', ankle: 'blanca', shoes: 'clasicas' }, beach: { paint: 'zinc', ankle: 'tela' } };
   // gorros de copa (clases CAP, CAPB y BUCKET de HAT_CLASS): el pelo solo asoma por debajo del borde; lo que cuelga sale por la abertura
   // o bajo el ala (1.18: ya no se prohíbe ningún peinado; HAIR_UNDER_CAP dice cuáles asoman enteros)
   var EAR_HAIR = { melena: 1, ondas: 1, melenita: 1, semirrecogido: 1 };   // peinados que tapan la oreja (los pendientes no se pintan)
-  var HIDE_HAIR = { gorra: 1, gorraAtras: 1, pescador: 1, gorraMTC: 1, bandana: 1, gorroPompon: 1, pescadorCuadros: 1, gorroNavidad: 1 };
+  var HIDE_HAIR = { gorra: 1, gorraAtras: 1, pescador: 1, gorraMTC: 1, bandana: 1, gorroPompon: 1, pescadorCuadros: 1, gorroNavidad: 1, gorroElfo: 1 };
   // gorros que llevan cB por vértice (1.18, WP3: tira de la gorra, franja de la cinta y de la visera, cinta del pescador; la TTC (gorraMTC) lleva
   // el color de sus letras. WP7: pompón del gorro de lana si se elige cB, damero del pescador de cuadros y franja de la visera con gafas)
+  // gorros de colores FIJOS (no usan cA: fuera de la firma de la malla). Navidad y calendario de adviento
+  var HEAD_FIX = { gorroNavidad: 1, orejeras: 1, cuernosReno: 1, gorroElfo: 1, coronaAcebo: 1 };
   var HEAD_B = { gorra: 1, gorraAtras: 1, pescador: 1, visera: 1, cinta: 1, gorroPompon: 1, pescadorCuadros: 1, viseraGafas: 1 };
   var GOLD = 0xf2c14e, GOLD_HI = 0xfff1b0, GOLD_OC = 0xbe8e31, NEUTRAL_DK = 0x22222a, TAPE = 0xf4f2ea;
   // oro del manguito dorado (ronda 1 de WP5): más saturado y con más contraste que GOLD, que con las luces del pabellón se quedaba en
@@ -258,8 +262,8 @@
   function armSig(a) { return a === 'kinesio' ? '' : a; }
   function geoSig(L, tc, bch) {
     var X = normLook(L, bch), p = [bch ? 'Y' : 'P', X.skin, X.hair, X.hair2, X.hairFx, X.style, X.head, X.eyes, X.neck, X.under, armSig(X.armL),
-      armSig(X.armR), X.elbows, X.wristL, X.wristR, X.hands, kneeTights(X) ? X.legs : '', X.knees, X.ankle, X.shoes, X.ears];
-    var uA = !!((X.head && X.head !== 'gorroNavidad') || X.eyes === 'deporte' || X.eyes === 'oscuras' || X.eyes === 'espejo' || X.eyes === 'gafasVentisca' || TIES[X.style] || armVc(X.armL) || armVc(X.armR) || X.elbows || X.wristL || X.wristR ||
+      armSig(X.armR), X.elbows, X.wristL, X.wristR, X.hands, kneeTights(X) ? X.legs : '', X.knees, X.ankle, X.shoes, X.ears, X.back];
+    var uA = !!((X.head && !HEAD_FIX[X.head]) || X.eyes === 'deporte' || X.eyes === 'oscuras' || X.eyes === 'espejo' || X.eyes === 'gafasVentisca' || TIES[X.style] || armVc(X.armL) || armVc(X.armR) || X.elbows || X.wristL || X.wristR ||
       X.hands === 'mitones' || X.hands === 'dedosColor' || NECK_A[X.neck] || X.knees === 'rodillerasColor' ||
       (bch && (X.ankle === 'tela' || X.ankle === 'pulseraTob' || X.ankle === 'tobiPulpo' || X.ankle === 'escarpinesNeo' || X.ankle === 'cuentasTob')));
     // (malla larga: la bola de la rodilla sin rodillera va en cB y, con rodillera automática, su color depende de cB por el contraste)
@@ -1717,6 +1721,56 @@
     t = clamp((y - P[i - 1][1]) / (P[i][1] - P[i - 1][1]), 0, 1); rr = lerp(P[i - 1][0], P[i][0], t) * lerp(TORSO_W, 1, clamp((y + 0.13) / 0.7, 0, 1));
     return [rr, rr * 0.86];
   }
+  /** ESPALDA (ranura back; adviento, día 28): MONIGOTE de papel blanco recortado, pegado con celo en la espalda de la camiseta (la broma
+   *  del Día de los Inocentes). Hueso de la pelvis con la piel a dos huesos del tronco (torsoGeo): sigue a la camiseta al doblarse.
+   *  Cada trozo (cabeza, cuerpo, brazos en alto, piernas) es una pieza plana apoyada en el tronco en su sitio (torsoR) con un filo
+   *  oscuro detrás (sobre la camiseta blanca se lee igual), cara de tinta y dos tiras de celo. Sin contorno de tinta. ≈ 80 / 70 / 50. */
+  function backGeo(G, r, X) {
+    // (debajo del dorsal, que se siga leyendo el número: del bajo de la camiseta al pie del número)
+    var tk = TORSO_K, x0 = 0, y0 = 0.22 * tk, tilt = 0.12, PAPER = 0xf6f3ec, EDGE = 0x2e2e38, INKD = 0x23202c, CELO = 0xd8cfa8;
+    function sAt(x, y, off) {   // punto de la espalda (z < 0) en (x, y) del hueso de la pelvis, `off` hacia fuera, y su normal
+      function p(xx, yy) { var rr = torsoR(yy), q = rr[0] > Math.abs(xx) ? Math.sqrt(1 - (xx / rr[0]) * (xx / rr[0])) : 0; return [xx, yy, -rr[1] * q]; }
+      var e = 0.004, a = p(x - e, y), b = p(x + e, y), c = p(x, y - e), d = p(x, y + e), o = p(x, y);
+      var U = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], V = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      var n = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], nl = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
+      n = [n[0] / nl, n[1] / nl, n[2] / nl]; if (n[2] > 0) n = [-n[0], -n[1], -n[2]];
+      return { p: [o[0] + n[0] * off, o[1] + n[1] * off, o[2] + n[2] * off], n: n };
+    }
+    // u, v: coordenadas del monigote (m; v hacia arriba, u hacia la derecha de quien lo mira de espaldas = -X del muñeco)
+    function put(geo, hex, u, v, ang, off, sx, sy) {
+      var cu = Math.cos(tilt), su = Math.sin(tilt), uu = u * cu - v * su, vv = u * su + v * cu, s = sAt(x0 - uu, y0 + vv, off), n = s.n;
+      var Y = [0, 1, 0], dn = Y[0] * n[0] + Y[1] * n[1] + Y[2] * n[2]; Y = [Y[0] - n[0] * dn, Y[1] - n[1] * dn, Y[2] - n[2] * dn];
+      var yl = Math.sqrt(Y[0] * Y[0] + Y[1] * Y[1] + Y[2] * Y[2]); Y = [Y[0] / yl, Y[1] / yl, Y[2] / yl];
+      var Xa = [Y[1] * n[2] - Y[2] * n[1], Y[2] * n[0] - Y[0] * n[2], Y[0] * n[1] - Y[1] * n[0]], A = ang + tilt, ca = Math.cos(A), sa = Math.sin(A);
+      var X2 = [Xa[0] * ca + Y[0] * sa, Xa[1] * ca + Y[1] * sa, Xa[2] * ca + Y[2] * sa], Y2 = [Y[0] * ca - Xa[0] * sa, Y[1] * ca - Xa[1] * sa, Y[2] * ca - Xa[2] * sa];
+      var m = new THREE.Matrix4().makeBasis(new THREE.Vector3(X2[0], X2[1], X2[2]), new THREE.Vector3(Y2[0], Y2[1], Y2[2]), new THREE.Vector3(n[0], n[1], n[2]));
+      var e = new THREE.Euler().setFromRotationMatrix(m, 'XYZ');
+      G.add(geo, hex, s.p[0], s.p[1], s.p[2], e.x, e.y, e.z, sx || 1, sy || 1, 1);
+    }
+    var nc = sg(12, 6), K = 1.25, bd = 0.0045;
+    // trozos: [forma, u, v, giro, ancho, alto] (c = círculo de radio ancho; b = rectángulo)
+    var parts = [['c', 0, 0.052, 0, 0.023, 0.023], ['c', 0, 0.004, 0, 0.027, 0.036],
+      ['b', 0.036, 0.03, 0.62, 0.044, 0.013], ['b', -0.036, 0.03, -0.62, 0.044, 0.013], ['b', 0.014, -0.044, 0.25, 0.014, 0.05], ['b', -0.014, -0.044, -0.25, 0.014, 0.05]];
+    G.bone2 = r.bones.indexOf(r.chest); G.w2 = function (y) { return sstep(0.1 * tk, 0.5 * tk, y); };
+    G.owk = 0;
+    // (capas a 4 mm: más juntas, de lejos el filo y el papel se pisaban a puntos)
+    (LODR > 0 ? [[EDGE, 0.004, bd], [PAPER, 0.008, 0]] : [[PAPER, 0.008, 0]]).forEach(function (L) {
+      parts.forEach(function (q) {
+        var w = q[4] * K + L[2], h = q[5] * K + L[2];
+        if (q[0] === 'c') put(new THREE.CircleGeometry(1, nc), L[0], q[1] * K, q[2] * K, q[3], L[1], w, h);
+        else put(new THREE.PlaneGeometry(1, 1), L[0], q[1] * K, q[2] * K, q[3], L[1], w, h);
+      });
+    });
+    if (LODR > 0) {   // cara: ojos y sonrisa de rotulador
+      put(new THREE.CircleGeometry(1, 5), INKD, 0.0085 * K, 0.057 * K, 0, 0.0105, 0.0042, 0.0042);
+      put(new THREE.CircleGeometry(1, 5), INKD, -0.0085 * K, 0.057 * K, 0, 0.0105, 0.0042, 0.0042);
+      put(new THREE.RingGeometry(0.0085 * K, 0.0115 * K, 5, 1, PI * 1.15, PI * 0.7), INKD, 0, 0.051 * K, 0, 0.0105);
+    }
+    // celo: una tira sobre la cabeza y otra en una mano
+    put(new THREE.PlaneGeometry(1, 1), CELO, 0, 0.074 * K, 0.08, 0.012, 0.046, 0.013);
+    put(new THREE.PlaneGeometry(1, 1), CELO, -0.058 * K, 0.052 * K, -0.5, 0.012, 0.03, 0.012);
+    G.owk = 1; G.bone2 = -1; G.w2 = null;
+  }
   var QT = null;
   /** Ángulos (Euler XYZ, los de Geo.add) que llevan el eje `ax` ('y' | 'z') de una pieza a la dirección (dx, dy, dz). */
   function aim(dx, dy, dz, ax) {
@@ -2112,6 +2166,19 @@
       G.vc = function (px, py) { return Math.floor((Math.atan2(py, px) + PI) / ps) % 2 ? pb : null; };
       G.owk = 0.4; G.add(torus(sr + 0.005, 0.0095, 5, 14), pa, 0, yA + ANKLET_H - 0.004, 0, PI / 2 + 0.14, 0, 0); G.vc = null; G.owk = 1;
     }
+    else if (X.ankle === 'tobiCascabeles') {   // ADVIENTO (día 10): cinta roja con 3 cascabeles dorados por delante (en pista, sobre el calcetín, encima del cuello de la zapatilla)
+      // (en pista, por encima del empeine de la zapatilla —que sube unos 5 cm sobre el tobillo— o de la caña del botín)
+      var sc = SHOE_SHAPE[X.shoes] || SHOE_SHAPE.clasicas, yc = beach ? yA + ANKLET_H : yA + (sc.cuff ? sc.cuff + 0.016 : Math.max(0, sc.sole + sc.hd * Math.sqrt(FOOT_K) - ANKLE) + 0.022), rc = sr + 0.005, gk = mixHex(0xf2c14e, 0x6a4a10, 0.6);
+      // (cinta = tubo abierto de 12 / 8 lados y cascabeles de 20 / 8 caras: cuenta por dos piernas y en pista sustituye a la tobillera acolchada)
+      G.owk = 0.5; G.add(cyl(rc + 0.004, rc + 0.004, 0.022, 12, true), 0xd42630, 0, yc, 0);
+      G.owk = 0.6;
+      [-0.85, 0, 0.85].forEach(function (a) {
+        G.vc = function (px, py) { return py < -0.006 ? gk : py > 0.007 ? 0xfff1b0 : null; };
+        G.add(LODR === 2 ? new THREE.IcosahedronGeometry(0.016, 0) : new THREE.OctahedronGeometry(0.017, 0), 0xf2c14e, Math.sin(a) * (rc + 0.018), yc - 0.017, Math.cos(a) * (rc + 0.018));
+        G.vc = null;
+      });
+      G.owk = 1;
+    }
   }
   /** Playa: pie DESCALZO de muñeco (empeine redondo de piel y planta con arena; 27-nov-2026: sin dedo gordo, pie redondo y abombado
    *  de dibujo animado, porque un jugador pidió que no se notaran los dedos); escarpines = pie de cSock. Las
@@ -2137,7 +2204,8 @@
    *  sole = alto de la suela (= Y del ecuador sobre la planta), hd = alto del empeine, rx/rz = ancho/largo (× FOOT_K). */
   // WP7: botín alto (caña hasta el tobillo con el borde acolchado de color), suela gorda (blanca y alta, empeine oscuro), bicolor (la
   // mitad de delante de color, la de atrás blanca) y retro (crema con dos franjas laterales y suela de goma marrón)
-  var SHOE_UP = { clasicas: 0xf4f4f4, negras: NEUTRAL_DK, neon: 0xd8ff3a, doradas: 0xc98f1c, botinAlto: 0xf4f4f4, suelaGorda: 0x2d2f38, bicolor: 0xf4f4f4, retro: 0xf1ece0 };
+  var SHOE_UP = { clasicas: 0xf4f4f4, negras: NEUTRAL_DK, neon: 0xd8ff3a, doradas: 0xc98f1c, botinAlto: 0xf4f4f4, suelaGorda: 0x2d2f38, bicolor: 0xf4f4f4, retro: 0xf1ece0,
+    zapasElfo: 0x1f7a44, zapasRegalo: 0xd42630 };   // (adviento: colores fijos, sin cShoe)
   var SHOE_SHAPE = {
     clasicas: { sole: 0.075, hd: 0.088, rx: 0.092, rz: 0.158 },
     negras: { sole: 0.06, hd: 0.064, rx: 0.09, rz: 0.166 },    // bajas y planas
@@ -2146,7 +2214,9 @@
     botinAlto: { sole: 0.075, hd: 0.09, rx: 0.094, rz: 0.158, cuff: 0.12 },    // cuff: borde de la caña (h sobre el tobillo; ronda 1 de WP7: de 5,2 a 12 cm, media espinilla)
     suelaGorda: { sole: 0.125, hd: 0.07, rx: 0.1, rz: 0.162 },
     bicolor: { sole: 0.07, hd: 0.084, rx: 0.09, rz: 0.162 },
-    retro: { sole: 0.058, hd: 0.07, rx: 0.088, rz: 0.174 }     // bajas y largas
+    retro: { sole: 0.058, hd: 0.07, rx: 0.088, rz: 0.174 },    // bajas y largas
+    zapasElfo: { sole: 0.05, hd: 0.078, rx: 0.086, rz: 0.168 },   // (adviento, día 17) finas y largas: la punta enroscada va aparte
+    zapasRegalo: { sole: 0.06, hd: 0.1, rx: 0.098, rz: 0.152 }    // (adviento, día 25) altas y cuadradotas, como una caja
   };
   /** Color del empeine (clásicas y neón admiten cShoe). */
   // (bicolor: cShoe es la mitad de delante; retro: las franjas. Lo de atrás —lo que toca el calcetín— es su color fijo)
@@ -2176,15 +2246,19 @@
     else if (sh === 'suelaGorda') { sole = 0xf6f4ee; mid = onCol(tc.accent, sole, tc); toe = mixHex(up, 0xffffff, 0.14); side = onCol(tc.accent, up, tc); heel = side; lace = onCol(0xf4f4f4, up, tc); }
     else if (sh === 'bicolor') { var fc = X.cShoe >= 0 ? X.cShoe : onCol(tc.base, up, tc); sole = tc.sole; mid = onCol(0xf4f4f4, tc.sole, tc); toe = mixHex(fc, 0x000000, 0.18); side = fc; heel = fc; lace = 0xf4f4f4; }
     else if (sh === 'retro') { sole = 0xb5793a; mid = up; toe = 0xa59d8c; side = X.cShoe >= 0 ? X.cShoe : onCol(tc.accent, up, tc); heel = side; lace = up; }
+    else if (sh === 'zapasElfo') { sole = 0xd42630; mid = 0xf2c14e; toe = mixHex(up, 0x000000, 0.18); side = up; heel = toe; lace = 0xf2c14e; }
+    else if (sh === 'zapasRegalo') { sole = mixHex(up, 0x000000, 0.3); mid = 0xf2c14e; toe = up; side = 0xf2c14e; heel = up; lace = up; }
     else { sole = tc.sole; mid = onCol(0xf4f4f4, tc.sole, tc); toe = onCol(tc.accent, up, tc); side = toe; heel = toe; lace = onCol(mixHex(up, INK, 0.55), up, tc); }
     // y de la primitiva = eje del polo (+1 la punta), x = a lo ancho, -z = hacia arriba. La puntera son los anillos enteros con
     // y > cos(kc·π/h) (el corte cae justo en la línea del anillo kc en cualquier LOD)
     // Franja lateral y brillo del oro: una «gajo» entero de la esfera (entre dos meridianos que van de la punta al talón, a una elevación
     // fija sobre el costado): bordes limpios en cualquier LOD (una diagonal por caras salía en escalera) y se estrecha sola hacia el talón
     var hs = sg(14, 5), kc = Math.max(1, Math.round(hs * SHOE_TOE)), ty = Math.cos(kc * PI / hs), ws = sg(16, 8), wa = PI / ws;
-    var kS = Math.max(1, Math.round(ws * 0.15)), kG = Math.max(1, Math.round(ws * 0.3)), ty0 = Math.cos(Math.round(hs * 0.52) * PI / hs);
+    var kS = Math.max(1, Math.round(ws * 0.15)), kG = Math.max(1, Math.round(ws * 0.3)), ty0 = Math.cos(Math.round(hs * 0.52) * PI / hs), kR = Math.floor(hs * 0.3);   // (kR: anillo de la cinta de través de las de regalo, delante de la pierna)
     G.vc = function (px, py, pz) {
       var h = -pz, band = Math.floor(Math.atan2(h, Math.abs(px)) / wa);   // gajo: 0 = el de abajo del costado … ws/2 = arriba
+      if (sh === 'zapasRegalo') return band >= (ws >> 1) - 1 || Math.floor(Math.acos(clamp(py, -1, 1)) / (PI / hs)) === kR ? side : null;   // cinta cruzada
+      if (sh === 'zapasElfo') return py > ty ? toe : py < -0.8 && band > kS ? heel : null;
       if (py > ty) return toe;
       if (py < -0.8 && band > kS) return heel;                                       // talón (lo que más se ve: de espaldas), por gajos
       if (sh === 'doradas') return band === kG ? side : band === 0 ? GOLD_DK : null;  // brillo de oro arriba y borde oscuro abajo
@@ -2197,7 +2271,8 @@
     G.vc = function (px, py) { return py > -0.24 ? mid : null; };
     G.add(sph(1, 18, 7, 0, PI * 2, PI * 0.5, PI * 0.5), sole, 0, Y, zc, 0, 0, 0, rx * 1.022, S.sole, rz * 1.013);
     G.vc = null;
-    if (LODR === 2) {   // cordones: 3 cajas planas sobre la lengüeta, siguiendo la curva del empeine
+    if (sh === 'zapasElfo' || sh === 'zapasRegalo') xmasShoe(G, sh, Y, hd, rx, rz, zc, kR, hs);
+    else if (LODR === 2) {   // cordones: 3 cajas planas sobre la lengüeta, siguiendo la curva del empeine
       G.owk = 0;
       [-0.03, -0.006, 0.018].forEach(function (dz, i) {
         var q = clamp(dz / rz, -0.95, 0.95), sq = Math.sqrt(1 - q * q), yT = Y + hd * sq, sl = -hd * q / (rz * sq);
@@ -2216,7 +2291,32 @@
     } else if (!(X.ankle === 'blanca')) {   // cuello bajo (con la tobillera acolchada no se ve: va dentro)
       G.add(cyl(0.05 * K, 0.056 * K, 0.06, 14, true), up, 0, -0.03, -0.005);                                    // cuello
       G.owk = 0;
-      G.add(cyl(0.057 * K, 0.057 * K, 0.014, 14, true), onShoe(tc.accent, up, tc), 0, -0.012, -0.005);         // ribete del tobillo
+      G.add(cyl(0.057 * K, 0.057 * K, 0.014, 14, true), sh === 'zapasElfo' ? 0xd42630 : sh === 'zapasRegalo' ? 0xf2c14e : onShoe(tc.accent, up, tc), 0, -0.012, -0.005);         // ribete del tobillo
+      G.owk = 1;
+    }
+  }
+  /** ADVIENTO: lo que se añade a las zapatillas de Navidad. Elfo (día 17): la punta se alarga en tres conos verdes que se ENROSCAN hacia
+   *  arriba y atrás con un cascabel dorado al final. Regalo (día 25): lazo dorado (dos lazadas y el nudo) en el cruce de la cinta. */
+  function xmasShoe(G, sh, Y, hd, rx, rz, zc, kR, hs) {
+    var gold = 0xf2c14e, gk = mixHex(gold, 0x6a4a10, 0.55);
+    if (sh === 'zapasElfo') {
+      var p = [0, Y + hd * 0.3, zc + rz * 0.86], r0 = 0.03, a = 0.12, nC = sg(7, 5), grn = SHOE_UP.zapasElfo, grD = mixHex(grn, 0x000000, 0.18);
+      [[0.055, 0.62], [0.045, 0.6], [0.035, 0.5]].forEach(function (sd, i) {
+        var d = [0, Math.sin(a), Math.cos(a)], L = sd[0], r1 = r0 * sd[1];
+        addAim(G, new THREE.CylinderGeometry(i === 2 ? 0.003 : r1, r0, L + r1, nC, 1, true), i % 2 ? grD : grn, p[0], p[1] + d[1] * L / 2, p[2] + d[2] * L / 2, d, 'y');
+        p = [0, p[1] + d[1] * L, p[2] + d[2] * L]; r0 = r1; a += 1.05;
+      });
+      G.owk = 0.6; G.vc = function (px, py) { return py < -0.008 ? gk : py > 0.009 ? 0xfff1b0 : null; };
+      G.add(new THREE.IcosahedronGeometry(0.019, 0), gold, p[0], p[1] - 0.012, p[2] + 0.004);   // cascabel
+      G.vc = null; G.owk = 1;
+    } else {
+      // (lazo GRANDE y de pie, con la cara de arriba más clara: sobre la cinta dorada, uno plano se perdía)
+      var q = Math.cos((kR + 0.5) * PI / hs), yT = Y + hd * Math.sqrt(1 - q * q), z = zc + q * rz, gs = 0.03;
+      G.owk = 0.8;
+      G.vc = function (px, py) { return py > 0.25 ? 0xfff1b0 : py < -0.25 ? gk : null; };
+      [-1, 1].forEach(function (s) { G.add(LODR === 2 ? new THREE.IcosahedronGeometry(1, 0) : new THREE.OctahedronGeometry(1, 0), gold, s * gs * 0.95, yT + gs * 0.75, z, 0, 0, -s * 0.75, gs * 1.0, gs * 0.6, gs * 0.42); });   // lazadas
+      G.vc = null;
+      G.add(new THREE.OctahedronGeometry(0.014, 0), gk, 0, yT + 0.01, z);   // nudo
       G.owk = 1;
     }
   }
@@ -2304,6 +2404,47 @@
       G.owk = 0.7; G.vc = function (px, py) { return Math.abs(py) < 0.0025 ? s4 : null; };
       G.add(new THREE.BoxGeometry(0.05, 0.048, 0.01), lc ? 0x66707e : s3, 0, ty, rdT[1] + 0.014, -0.22, 0, 0); G.vc = null;                       // chapa
       if (LODR > 0) { G.owk = 0; G.add(new THREE.PlaneGeometry(0.009, 0.026), 0xf6f9fc, -0.006, ty + 0.004, rdT[1] + 0.0192, -0.22, 0, 0); }   // brillo
+    } else if (X.neck === 'bufandaPunto') {
+      // ADVIENTO (día 6): bufanda de punto: rulo GORDO rojo con rayas blancas que da la vuelta al cuello y una punta que cae por delante
+      // (a la izquierda del muñeco) en dos tramos pegados al pecho, con las mismas rayas y flecos rojos abajo. Colores fijos
+      var rd = 0xd42630, wt = 0xf6f3ec, rdK = mixHex(rd, 0x000000, 0.12), wtK = mixHex(wt, 0x7a8aa0, 0.15), nb = sg(12, 10), db = 2 * PI / nb;
+      G.owk = 0.7;
+      G.vc = function (px, py, pz) { var a = Math.atan2(py, px), sb = Math.floor((a + PI) / db), w = sb % 4 === 0, rib = pz > 0.02; return w ? (rib ? wtK : wt) : rib ? rdK : null; };
+      G.add(torus(1, 0.3, 4, 12), rd, 0, cy + 0.014, cz, PI / 2 + t, 0, 0, ax * 1.06, az * 1.06, az * 0.95);                     // vuelta
+      G.vc = null;
+      var x0 = 0.062, yT = F.yf + 0.004, len = 0.2, th2 = 0.024, wb = 0.074;
+      function zS(y) { var rr = torsoR(y + co); return rr[0] > Math.abs(x0) ? rr[1] * Math.sqrt(1 - (x0 / rr[0]) * (x0 / rr[0])) : 0; }
+      [[yT, yT - len * 0.5, 0], [yT - len * 0.5, yT - len, 1]].forEach(function (sgm) {
+        var ya = sgm[0], yb = sgm[1], c = th2 / 2 + 0.008, za = zS(ya) + c, zb = zS(yb) + c, push = 0, q;
+        for (q = 0; q <= 6; q++) { var tt = q / 6, y = lerp(ya, yb, tt); push = Math.max(push, zS(y) + c - lerp(za, zb, tt)); }
+        za += push; zb += push;
+        var L = Math.sqrt((yb - ya) * (yb - ya) + (zb - za) * (zb - za)), k0 = sgm[2] * 3;
+        G.vc = function (px, py) { var kk = Math.floor((0.5 - py / (L + 0.01)) * 3) + k0; return kk % 2 ? wt : null; };
+        addAim(G, new THREE.BoxGeometry(wb, L + 0.01, th2, 1, 3, 1), rd, x0, (ya + yb) / 2, (za + zb) / 2, [0, yb - ya, zb - za], 'y');
+        G.vc = null;
+        if (sgm[2] === 1) {   // flecos
+          var dy = (yb - ya) / L, dz = (zb - za) / L, nf = LODR === 2 ? 4 : 3;
+          G.owk = 0.4;
+          for (q = 0; q < nf; q++) {
+            var fx = x0 - wb * 0.4 + wb * 0.8 * q / (nf - 1), A0 = [fx, yb, zb], B0 = [fx + (q - (nf - 1) / 2) * 0.003, yb + dy * 0.034, zb + dz * 0.034 + 0.002];
+            rod(G, A0, B0, 0.0045, rdK);
+          }
+          G.owk = 0.7;
+        }
+      });
+    } else if (X.neck === 'collarLuces') {
+      // ADVIENTO (día 20): collar de luces: cable verde casi negro por el cuello y bombillas de colores (rojo, amarillo, azul, verde)
+      // colgando, sin contorno de tinta y con la punta más clara: se leen encendidas. Colores fijos
+      var cab = 0x1c2a22, BUL = [0xff2a2a, 0xffc81e, 0x2a7cff, 0x22d65a], nl = LODR === 2 ? 9 : LODR === 1 ? 7 : 5;
+      G.owk = 0.4; G.add(torus(1, 0.045, 4, 14), cab, 0, cy, cz, PI / 2 + t, 0, 0, ax, az, az);                                          // cable
+      for (i = 0; i < nl; i++) {
+        ph = -2.25 + 4.5 * i / (nl - 1); var lp = ringPt(ph), ox = Math.sin(ph), oz = Math.cos(ph), bc = BUL[i % 4];
+        var d = [ox * 0.55, -1, oz * 0.55], bl = Math.sqrt(d[0] * d[0] + 1 + d[2] * d[2]); d = [d[0] / bl, d[1] / bl, d[2] / bl];
+        // (bombilla: octaedro alargado y GORDO —de 4 × 7 cm: más pequeñas no se veían—, la punta algo más clara)
+        G.owk = 0; G.vc = function (px, py) { return py < 0 ? mixHex(bc, 0xffffff, 0.28) : null; };
+        addAim(G, new THREE.OctahedronGeometry(1, 0), bc, lp[0] + d[0] * 0.034, lp[1] + d[1] * 0.034, lp[2] + d[2] * 0.034, [-d[0], -d[1], -d[2]], 'y', 0.021, 0.034, 0.021);   // bombilla
+        G.vc = null;
+      }
     }
     G.owk = 1;
   }
@@ -2391,7 +2532,8 @@
   // visera (que nace con su cara de abajo en el borde) ya no las tapa («uniceja»); la gorra al revés, igual (la frente se ve con la tira de atrás). El pañuelo (bandana) es un
   // casquete de verdad (SCARF): cubre la coronilla y la nuca, de la frente (sobre las cejas) a la nuca; para el pelo cuenta como gorra.
   var HAT_CLASS = { gorra: 'CAP', gorraMTC: 'CAP', gorraAtras: 'CAPB', pescador: 'BUCKET', cinta: 'BAND', cintaRizo: 'BAND', bandana: 'SCARF', visera: 'BAND', corona: 'CROWN',
-    gorroPompon: 'BEANIE', pescadorCuadros: 'BUCKET', viseraGafas: 'BAND', diadema: 'BAND', gorroNavidad: 'BEANIE' };   // (gorroNavidad: la copa del gorro de lana)   // (WP7: el gorro de lana, como la gorra para el pelo)
+    gorroPompon: 'BEANIE', pescadorCuadros: 'BUCKET', viseraGafas: 'BAND', diadema: 'BAND', gorroNavidad: 'BEANIE',
+    orejeras: 'BAND', cuernosReno: 'BAND', gorroElfo: 'BEANIE', coronaAcebo: 'CROWN' };   // (adviento: el gorro de elfo, la copa del gorro de lana)   // (gorroNavidad: la copa del gorro de lana)   // (WP7: el gorro de lana, como la gorra para el pelo)
   var CAP_RX = -0.26, CAP_TL = 0.44 * PI, SCARF_RX = -0.5;
   function hatCup(head) {
     var R = HEAD_RX + 0.01, hc = HAT_CLASS[head];
@@ -3442,6 +3584,136 @@
     G.add(new THREE.IcosahedronGeometry(0.04 * FK, LODR > 0 ? 1 : 0), whtD, cr[0], cr[1] + dy * len, cr[2] + dz * len, 0.3, 0.5, 0);   // pompón
     G.owk = 1;
   }
+  // ---------- CALENDARIO DE ADVIENTO (piezas de cabeza): colores fijos (HEAD_FIX), sin fichas ----------
+  var XM_R = 0xd42630, XM_W = 0xf6f3ec, XM_G = 0x1f7a44, XM_GOLD = 0xf2c14e, XM_ANT = 0x9a6a3c;   // (los colores del encargo)
+  /** Arco de oreja a oreja por encima de la cabeza apoyado en el pelo (lo de diademaGeo): u de -um a +um (rad desde la coronilla),
+   *  inclinado a (< 0: hacia la nuca). Devuelve los puntos P y normales N del lomo. */
+  function headArc(H, um, a, n, off) {
+    var P = [], N = [], offs = [], dirs = [], k, it;
+    for (k = 0; k <= n; k++) {
+      var u = -um + 2 * um * k / n, dx = Math.sin(u), dy = Math.cos(u) * Math.cos(a), dz = Math.cos(u) * Math.sin(a);
+      var ph = Math.atan2(dx, dz), th = Math.acos(clamp(dy, -1, 1));
+      dirs.push([ph, th]); offs.push(off + (H && H.st && H.st.over ? H.st.over(ph, th) : 0));
+    }
+    for (it = 0; it < 2; it++) offs = offs.map(function (v, i) { return Math.max(v, offs[Math.max(0, i - 1)], offs[Math.min(n, i + 1)]); });
+    for (k = 0; k <= n; k++) { var q = overPt(H, dirs[k][0], dirs[k][1], offs[k]); P.push(q.slice(0, 3)); N.push(q.slice(3, 6)); }
+    return { P: P, N: N };
+  }
+  /** Gorro de elfo (día 21): la copa del gorro de lana en verde, banda roja y una punta LARGA de tres tramos que sube y cae hacia la
+   *  izquierda del muñeco con un cascabel dorado al final (el de Papá Noel cae hacia atrás con pompón blanco). ≈ 300 / 230 / 170. */
+  function elfHatGeo(G, X) {
+    var cup = hatCup(X.head), nS = sg(18, 12), nR = sg(7, 5), grn = XM_G, grD = mixHex(XM_G, 0x000000, 0.2), red = XM_R, redD = mixHex(XM_R, 0x000000, 0.25);
+    // (liso: con el canalé del gorro de lana y la banda roja parecía una sandía)
+    G.add(new THREE.SphereGeometry(1, nS, nR, 0, PI * 2, 0, cup.tl), grn, cup.c[0], cup.c[1], cup.c[2], cup.rx, 0, 0, cup.s[0], cup.s[1], cup.s[2]);
+    var t1 = cup.tl - 0.2, tl = cup.tl, nV = sg(18, 12);
+    G.vc = function (px, py) { return py < Math.cos(tl) - 0.004 ? redD : null; };
+    G.add(new THREE.LatheGeometry([V2(Math.sin(tl) * 0.98, Math.cos(tl) - 0.016), V2(Math.sin(tl) * 1.1, Math.cos(tl) + 0.004), V2(Math.sin(t1) * 1.09, Math.cos(t1)),
+      V2(Math.sin(t1) * 0.99, Math.cos(t1) + 0.012)], nV, 0, PI * 2), red, cup.c[0], cup.c[1], cup.c[2], cup.rx, 0, 0, cup.s[0], cup.s[1], cup.s[2]);   // banda
+    G.vc = null;
+    // punta: tres conos truncados encadenados (cada uno algo más largo que su tramo: sin huecos en los codos) que suben desde la coronilla,
+    // se doblan hacia la izquierda (+X) y caen; el cascabel cuelga del último
+    // (el primer cono nace DENTRO de la copa, casi tan ancho como ella: la copa se afila hacia arriba y se lee como gorro de punta)
+    var p = cupPt(cup, 0, 0, -0.075), r0 = 0.13 * FK, nC = sg(10, 6);
+    var seg = [[0.15, [0.12, 1, -0.06], 0.5], [0.12, [0.75, 0.75, -0.1], 0.6], [0.11, [1, -0.5, -0.05], 0.5]];
+    seg.forEach(function (sd, i) {
+      var L = sd[0] * FK, d = sd[1], dl = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), r1 = r0 * sd[2];
+      d = [d[0] / dl, d[1] / dl, d[2] / dl];
+      var ex = L + r1 * 0.6;
+      addAim(G, new THREE.CylinderGeometry(i === 2 ? 0.004 : r1, r0, ex, nC, 1, true), i % 2 ? grD : grn, p[0] + d[0] * L / 2, p[1] + d[1] * L / 2, p[2] + d[2] * L / 2, d, 'y');
+      p = [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L]; r0 = r1;
+    });
+    G.owk = 0.8;
+    G.vc = function (px, py) { return py < -0.55 ? mixHex(XM_GOLD, 0x6a4a10, 0.55) : py > 0.6 ? 0xfff1b0 : null; };
+    G.add(new THREE.IcosahedronGeometry(0.034 * FK, LODR > 0 ? 1 : 0), XM_GOLD, p[0] + 0.004, p[1] - 0.03 * FK, p[2]);   // cascabel
+    G.vc = null; G.owk = 1;
+  }
+  /** Orejeras de peluche (día 8): arco rojo de oreja a oreja por encima de la cabeza (sobre el pelo) y dos bolas blancas de peluche
+   *  tapando las orejas (un poco aplastadas contra la cabeza). ≈ 270 / 230 / 100 triángulos. */
+  function earmuffGeo(G, H) {
+    var n = sg(18, 9), A = headArc(H, 1.5, -0.06, n, 0.004), w = 0.017 * FK, t = 0.013, prof = [[-w, 0.0005], [-w * 0.8, t], [w * 0.8, t], [w, 0.0005]];
+    G.owk = 0.8;
+    G.add(profSweep(A.P, A.N, prof, [1], false), XM_R);
+    G.add(profSweep(A.P, A.N, prof, [0, 2], false), mixHex(XM_R, 0x000000, 0.3));
+    var wd = mixHex(XM_W, 0x8a94a8, 0.22);
+    for (var s = -1; s <= 1; s += 2) {
+      var ov = H && H.st && H.st.over ? H.st.over(s * EAR_PH, EAR_TH) : 0, q = overPt(H, s * EAR_PH, EAR_TH, 0.028 * FK + ov), nn = [q[3], q[4], q[5]];
+      G.vc = function (px, py, pz, ti) { return ti % 3 === 0 ? wd : null; };   // peluche: caras sueltas algo más grises
+      addAim(G, new THREE.IcosahedronGeometry(1, LODR > 0 ? 1 : 0), XM_W, q[0], q[1], q[2], nn, 'y', 0.064 * FK, 0.046 * FK, 0.064 * FK);
+      G.vc = null;
+    }
+    G.owk = 1;
+  }
+  /** Cuernos de reno (día 15): diadema roja (como la de diademaGeo) con dos cuernos marrones GRANDES ramificados: viga de dos tramos que
+   *  se abre hacia fuera y dos puntas hacia delante y arriba. De espaldas y desde la cámara del partido se lee la silueta. ≈ 200 / 150 / 110. */
+  function antlerGeo(G, H) {
+    var n = sg(18, 9), A = headArc(H, 1.42, -0.12, n, 0.0035), w = 0.02 * FK, t = 0.012, prof = [[-w, 0.0005], [-w * 0.85, t], [w * 0.85, t], [w, 0.0005]];
+    G.owk = 0.8;
+    G.add(profSweep(A.P, A.N, prof, [1], false), XM_R);
+    G.add(profSweep(A.P, A.N, prof, [0, 2], false), mixHex(XM_R, 0x000000, 0.3));
+    G.owk = 1;   // (con contorno entero: marrón sobre el parqué de la pista, de lejos lo que se lee es la tinta)
+    var nC = sg(6, 4), ant = XM_ANT, antD = mixHex(XM_ANT, 0x000000, 0.25), tip = mixHex(XM_ANT, 0xf6e7c8, 0.35);
+    function piece(p, d, L, rb, rt, c, cone) {
+      var dl = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); d = [d[0] / dl, d[1] / dl, d[2] / dl];
+      var ex = L + rb * 0.8, g = cone ? new THREE.ConeGeometry(rb, ex, nC, 1, true) : new THREE.CylinderGeometry(rt, rb, ex, nC, 1, true);
+      if (cone) G.vc = function (px, py) { return py > ex * 0.18 ? tip : null; };
+      addAim(G, g, c, p[0] + d[0] * L / 2, p[1] + d[1] * L / 2, p[2] + d[2] * L / 2, d, 'y');
+      G.vc = null;
+      return [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L];
+    }
+    [-1, 1].forEach(function (s) {
+      var k = Math.round(n * (s > 0 ? 0.77 : 0.23)), b = A.P[k], bn = A.N[k], R = 0.026 * FK;
+      var p0 = [b[0] + bn[0] * t * 0.5, b[1] + bn[1] * t * 0.5, b[2] + bn[2] * t * 0.5];
+      var p1 = piece(p0, [s * 0.42, 1, -0.12], 0.095 * FK, R, R * 0.78, ant, false);                     // viga, tramo 1
+      piece(p1, [s * 0.15, 0.7, 0.75], 0.06 * FK, R * 0.62, 0, antD, true);                              // punta de delante
+      var p2 = piece(p1, [s * 0.95, 0.62, -0.2], 0.09 * FK, R * 0.76, R * 0.55, ant, false);             // viga, tramo 2 (se abre)
+      piece(p2, [s * 0.25, 1, 0.05], 0.07 * FK, R * 0.55, 0, ant, true);                                 // punta de arriba
+      piece(p2, [s * 1, 0.05, -0.15], 0.05 * FK, R * 0.5, 0, antD, true);                                // punta de fuera
+    });
+    G.owk = 1;
+  }
+  /** Corona de acebo (día 24): aro de hojas de acebo apoyado en el pelo (como la coronita: H.crownAt y surfY), más ancho y bajo que
+   *  ella, con racimos de tres bayas rojas. Hojas = rombos aplastados (puntas de acebo), alternando inclinación y tono. ≈ 300 / 210 / 130. */
+  function hollyGeo(G, H) {
+    var at = H.crownAt, n = sg(12, 8), rr = 0.068 * FK * 2.2, k;
+    var cx = at ? at.p[0] : 0, cz = at ? at.p[2] : 0, rc = Math.sqrt(cx * cx + cz * cz), rcMax = 0.06 * FK;
+    if (rc > rcMax) { cx *= rcMax / rc; cz *= rcMax / rc; }
+    var Y = [], ll = 2 * PI * rr / n * 1.6, gG = mixHex(XM_G, 0x3fbf5a, 0.35), gD = mixHex(XM_G, 0x000000, 0.3), gL = mixHex(XM_G, 0x9be27a, 0.4);
+    for (k = 0; k < n; k++) { var a0 = 2 * PI * k / n; Y.push(surfY(H, cx + rr * Math.sin(a0), cz + rr * Math.cos(a0))); }
+    Y = Y.map(function (v, i) { return (Y[(i + 1) % n] + 2 * v + Y[(i - 1 + n) % n]) / 4; });
+    // aro de ramas (verde oscuro, por debajo de las hojas): que no queden huecos entre ellas
+    var nR = sg(16, 9), RP = [], RN = [];
+    for (k = 0; k < nR; k++) {
+      var ar = 2 * PI * k / nR, fk = k * n / nR, k0 = Math.floor(fk) % n, k1 = (k0 + 1) % n, yr = lerp(Y[k0], Y[k1], fk - Math.floor(fk));
+      RP.push([cx + (rr - 0.004) * Math.sin(ar), yr + 0.01, cz + (rr - 0.004) * Math.cos(ar)]); RN.push([Math.sin(ar), 0, Math.cos(ar)]);
+    }
+    G.owk = 0.6;
+    G.add(profSweep(RP, RN, [[-0.013, 0], [-0.01, 0.011], [0.01, 0.011], [0.013, 0]], [0, 1, 2], true), gD);
+    for (k = 0; k < n; k++) {
+      // (hojas grandes y medio de pie, como las puntas de una corona: de frente se ve el aro entero por encima del pelo)
+      var a = 2 * PI * k / n, ox = Math.sin(a), oz = Math.cos(a), tilt = k % 2 ? 1.0 : 0.45, up = Math.sin(tilt), out = Math.cos(tilt);
+      var x = cx + rr * ox, z = cz + rr * oz, y = Y[k] + 0.016;
+      // hoja: eje largo (y del octaedro) por la tangente, ancho hacia fuera y arriba, grueso por la normal de la hoja
+      var T = [oz, 0, -ox], W = [ox * out, up, oz * out], Nn = [W[1] * T[2] - W[2] * T[1], W[2] * T[0] - W[0] * T[2], W[0] * T[1] - W[1] * T[0]];
+      var m = new THREE.Matrix4().makeBasis(new THREE.Vector3(W[0], W[1], W[2]), new THREE.Vector3(T[0], T[1], T[2]), new THREE.Vector3(Nn[0], Nn[1], Nn[2]));
+      var e = new THREE.Euler().setFromRotationMatrix(m, 'XYZ');
+      G.vc = function (px, py, pz) { return pz > 0 ? null : gD; };   // envés más oscuro
+      G.add(new THREE.OctahedronGeometry(1, 0), k % 3 === 1 ? gL : gG, x + W[0] * 0.024 * FK, y + W[1] * 0.024 * FK, z + W[2] * 0.024 * FK, e.x, e.y, e.z, 0.036 * FK, ll / 2, 0.009);
+      G.vc = null;
+    }
+    // bayas: racimos de tres (delante, a los lados y, en LOD2, detrás)
+    var cl = [0, 2.1, -2.1], BR = 0xc81e2a, BH = 0xff6a6a;
+    G.owk = 0.5;
+    cl.forEach(function (a, ci) {
+      var j = Math.round(((a / (2 * PI)) * n + n)) % n, x = cx + (rr + 0.012) * Math.sin(a), z = cz + (rr + 0.02) * Math.cos(a), y = Y[j] + 0.03, tx = Math.cos(a), tz = -Math.sin(a);
+      [[-1, 0], [1, 0], [0, 1]].forEach(function (o) {
+        var br = 0.019 * FK;
+        G.vc = function (px, py) { return py > br * 0.5 ? BH : null; };
+        G.add(LODR === 2 ? new THREE.IcosahedronGeometry(br, 0) : new THREE.OctahedronGeometry(br * 1.1, 0), BR, x + tx * o[0] * br * 1.1, y + o[1] * br * 1.5, z + tz * o[0] * br * 1.1);
+        G.vc = null;
+      });
+    });
+    G.owk = 1;
+  }
   /** Diadema: arco plano de 2,2 cm de oreja a oreja por encima de la cabeza, algo echado hacia delante, apoyado en el pelo (o en lo que
    *  abulte: el tupé) y con los cantos más oscuros. Desde arriba y de espaldas cruza la coronilla. ≈ 108 / 80 / 54 triángulos. */
   function diademaGeo(G, H, c) {
@@ -3590,6 +3862,10 @@
     } else if (hc === 'CAP' || hc === 'CAPB') capGeo(G, X, cA, cB);
     else if (hc === 'SCARF') scarfGeo(G, X, cA);
     else if (X.head === 'gorroNavidad') santaGeo(G, X);
+    else if (X.head === 'gorroElfo') elfHatGeo(G, X);
+    else if (X.head === 'orejeras') earmuffGeo(G, H);
+    else if (X.head === 'cuernosReno') antlerGeo(G, H);
+    else if (X.head === 'coronaAcebo') hollyGeo(G, H);
     else if (hc === 'BEANIE') beanieGeo(G, X, cA, cB, tc);
     else if (X.head === 'diadema') diademaGeo(G, H, pick(cAt, X.hair, tc, 170));   // (sobre el pelo: que se separe de él, también de espaldas)
     else if (X.head === 'pinzas') pinzasGeo(G, H, X, tc);
@@ -3908,7 +4184,7 @@
     if (!THREE) THREE = window.THREE;
     var G = new Geo(), tc = r.tc, bch = !!r.beach, X = normLook(r.look, bch), st = { r: r, lod: lod, G: G, i: 0, steps: [] }, S = st.steps;
     function on(b) { var i = r.bones.indexOf(b); G.pre = r.rest[i]; G.bone = i; G.mode = 'flat'; G.owk = 1; G.su = SU_ALL; return G; }
-    S.push(function () { torsoGeo(on(r.pelvis), r); });
+    S.push(function () { torsoGeo(on(r.pelvis), r); if (X.back) backGeo(on(r.pelvis), r, X); });
     var hs = {};   // (la cabeza en dos pasos: piel y casco principal; luego el resto del pelo y lo que va en la cabeza)
     S.push(function () { headBase(on(r.head), X); hs.H = hairGeoMain(G, X, tc, r); });
     S.push(function () { on(r.head); headGeo(G, X, tc, r, hs.H); });
@@ -4246,6 +4522,7 @@
     perfil: function (m) { return { lo: m.chin - 0.24, hi: m.top + 0.14, lat: HEAD_RX + 0.32, up: 0.03, yaw: 1.05, fill: 0.86 }; },
     cara: function (m) { return { lo: m.chin - 0.06, hi: m.head + HEAD_RY + 0.06, lat: HEAD_RX + 0.08, up: 0, yaw: 0.12, fill: 0.8 }; },
     torso: function (m) { return { lo: m.hip - 0.16, hi: m.top + 0.12, lat: SH_X + 0.2, up: 0.08, yaw: 0.3 }; },
+    espalda: function (m) { return { lo: m.hip - 0.16, hi: m.top + 0.12, lat: SH_X + 0.2, up: 0.08, yaw: PI - 0.3 }; },   // (ranura back: de espaldas)
     brazos: function (m) { return { lo: m.hand - 0.14, hi: m.top + 0.1, lat: SH_X + 0.22, up: 0.06, yaw: 0 }; },
     brazoL: function (m) { return { lo: m.hand - 0.14, hi: m.top + 0.1, lat: 0.36, up: 0.06, yaw: -1.05 }; },
     brazoR: function (m) { return { lo: m.hand - 0.14, hi: m.top + 0.1, lat: 0.36, up: 0.06, yaw: 1.05 }; },
@@ -4262,7 +4539,7 @@
   var PV_SLOT = {
     style: 'cabeza', hair: 'nuca', hair2: 'nuca', hairFx: 'cabeza', head: 'perfil', ears: 'perfil', eyes: 'cara', paint: 'cara', marks: 'cara', beard: 'cara',
     neck: 'torso', under: 'torso', band: 'brazoL', armL: 'brazoL', armR: 'brazoR', elbows: 'brazos', wristL: 'brazoL', wristR: 'brazoR',
-    hands: 'manos', legs: 'piernas', knees: 'rodillas', socks: 'piernas', ankle: 'pies', shoes: 'pies',
+    hands: 'manos', legs: 'piernas', knees: 'rodillas', socks: 'piernas', ankle: 'pies', shoes: 'pies', back: 'espalda',
     'c:sock': 'piernas', 'c:shoe': 'pies', 'c:glass': 'cara', 'c:pad': 'rodillas'
   };
   // Recorte del muñeco en vertical (place(..., clip)): capa 3 para el segundo pase (el muñeco, su tinta y las luces de la escena)

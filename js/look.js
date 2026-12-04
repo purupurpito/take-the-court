@@ -45,7 +45,8 @@
   var KEY = 'make-the-cut.look', V = 1, MAX_BYTES = 8192;
 
   var SLOTS = ['head', 'eyes', 'paint', 'marks', 'beard', 'neck', 'under', 'band', 'armL', 'armR', 'elbows', 'wristL', 'wristR',
-    'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears'];
+    'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears', 'back'];
+  // 'back' (espalda: el monigote del calendario de adviento) va detrás de 'ears' por lo mismo
   // 'ears' (pendientes; 1.18, WP7 ronda 1) va al final: antes iban en 'head' y no se podían llevar con ningún gorro; al final no mueve
   // el azar de las demás ranuras ni lo que ya había
   // 'pad' (rodilleras, L.cPad) es de la 1.18: va al final para no mover nada de lo que ya había (random, firmas)
@@ -298,13 +299,25 @@
     { id: 'manguitoMazo', name: 'Manguito del martillo', slot: 'arm', venue: 'P', rarity: 2, unlock: [boss('remate')], as: 'manguito', pc: 'A', g: 'm' },
     { id: 'rodiPulpo', name: 'Rodilleras de pulpo', slot: 'knees', venue: 'P', rarity: 2, unlock: [boss('defensa')], as: 'altas', g: 'f', pl: 1, tris: [64, 72, 112] },
     { id: 'tobiPulpo', name: 'Tobillera de pulpo', slot: 'ankle', venue: 'Y', rarity: 2, unlock: [boss('defensa')], as: 'tela', vc: 'A', g: 'f' },
+    // CALENDARIO DE ADVIENTO (piezas): una prenda por casilla de diciembre (js/adviento.js), con forma propia en doll.js y colores fijos
+    // (no usan fichas). El monigote estrena la ranura 'back' (espalda)
+    { id: 'bufandaPunto', name: 'Bufanda de punto', slot: 'neck', rarity: 2, unlock: [{ adviento: 6 }], g: 'f', hint: 'Del calendario de adviento.', tris: [154, 154, 176] },
+    { id: 'orejeras', name: 'Orejeras de peluche', slot: 'head', rarity: 2, unlock: [{ adviento: 8 }], g: 'f', pl: 1, hint: 'Del calendario de adviento.', tris: [94, 232, 268] },
+    { id: 'tobiCascabeles', name: 'Tobillera de cascabeles', slot: 'ankle', rarity: 2, unlock: [{ adviento: 10 }], g: 'f', hint: 'Del calendario de adviento.', tris: [60, 60, 112] },
+    { id: 'cuernosReno', name: 'Cuernos de reno', slot: 'head', rarity: 3, unlock: [{ adviento: 15 }], g: 'm', pl: 1, hint: 'Del calendario de adviento.', tris: [134, 152, 228] },
+    { id: 'zapasElfo', name: 'Zapatillas de elfo con cascabel', slot: 'shoes', venue: 'P', rarity: 2, unlock: [{ adviento: 17 }], g: 'f', pl: 1, hint: 'Del calendario de adviento.', tris: [76, 76, 76] },
+    { id: 'collarLuces', name: 'Collar de luces', slot: 'neck', rarity: 2, unlock: [{ adviento: 20 }], g: 'm', hint: 'Del calendario de adviento.', tris: [120, 136, 184] },
+    { id: 'gorroElfo', name: 'Gorro de elfo', slot: 'head', rarity: 2, unlock: [{ adviento: 21 }], g: 'm', hint: 'Del calendario de adviento. ' + HIDE_HAIR_HINT, tris: [180, 231, 338] },
+    { id: 'coronaAcebo', name: 'Corona de acebo', slot: 'head', rarity: 3, unlock: [{ adviento: 24 }], g: 'f', hint: 'Del calendario de adviento.', tris: [190, 196, 372] },
+    { id: 'zapasRegalo', name: 'Zapatillas de regalo', slot: 'shoes', venue: 'P', rarity: 3, unlock: [{ adviento: 25 }], g: 'f', pl: 1, hint: 'Del calendario de adviento.', tris: [36, 36, 36] },
+    { id: 'monigote', name: 'Monigote en la espalda', slot: 'back', rarity: 3, unlock: [{ adviento: 28 }], g: 'm', hint: 'Del calendario de adviento. Pegado con celo, ¡inocente!', tris: [24, 72, 88] },
     // ficha de color que se gana (la misma de PALETTE): así la Carrera la concede recorriendo el catálogo
     { id: 'dorado', name: 'Dorado', slot: 'color', hex: 0xf2c14e, rarity: 2, unlock: PALETTE[9].unlock, g: 'm' }
   ];
   var SLOT_GROUP = { arm: ['armL', 'armR'], wrist: ['wristL', 'wristR'] };
   // ranuras cuya pieza va en la malla (geometría o color por vértice); las demás (pintura, marcas, barba, brazalete, mallas,
   // calcetines) solo van en el atlas, salvo lo que diga geo:false en el objeto
-  var GEO_SLOT = { head: 1, eyes: 1, ears: 1, neck: 1, under: 1, armL: 1, armR: 1, elbows: 1, wristL: 1, wristR: 1, hands: 1, knees: 1, ankle: 1, shoes: 1 };
+  var GEO_SLOT = { head: 1, eyes: 1, ears: 1, back: 1, neck: 1, under: 1, armL: 1, armR: 1, elbows: 1, wristL: 1, wristR: 1, hands: 1, knees: 1, ankle: 1, shoes: 1 };
   var BY_ID = {};
   CATALOG.forEach(function (it, i) {
     it.slots = SLOT_GROUP[it.slot] ? SLOT_GROUP[it.slot].slice() : [it.slot];
@@ -358,7 +371,7 @@
   var STYLE_FALLBACK = 'tupe';   // al quitar un peinado que choca (ninguna regla lo nombra)
   // gorros de copa (gorra, gorra al revés, pescador y gorra TTC = gorraMTC): el pelo solo asoma por debajo (doll.js HAT_CLASS; HAIR_UNDER_CAP dice
   // qué peinados asoman enteros)
-  var HIDE_HAIR = ['gorra', 'gorraAtras', 'pescador', 'gorraMTC', 'bandana', 'gorroPompon', 'pescadorCuadros', 'gorroNavidad'];   // (bandana: 1.18, WP3, un casquete de verdad; WP7: gorro de lana y pescador de cuadros)
+  var HIDE_HAIR = ['gorra', 'gorraAtras', 'pescador', 'gorraMTC', 'bandana', 'gorroPompon', 'pescadorCuadros', 'gorroNavidad', 'gorroElfo'];   // (gorroElfo: adviento) (bandana: 1.18, WP3, un casquete de verdad; WP7: gorro de lana y pescador de cuadros)
 
   // ---------------------------------------------------------------- utilidades
   function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -635,7 +648,7 @@
   }
   function canon(f) {
     var p = ['v' + V, f.skin, typeof f.hair === 'number' ? f.hair : '#' + f.hair, f.style];
-    ['hall', 'beach'].forEach(function (ven) { SLOTS.forEach(function (s) { p.push(f[ven][s]); }); });
+    ['hall', 'beach'].forEach(function (ven) { SLOTS.forEach(function (s) { if (s !== 'back' || f[ven][s]) p.push(f[ven][s]); }); });   // (la espalda vacía no cambia la firma de siempre)
     COLOR_KEYS.forEach(function (k) { if (k !== 'pad' || f.colors[k] !== 'auto') p.push(f.colors[k]); });
     if (f.hair2 !== '' || f.hairFx !== '') p.push('h2:' + f.hair2, 'fx:' + f.hairFx);
     return p.join('|');
@@ -694,7 +707,7 @@
     ['hall', 'beach'].forEach(function (ven) {
       SLOTS.forEach(function (s) {
         var list = items(s, ven).filter(can);
-        if (s === 'ears') { f[ven][s] = ''; return; }   // (los pendientes, al final: no mueven el azar de lo de siempre)
+        if (s === 'ears' || s === 'back') { f[ven][s] = ''; return; }   // (los pendientes y la espalda, al final: no mueven el azar de lo de siempre)
         f[ven][s] = list.length && r() < P[s] ? pick(r, list) : (s === 'shoes' && ven === 'hall' ? 'clasicas' : '');
       });
     });
@@ -710,7 +723,7 @@
   var NONE = { head: 'Sin gorro', eyes: 'Sin gafas', paint: 'Sin pintura', marks: 'Sin marcas', beard: 'Sin barba', neck: 'Nada',
     under: 'Nada', band: 'Sin brazalete', armL: 'Sin manguito', armR: 'Sin manguito', elbows: 'Sin coderas', wristL: 'Nada',
     wristR: 'Nada', hands: 'Nada', legs: 'Sin mallas', knees: 'Sin rodilleras', socks: 'Sin calcetines', ankle: 'Nada',
-    shoes: 'Sin zapatillas', ears: 'Sin pendientes', hair2: 'Sin segundo color', hairFx: 'Sin efecto' };
+    shoes: 'Sin zapatillas', ears: 'Sin pendientes', back: 'Nada en la espalda', hair2: 'Sin segundo color', hairFx: 'Sin efecto' };
   /** Nombre de un objeto, peinado, tinte, ficha de color o color de piel/pelo (hex). slot opcional para el «nada» de esa ranura. */
   function name(id, slot) {
     if (id === '' || id == null) return NONE[slot] || 'Nada';
