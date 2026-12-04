@@ -220,6 +220,12 @@ kbd,.key{display:inline-flex;align-items:center;justify-content:center;min-width
 .sb-cds:empty{display:none}
 .sb-cds i{width:7px;height:10px;border-radius:1.5px;background:#ffd23f;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .sb-cds i.r{background:#ff3b3b}
+/* (4-dic-2026: con una tarjeta desaparecían los puntos del marcador) la fila del marcador es una rejilla de 5 columnas: las tarjetas
+   van en la MISMA celda que el nombre (a su derecha) y no como 6º elemento, que corría saque/sets/puntos una columna y dejaba los
+   puntos en una 2ª línea invisible durante el punto (.sb.inplay: columnas de saque y sets a 0) */
+.sb-row>.sb-name{grid-column:2;grid-row:1;min-width:0}
+.sb-row>.sb-cds{grid-column:2;grid-row:1;justify-self:end;margin-left:0;position:relative;z-index:1}
+.sb-row:has(>.sb-cds>i)>.sb-name{padding-right:12px}.sb-row:has(>.sb-cds>i:nth-child(2))>.sb-name{padding-right:21px}.sb-row:has(>.sb-cds>i:nth-child(3))>.sb-name{padding-right:30px}.sb-row:has(>.sb-cds>i:nth-child(4))>.sb-name{padding-right:39px}
 .rc-san .rc-c{display:flex;flex-direction:column;gap:4px}
 .amb-sn .sb-cds{margin:0 4px 0 0}
 .amb-sh{display:block;font:800 13px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
