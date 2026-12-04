@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calendario de adviento TTC</title>
+<style>
+/* Portada del prototipo: cómo encontrar las 31 prendas en el Vestuario del juego */
+:root{--night:#16142b;--paper:#fbf4e4;--ink:#1d1730;--red:#d42630;--fir:#1f7a44;--gold:#f2c14e;--snow:#f6f3ec;--muted:#b9b3d6;
+  --display:"Lilita One","Arial Black",system-ui,sans-serif;--body:"Nunito",system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--snow);font-family:var(--body);font-weight:600}
+body{padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,8vw,48px);line-height:1;margin:0}
+h1 span{color:var(--gold)}
+p{margin:0;line-height:1.5;color:var(--muted);max-width:62ch}
+.go{display:block;text-align:center;text-decoration:none;font-family:var(--display);font-size:24px;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:16px;padding:14px;box-shadow:4px 4px 0 #000}
+.go:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
+.how{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:4px 4px 0 #000}
+.how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.4}
+.how b{color:var(--red)}
+table{width:100%;border-collapse:collapse;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;overflow:hidden;font-size:14px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid rgba(29,23,48,.15);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;background:#efe4cb}
+td.n{font-family:var(--display);font-size:18px;width:2.4em;font-variant-numeric:tabular-nums}
+tr.big td{background:#fff1c9}tr.gift td{background:#e6f3e9}
+.v{font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;border:1.5px solid var(--ink);white-space:nowrap}
+.v.p{background:#ffd9b8}.v.y{background:#bfe3ff}
+.tw{overflow-x:auto;border-radius:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calendario de <span>adviento</span></h1>
+  <p>Las 31 prendas ya están dentro del juego, en el Vestuario. Es una versión de prueba solo para verlas: el calendario con sus casillas se hace cuando elijas cuáles se quedan.</p>
+  <a class="go" href="juego.html">Abrir el juego</a>
+  <div class="how">
+    <ol>
+      <li>En el menú, entra en <b>Vestuario</b>.</li>
+      <li>Busca la pestaña y la fila de la tabla. Las prendas del calendario llevan <b>candado</b>: tócalas igual y te las pruebas.</li>
+      <li><b>Arrastra el dedo</b> sobre el muñeco para girarlo.</li>
+      <li>Arriba cambias entre <b>Pista</b> y <b>Playa</b>: algunas prendas solo existen en una.</li>
+    </ol>
+  </div>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Día</th><th>Prenda</th><th>Dónde está</th></tr></thead>
+    <tbody id="t"></tbody>
+  </table>
+  </div>
+</div>
+<script>
+var D=[[1,'Calcetines de copos','Piernas › Calcetines','p'],[2,'Copo en la mejilla','Cara › Pintura'],[3,'Muñequera de bastón de caramelo','Brazos › Muñequera'],[4,'Mechas de espumillón','Pelo › Efecto de pelo'],
+[5,'Manguito de jersey de renos','Brazos › Manguito','p'],[6,'Bufanda de punto','Cuerpo › Cuello'],[7,'Rodilleras de bastón de caramelo','Piernas › Rodilleras','p'],[8,'Orejeras de peluche','Cabeza › Gorro'],
+[9,'Pendientes de bola de Navidad','Cabeza › Pendientes'],[10,'Tobillera de cascabeles','Piernas › Tobillera'],[11,'Gafas de estrella','Cabeza › Gafas'],[12,'Malla de rayas rojas y blancas','Cuerpo › Mallas'],
+[13,'Mitones de punto','Brazos › Manos','y'],[14,'Calcetines de jersey feo','Piernas › Calcetines','p'],[15,'Cuernos de reno','Cabeza › Gorro'],[16,'Nariz roja de reno','Cara › Marcas'],
+[17,'Zapatillas de elfo con cascabel','Piernas › Zapatillas','p'],[18,'Puntas nevadas','Pelo › Efecto de pelo'],[19,'Manguito de luces de Navidad','Brazos › Manguito','p'],[20,'Collar de luces','Cuerpo › Cuello'],
+[21,'Gorro de elfo','Cabeza › Gorro'],[22,'Calcetines de la suerte','Piernas › Calcetines','p'],[23,'Térmica de jersey navideño','Cuerpo › Interior','p'],[24,'Corona de acebo','Cabeza › Gorro'],
+[25,'Zapatillas de regalo','Piernas › Zapatillas','p'],[26,'Rayas de caramelo bajo los ojos','Cara › Pintura'],[27,'Muñequera de copo','Brazos › Muñequera'],[28,'Monigote en la espalda','Cuerpo › Espalda (fila nueva)'],
+[29,'Rodilleras de copos','Piernas › Rodilleras','p'],[30,'Pelo mitad abeto, mitad rojo','Pelo › Efecto de pelo'],[31,'Gafas «2027» de Nochevieja','Cabeza › Gafas']];
+var BIG={15:1,24:1,25:1,28:1,31:1},h='';
+D.forEach(function(d){h+='<tr class="'+(d[0]<=4?'gift':BIG[d[0]]?'big':'')+'"><td class="n">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+(d[3]==='p'?' <span class="v p">solo Pista</span>':d[3]==='y'?' <span class="v y">solo Playa</span>':'')+'</td></tr>';});
+document.getElementById('t').innerHTML=h;
+</script>
+</body>
+</html>
