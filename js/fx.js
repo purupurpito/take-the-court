@@ -185,7 +185,9 @@
     s = s || {};
     var ci = s.cbColors === true ? 1 : 0;
     if (ci !== PAL_I) applyPal(ci);
-    var bs = s.ballStyle === 'contraste' ? 'contraste' : 'clasico';
+    // Navidad (js/navidad.js, con la decoración encendida): el balón clásico pasa a ser el de Navidad (el de contraste se queda: accesibilidad)
+    var xm = false; try { xm = !!(VB.Navidad && VB.Navidad.on() && s.navDeco !== false); } catch (e) { xm = false; }
+    var bs = s.ballStyle === 'contraste' ? 'contraste' : xm ? 'navidad' : 'clasico';
     if (bs !== BALL_ST) { var old = ballMat.map; ballMat.map = ballTexture(bs); BALL_ST = bs; if (old) old.dispose(); }
   }
 
@@ -324,6 +326,7 @@
   /** Balón: cada cara de la esfera-cubo es un grupo de 3 paneles. Teal (decisión de Ferran, 10-nov-2026): teal, crema y teal oscuro.
    *  style 'contraste' (ajuste ballStyle, E3): amarillo, azul oscuro y crema (el panel del medio, oscuro, lleva el logotipo claro). */
   function ballTexture(style) {
+    if (style === 'navidad') return ballXmasTexture();
     var S = 256, cv = canvas(S, S), g = cv.getContext('2d'), hc = style === 'contraste';
     var cols = hc ? ['#ffd21f', '#13235a', '#fff6c8'] : ['#1cc4b4', '#fffaf0', '#0b8a86'];
     for (var i = 0; i < 3; i++) {
@@ -337,6 +340,30 @@
     // logotipo diminuto en el panel blanco
     g.save(); g.translate(S / 2, S / 2); g.rotate(-Math.PI / 2); g.fillStyle = hc ? 'rgba(255,246,200,0.6)' : 'rgba(8,92,90,0.55)';
     g.font = '800 22px "Big Shoulders Display", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KOLOKA 9', 0, 0); g.restore();
+    var t = tex(cv); t.anisotropy = 4; return t;
+  }
+  /** Balón de Navidad (evento de js/navidad.js): paneles rojo, crema y verde abeto, y una guirnalda dorada de espumillón con bombillas
+   *  de colores que cruza los tres paneles de cada cara (en las caras vecinas va de través: se enrosca alrededor del balón). */
+  function ballXmasTexture() {
+    var S = 256, cv = canvas(S, S), g = cv.getContext('2d'), cols = ['#d42630', '#fff6e6', '#1f7a44'], i;
+    for (i = 0; i < 3; i++) { g.fillStyle = cols[i]; g.fillRect(i * S / 3, 0, S / 3 + 1, S); }
+    g.fillStyle = 'rgba(29,21,48,0.8)'; g.fillRect(S / 3 - 3, 0, 6, S); g.fillRect(2 * S / 3 - 3, 0, 6, S);
+    g.fillStyle = 'rgba(29,21,48,0.9)'; g.fillRect(0, 0, S, 5); g.fillRect(0, S - 5, S, 5); g.fillRect(0, 0, 5, S); g.fillRect(S - 5, 0, 5, S);
+    function wave(x) { return S * 0.5 + Math.sin(x / S * Math.PI * 2) * S * 0.16; }
+    // espumillón: trazo ancho dorado y flecos cortos alrededor
+    g.lineCap = 'round'; g.strokeStyle = '#b8860b'; g.lineWidth = 26; g.beginPath();
+    for (var x = 0; x <= S; x += 4) { if (x) g.lineTo(x, wave(x)); else g.moveTo(x, wave(x)); } g.stroke();
+    g.strokeStyle = '#f2c14e'; g.lineWidth = 16; g.stroke();
+    g.strokeStyle = '#fff1b0'; g.lineWidth = 2;
+    for (x = 3; x < S; x += 5) { var y = wave(x), a = (x * 7.3) % 6.283; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 11, y + Math.sin(a) * 11); g.stroke(); }
+    // bombillas de colores a lo largo de la guirnalda (con su casquillo)
+    var bulbs = ['#ff3b3b', '#3bd16f', '#3b8cff', '#ffd23f', '#ff7bd5'];
+    for (i = 0; i < 6; i++) {
+      x = S * (i + 0.5) / 6; y = wave(x) + 12;
+      g.fillStyle = '#5a5f6b'; g.fillRect(x - 4, y - 8, 8, 6);
+      g.fillStyle = bulbs[i % bulbs.length]; g.beginPath(); g.ellipse(x, y + 5, 7, 10, 0, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.arc(x - 2, y + 2, 2.5, 0, 6.283); g.fill();
+    }
     var t = tex(cv); t.anisotropy = 4; return t;
   }
   function shade(hex, k) {
@@ -1787,7 +1814,7 @@
     /** Informe 4.7: modo efectivo del indicador de caída ('siempre' | 'retira' | 'no') para el ajuste landAid y la dificultad dadas. */
     landAidOf: landAidOf,
     /** main.js: onSettings(s, k) al cambiar un ajuste (k = clave) y al arrancar (k = null). */
-    onSettings: function (s, k) { if (s && (k == null || k === 'cbColors' || k === 'ballStyle')) applyOpts(s); },
+    onSettings: function (s, k) { if (s && (k == null || k === 'cbColors' || k === 'ballStyle' || k === 'navDeco')) applyOpts(s); },
     /** Partículas en coordenadas de simulación (interfaz del contrato). */
     burst: function (x, y, z, n, power) { burstAt(x, y, z, n, power, 1, 0.92, 0.7, 1, 9); },
     /** Polvo de la tarima (coords de sim), p. ej. planchas cosméticas de players.js. */

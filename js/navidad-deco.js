@@ -3,10 +3,14 @@
  * grupo raíz; aquí no se mira nada de dentro de arena.js: todo llega en build(o). Sencilla y barata, pensada para el móvil:
  *  - LUCES EN LA GRADA: guirnaldas de bombillas de colores delante de la primera fila de cada grada y por encima de la última (si la grada
  *    es honda), con su cable. Las bombillas parpadean en el shader (uniforme uTime): 1 dibujo para todas + 1 para los cables.
- *  - NIEVE SUAVE (solo pabellón): copos en puntos que caen y se mecen en el shader, sin CPU por frame. Se apagan muy cerca de la cámara (no
+ *  - NIEVE SUAVE (pabellón y playa, 4-dic: Ferran la quiere también en la playa): copos en puntos que caen y se mecen en el shader, sin CPU por frame. Se apagan muy cerca de la cámara (no
  *    tapan la jugada) y lejos. 1 dibujo; cuántos se dibujan depende del nivel de calidad (setDrawRange, sin rehacer nada).
  *  - GUIRNALDAS EN LA RED: espumillón verde en espiral por los dos postes y en festones bajo el borde de abajo de la red (nunca en la cinta
  *    de arriba: la red se tiene que seguir leyendo), con bolas rojas y doradas. 1 dibujo para el espumillón y 1 para las bolas.
+ *  - EL TRINEO DE PAPÁ NOEL (4-dic, Ferran: «que pase de tanto en tanto volando»): cada 2-4 minutos, justo al acabar un punto (nunca en
+ *    plena jugada), cruza de banda a banda justo por encima de la red, por delante (lado de la cámara), a ~2,7 m (la cámara del partido mira hacia abajo:
+ *    más alto no se ve), con tres renos (el de delante con la nariz roja) y un rastro de estrellitas. 2 dibujos mientras pasa, 0 el resto
+ *    del tiempo. sleigh() lo lanza ya (pruebas y capturas).
  * Nada de esto toca la sim ni g.rng (el azar de la decoración es un PRNG propio con semilla fija). Sin asignaciones por frame.
  *
  * API (VB.NavidadDeco):
@@ -22,7 +26,7 @@
 (function () {
   'use strict';
   var VB = window.VB = window.VB || {};
-  var T = null, grp = null, O = null, U = null, snow = null, bulbs = null, wires = null, garl = null, balls = null;
+  var T = null, grp = null, O = null, U = null, snow = null, bulbs = null, wires = null, garl = null, balls = null, sl = null;
   var FLAKES = [300, 650, 1100], FLAKES_MAX = 1100, BULB_MAX = 900, SP = 0.42, SAG = 0.16, SPAN = 2.6;
   var BULB_C = [0xffe2a0, 0xff3b3b, 0x39d36a, 0xffc93c, 0x4aa8ff];
   var GREEN = 0x1f8a4c, BALL_C = [0xd42630, 0xf2c14e, 0xd42630, 0xf6f3ec];
@@ -42,7 +46,7 @@
     ink.forEach(function (c) { if (VB.TOON && VB.TOON.drop) VB.TOON.drop(c); else if (c.parent) c.parent.remove(c); });
   }
   function clear() {
-    disposeObj(grp); grp = null; snow = bulbs = wires = garl = balls = null;
+    disposeObj(grp); grp = null; snow = bulbs = wires = garl = balls = sl = null;
     info.bulbs = info.flakes = info.drawn = info.garland = 0; info.kind = '';
   }
 
@@ -119,14 +123,14 @@
     info.bulbs = pts.length;
   }
 
-  // ---------------------------------------------------------------- nieve (pabellón)
+  // ---------------------------------------------------------------- nieve (pabellón y playa)
   function buildSnow(o) {
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z1 = 0, i, S = o.seats || [];
     for (i = 0; i < S.length; i++) { var s = S[i]; if (s.x < x0) x0 = s.x; if (s.x > x1) x1 = s.x; if (s.y < y0) y0 = s.y; if (s.y > y1) y1 = s.y; if (s.z > z1) z1 = s.z; }
     var H = o.hall || { x: 30, y: 26, h: 20 };
     if (!(x1 > x0)) { x0 = -H.x * 0.8; x1 = H.x * 0.8; y0 = -H.y * 0.8; y1 = H.y * 0.8; }
     x0 = Math.max(x0 - 1, -H.x); x1 = Math.min(x1 + 1, H.x); y0 = Math.max(y0 - 1, -H.y); y1 = Math.min(y1 + 1, H.y);
-    var top = Math.min(Math.max(z1 + 6, 12), (H.h || 20) - 1), r = prng(0x5e0f1a), N = FLAKES_MAX;
+    var top = o.kind === 'beach' ? 14 : Math.min(Math.max(z1 + 6, 12), (H.h || 20) - 1), r = prng(0x5e0f1a), N = FLAKES_MAX;
     var pos = new Float32Array(N * 3), rnd = new Float32Array(N * 2);
     for (i = 0; i < N; i++) {
       // más copos sobre la pista que en la grada (la mitad en un rectángulo de 24 × 14 alrededor de la red)
@@ -207,6 +211,112 @@
     info.garland = B.i.length / 3 + bp.length * 80;
   }
 
+  // ---------------------------------------------------------------- el trineo de Papá Noel
+  /** Junta piezas {g, x, y, z (three, relativas al trineo), rx, ry, rz, sx, sy, sz, c} en una geometría con color por vértice. */
+  function merge(list) {
+    var P = [], N = [], C = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3(), col = new T.Color();
+    list.forEach(function (it) {
+      var g = it.g.index ? it.g.toNonIndexed() : it.g; if (g !== it.g) it.g.dispose();
+      q.setFromEuler(e.set(it.rx || 0, it.ry || 0, it.rz || 0)); m.compose(v.set(it.x || 0, it.y || 0, it.z || 0), q, sc.set(it.sx || 1, it.sy || 1, it.sz || 1));
+      g.applyMatrix4(m); col.set(it.c);
+      var pa = g.attributes.position, na = g.attributes.normal;
+      for (var k = 0; k < pa.count; k++) { P.push(pa.getX(k), pa.getY(k), pa.getZ(k)); N.push(na.getX(k), na.getY(k), na.getZ(k)); C.push(col.r, col.g, col.b); }
+      g.dispose();
+    });
+    var out = new T.BufferGeometry();
+    out.setAttribute('position', new T.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); out.setAttribute('color', new T.Float32BufferAttribute(C, 3));
+    out.computeBoundingSphere(); return out;
+  }
+  var SL_EVERY = [120, 240], SL_DUR = 4.5, SL_FIRST = 40;
+  /** Trineo (mira hacia +z local), Papá Noel con su saco, tres renos en fila y las riendas: UNA malla; y un rastro de estrellitas. */
+  function buildSleigh(o) {
+    var red = 0xd42630, redD = 0xa81c25, gold = 0xf2c14e, white = 0xfbf8f2, skin = 0xf0c9a6, brown = 0x7a4a2a, brownD = 0x4e2e1a, ink = 0x1d1530, sack = 0x9c6b3e;
+    var L = [], box = function (w, h, d) { return new T.BoxGeometry(w, h, d); }, sph = function (r) { return new T.SphereGeometry(r, 10, 8); }, cyl = function (a, b, h) { return new T.CylinderGeometry(a, b, h, 8); };
+    // trineo: caja roja con el respaldo alto, filete dorado y patines curvos
+    L.push({ g: box(1.3, 0.55, 1.9), y: 0.55, c: red }, { g: box(1.3, 0.75, 0.25), y: 0.95, z: -0.85, c: redD }, { g: box(1.36, 0.08, 1.96), y: 0.84, c: gold });
+    for (var sd = -1; sd <= 1; sd += 2) {
+      L.push({ g: box(0.08, 0.06, 2.4), x: sd * 0.55, y: 0.05, z: 0.1, c: gold });
+      L.push({ g: new T.TorusGeometry(0.28, 0.04, 6, 10, Math.PI), x: sd * 0.55, y: 0.33, z: 1.3, ry: Math.PI / 2, rz: -Math.PI / 2, c: gold });
+      L.push({ g: cyl(0.03, 0.03, 0.35), x: sd * 0.55, y: 0.22, z: -0.5, c: gold }, { g: cyl(0.03, 0.03, 0.35), x: sd * 0.55, y: 0.22, z: 0.6, c: gold });
+    }
+    // saco de regalos detrás y Papá Noel sentado
+    L.push({ g: sph(0.5), y: 1.15, z: -0.5, sy: 1.1, c: sack }, { g: sph(0.12), y: 1.7, z: -0.5, c: red });
+    L.push({ g: sph(0.42), y: 1.15, z: 0.25, sy: 1.15, c: red }, { g: box(0.86, 0.1, 0.86), y: 1.02, z: 0.25, c: ink });
+    L.push({ g: sph(0.25), y: 1.72, z: 0.3, c: skin }, { g: sph(0.24), y: 1.6, z: 0.42, sy: 1.2, sz: 0.7, c: white });   // cabeza y barba
+    L.push({ g: new T.ConeGeometry(0.24, 0.45, 10), y: 2.05, z: 0.22, rx: -0.5, c: red }, { g: new T.CylinderGeometry(0.27, 0.27, 0.09, 10), y: 1.9, z: 0.28, c: white }, { g: sph(0.07), y: 2.22, z: 0.05, c: white });
+    for (sd = -1; sd <= 1; sd += 2) L.push({ g: cyl(0.08, 0.08, 0.55), x: sd * 0.32, y: 1.3, z: 0.6, rx: 1.2, c: red });   // brazos con las riendas
+    // tres renos en fila delante: cuerpo, patas a galope, cuello, cabeza, cornamenta; el primero con la nariz roja
+    for (var r = 0; r < 3; r++) {
+      var z0 = 2.6 + r * 1.55, rx2 = r % 2 ? 0.25 : -0.25;
+      L.push({ g: sph(0.4), x: rx2, y: 0.85, z: z0, sx: 0.75, sy: 0.7, sz: 1.35, c: brown });
+      L.push({ g: cyl(0.06, 0.05, 0.6), x: rx2 - 0.15, y: 0.5, z: z0 + 0.35, rx: -0.7, c: brownD }, { g: cyl(0.06, 0.05, 0.6), x: rx2 + 0.15, y: 0.5, z: z0 + 0.3, rx: -0.9, c: brownD });
+      L.push({ g: cyl(0.06, 0.05, 0.6), x: rx2 - 0.15, y: 0.55, z: z0 - 0.4, rx: 0.9, c: brownD }, { g: cyl(0.06, 0.05, 0.6), x: rx2 + 0.15, y: 0.55, z: z0 - 0.35, rx: 0.7, c: brownD });
+      L.push({ g: cyl(0.12, 0.16, 0.55), x: rx2, y: 1.2, z: z0 + 0.45, rx: 0.55, c: brown }, { g: sph(0.2), x: rx2, y: 1.45, z: z0 + 0.65, sz: 1.35, c: brown });
+      L.push({ g: sph(r === 2 ? 0.085 : 0.06), x: rx2, y: 1.42, z: z0 + 0.92, c: r === 2 ? 0xff2020 : ink });
+      for (sd = -1; sd <= 1; sd += 2) {
+        L.push({ g: cyl(0.025, 0.03, 0.4), x: rx2 + sd * 0.12, y: 1.75, z: z0 + 0.55, rz: -sd * 0.5, c: 0xd9c7a0 });
+        L.push({ g: cyl(0.02, 0.025, 0.22), x: rx2 + sd * 0.25, y: 1.88, z: z0 + 0.6, rz: -sd * 1.2, c: 0xd9c7a0 });
+      }
+      L.push({ g: new T.TorusGeometry(0.3, 0.035, 5, 10), x: rx2, y: 1.05, z: z0 + 0.28, ry: 0, rx: Math.PI / 2 - 0.5, c: red });   // collar
+    }
+    for (sd = -1; sd <= 1; sd += 2) L.push({ g: cyl(0.015, 0.015, 4.2), x: sd * 0.2, y: 1.15, z: 2.95, rx: Math.PI / 2 + 0.05, c: ink });   // riendas
+    var g = merge(L), mat = VB.TOON && VB.TOON.toonMat ? VB.TOON.toonMat({ vertexColors: true }) : new T.MeshLambertMaterial({ vertexColors: true });
+    var mesh = new T.Mesh(g, mat); mesh.name = 'xmasSleigh'; mesh.frustumCulled = false;
+    var obj = new T.Group(); obj.name = 'xmasSleighGrp'; obj.add(mesh); obj.scale.setScalar(0.8); obj.visible = false;
+    // rastro de estrellitas doradas (puntos en coordenadas de mundo; se encienden al pasar y se apagan solos en el shader)
+    var TN = 90, tp = new Float32Array(TN * 3), tb = new Float32Array(TN);
+    for (var i = 0; i < TN; i++) tb[i] = -99;
+    var tg = new T.BufferGeometry(); tg.setAttribute('position', new T.BufferAttribute(tp, 3)); tg.setAttribute('aB', new T.BufferAttribute(tb, 1));
+    var tm = new T.ShaderMaterial({ uniforms: { uTime: U.uTime, uScale: U.uScale },
+      vertexShader: 'attribute float aB; uniform float uTime; uniform float uScale; varying float vA; void main(){ float age = uTime - aB; vec3 p = position; p.y -= age * 0.6;' +
+        ' vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; vA = clamp(1.0 - age / 1.6, 0.0, 1.0) * step(0.0, age);' +
+        ' gl_PointSize = clamp(0.35 * uScale / max(-mv.z, 0.1), 0.0, 12.0) * (0.4 + 0.6 * vA); }',
+      fragmentShader: 'varying float vA; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float st = max(1.0 - smoothstep(0.0, 0.08, abs(c.x)) * 0.0, 0.0);' +
+        ' float a = (smoothstep(0.5, 0.0, d) * 0.6 + (1.0 - smoothstep(0.0, 0.06, min(abs(c.x), abs(c.y)))) * smoothstep(0.5, 0.1, d)) * vA; if (a < 0.03) discard; gl_FragColor = vec4(1.0, 0.86, 0.45, a); }',
+      transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+    var trail = new T.Points(tg, tm); trail.name = 'xmasSleighTrail'; trail.frustumCulled = false; trail.visible = false;
+    grp.add(obj); grp.add(trail);
+    sl = { obj: obj, trail: trail, tp: tp, tb: tb, ti: 0, tNext: 0, t0: -1, emit: 0, kind: o.kind, hall: o.hall || { x: 30, y: 26, h: 20 }, sx: 0, side: 1, dir: 1, seed: prng(0x5a7a), n: 0 };
+  }
+  var _p = null, _q = null, _a = null, _b = null, lastT = 0;
+  function slPos(f, out) {   // f 0..1 a lo largo de la pasada → posición de sim {x, y, z}
+    // (la cámara del partido mira hacia abajo y sobre la pista solo ve ~3,5 m de alto: pasa por ahí, por encima de la red, de grada a grada)
+    var W = 14;
+    out.x = sl.sx; out.y = sl.dir * (-W + 2 * W * f); out.z = 2.4 + Math.sin(f * Math.PI * 2) * 0.12 + Math.sin(f * Math.PI) * 0.2;
+    return out;
+  }
+  function stepSleigh(t, camera) {
+    lastT = t;
+    if (!sl) return;
+    if (!_p) { _p = { x: 0, y: 0, z: 0 }; _q = { x: 0, y: 0, z: 0 }; }
+    if (sl.tNext === 0) sl.tNext = t + SL_FIRST;
+    // solo al empezar la pausa de un punto (g.mode pasa a 'point'): nunca cruza en plena jugada
+    var g = VB.ctx && VB.ctx.game, pt = !!(g && g.mode === 'point');
+    if (sl.t0 < 0 && t >= sl.tNext && pt && !sl.pt) launch(t, camera);
+    sl.pt = pt;
+    if (sl.t0 < 0) return;
+    var f = (t - sl.t0) / SL_DUR;
+    if (f >= 1) { sl.obj.visible = false; sl.t0 = -1; sl.tNext = t + SL_EVERY[0] + (SL_EVERY[1] - SL_EVERY[0]) * sl.seed(); if (t - sl.emit > 2) sl.trail.visible = false; return; }
+    slPos(f, _p); slPos(Math.min(1, f + 0.01), _q);
+    if (!_a) { _a = new T.Vector3(); _b = new T.Vector3(); }
+    var a = VB.toThree(_p.x, _p.y, _p.z, _a), b = VB.toThree(_q.x, _q.y, _q.z, _b);
+    sl.obj.position.copy(a); sl.obj.rotation.set(0, Math.atan2(b.x - a.x, b.z - a.z), 0);
+    // estrellitas: una cada ~0,1 s desde el trineo
+    if (t - sl.emit > 0.1) {
+      sl.emit = t; var i = sl.ti; sl.ti = (sl.ti + 1) % sl.tb.length;
+      sl.tp[i * 3] = a.x; sl.tp[i * 3 + 1] = a.y + 1; sl.tp[i * 3 + 2] = a.z; sl.tb[i] = U.uTime.value;
+      sl.trail.geometry.attributes.position.needsUpdate = true; sl.trail.geometry.attributes.aB.needsUpdate = true;
+    }
+  }
+  /** Lanza una pasada: por el fondo, al otro lado de la pista de donde está la cámara (o al revés si la cámara está en medio). */
+  function launch(t, camera) {
+    if (!sl) return;
+    var cx = camera ? camera.position.x : 0;   // (sim.x = three.x)
+    var far = -1.8;   // (justo delante de la red, del lado de la cámara: ahí se ve más alto; tus jugadores están más atrás)
+    sl.sx = (cx > 0 ? -1 : 1) * far; sl.dir = (sl.n++ % 2) ? -1 : 1;
+    sl.t0 = t; sl.obj.visible = true; sl.trail.visible = true;
+  }
+
   // ---------------------------------------------------------------- montaje
   function build(o) {
     if (!o || !o.THREE || !o.root) return;
@@ -218,8 +328,9 @@
     o.root.add(grp);
     info.kind = o.kind;
     buildLights(o.seats || []);
-    if (o.kind === 'hall') buildSnow(o);
+    buildSnow(o);
     buildGarland(o.hw > 0 ? o.hw : 4.5);
+    buildSleigh(o);
     quality(o.rank | 0, !!o.mobile);
   }
   function quality(rank, mobile) {
@@ -231,11 +342,14 @@
     if (!grp || !U) return;
     U.uTime.value = t % 3600;
     if (camera && camera.projectionMatrix) U.uScale.value = (h || 720) * 0.5 * camera.projectionMatrix.elements[5];
+    stepSleigh(t, camera);
   }
 
   VB.NavidadDeco = {
     build: build, quality: quality, step: step, clear: clear,
     net: function (hw) { if (grp && O && hw > 0) buildGarland(hw); },
+    sleigh: function () { if (sl) launch(lastT, VB.ctx && VB.ctx.camera); return !!sl; },
+    sleighInfo: function () { return sl ? { on: sl.t0 >= 0, next: sl.tNext, x: sl.sx, pos: sl.obj.position.toArray() } : null; },
     info: function () { return { bulbs: info.bulbs, flakes: info.flakes, drawn: info.drawn, garland: info.garland, kind: info.kind }; },
     _strings: stringsFrom
   };

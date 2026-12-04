@@ -139,6 +139,19 @@ async function gl() {
       out.row = !!document.querySelector('#optList [data-opt="navDeco"]');
       return out;
     })()`, true);
+    // b3) 4-dic: el 1r árbitro de Papá Noel, el balón de Navidad y el trineo (sleigh() lo lanza ya; cruza por delante de la red)
+    const x2 = await page.evalJs(`(async function(){
+      function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+      var out = {}, s = VB.ctx.scene;
+      out.sl = VB.NavidadDeco.sleigh(); await wait(2000); out.si = VB.NavidadDeco.sleighInfo();
+      var o = s.getObjectByName('xmasSleighGrp'); out.vis = !!(o && o.visible);
+      if (o) { var v = o.getWorldPosition(new THREE.Vector3()).project(VB.ctx.camera); out.ndc = [+v.x.toFixed(2), +v.y.toFixed(2)]; }
+      await wait(3000); out.after = !!(o && o.visible);
+      c = VB.ctx; c.actions.setSetting('navDeco', false); await wait(200); var bOff = !!s.getObjectByName('xmasSleighGrp'); c.actions.setSetting('navDeco', true); await wait(200);
+      out.offGone = !bOff;
+      return out;
+    })()`, true);
+    check(x2.sl && x2.vis && x2.ndc && Math.abs(x2.ndc[0]) < 1 && x2.ndc[1] < 1 && x2.ndc[1] > -1 && !x2.after && x2.offGone, 'trineo: cruza a la vista y se va; con la decoración apagada no está (' + JSON.stringify(x2) + ')');
     check(!tg.off.deco && !tg.off.kind && tg.on.deco && tg.on.kind === 'hall' && tg.row, 'ajuste «Decoración de Navidad»: No la quita y Sí la vuelve a montar en vivo (' + JSON.stringify(tg) + ')');
     // c) playa y vuelta sin fugas
     const cyc = await page.evalJs(`(async function(){
@@ -151,7 +164,7 @@ async function gl() {
       await wait(1500);
       return { base: base, end: mem(), beach: beach, hall: VB.NavidadDeco.info() };
     })()`, true);
-    check(cyc.beach && cyc.beach.kind === 'beach' && cyc.beach.bulbs > 30 && cyc.beach.flakes === 0 && cyc.beach.garland > 0, 'playa: ' + (cyc.beach && cyc.beach.bulbs) + ' bombillas y guirnaldas, sin nieve');
+    check(cyc.beach && cyc.beach.kind === 'beach' && cyc.beach.bulbs > 30 && cyc.beach.flakes > 0 && cyc.beach.garland > 0, 'playa: ' + (cyc.beach && cyc.beach.bulbs) + ' bombillas, guirnaldas y nieve');
     check(cyc.base.geo === cyc.end.geo && cyc.base.tex === cyc.end.tex, 'Palau → Platja → Can Rebot → Palau ×3 sin fugas (geometrías ' + cyc.base.geo + ' → ' + cyc.end.geo + ', texturas ' + cyc.base.tex + ' → ' + cyc.end.tex + ')');
     // d) el gorro en el muñeco: lookSelfTest
     const st = await page.evalJs(`(function(){ try { var r = VB.Doll.lookSelfTest(); return { ok: r.ok, fails: r.fails.slice(0, 8), t: r.tris && r.tris.gorroNavidad, items: r.items }; } catch (e) { return { ok: false, fails: [String(e)] }; } })()`);

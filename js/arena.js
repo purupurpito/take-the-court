@@ -729,6 +729,12 @@
     Cp.geo(new THREE.SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.42), 0, HC + 0.02, -0.006, cw, 0, -0.18, 0, RX + 0.026, RY + 0.02, RZ + 0.026);
     Cp.geo(new THREE.CylinderGeometry(0.15, 0.15, 0.014, 14, 1, false, -Math.PI / 2, Math.PI), 0, HC + 0.105, RZ * 0.62, cv, 0, 0.22, 0, 1.15, 1, 1.25);
     G.cap = Cp.build();
+    // Navidad (js/navidad.js, decoOn): gorro de Papá Noel del 1r árbitro: vuelta blanca, copa roja caída hacia atrás y pompón
+    var Xh = new Builder(), xr = col('#d42630'), xw = col('#fbf8f2');
+    Xh.geo(new THREE.CylinderGeometry(RX + 0.035, RX + 0.04, 0.075, 16, 1), 0, HC + 0.135, -0.02, xw, -0.2, 0, 0);
+    Xh.geo(new THREE.ConeGeometry(RX + 0.01, 0.42, 14, 1, true), 0, HC + 0.33, -0.1, xr, -0.62, 0, 0);
+    Xh.geo(new THREE.SphereGeometry(0.06, 8, 6), 0, HC + 0.46, -0.27, xw);
+    G.xhat = Xh.build();
     return G;
   }
   function makePerson(o) {
@@ -847,7 +853,7 @@
       look.hair = hairB; look.shine = shineB;
       // aspecto propio (24-nov): cada pieza en su hueso de la cabeza; refLook las abre (escala 1) o las pliega (BONE_OFF)
       for (var lk in lookG) { var lb = new THREE.Bone(); head.add(lb); parts.push({ g: lookG[lk], b: bones.length }); bones.push(lb); look[lk] = lb; }
-      look.skinHex = o.skin; look.hairHex = o.hair; look.shineHex = o.shine || '#f6d7bc';
+      look.skinHex = o.skin; look.hairHex = o.hair; look.shineHex = o.shine || '#f6d7bc'; look.shirtHex = o.shirt; look.pantsHex = o.pants;
     }
     var shBall = new THREE.SphereGeometry(0.074, sg(9), lo ? 5 : 6), sleeveG = new THREE.CylinderGeometry(0.071, 0.064, 0.13, sg(9), 1, true);
     var uArmG = new THREE.CylinderGeometry(0.044, 0.044, CH.elb, sg(8), 1, true), elbG = new THREE.SphereGeometry(0.047, sg(8), lo ? 4 : 6);
@@ -940,7 +946,9 @@
   }
   function refLook() {
     var P = R1, L = P && P.look; if (!L) return;
-    var beach = !!BEACH.on, S = refSpec(); REFL.cur = S;
+    var beach = !!BEACH.on, S = refSpec(), X = refXmas(); REFL.cur = S;
+    // Navidad: el 1r árbitro va de Papá Noel (traje rojo, barba y bigote blancos, gorro); la complexión y la piel, las suyas
+    if (X) S = Object.assign({}, S, { beard: true, stache: true, hairC: '#f4f1ea', cap: false, brow: 'flat' });
     var Bd = REF_BUILD[S.build] || REF_BUILD.normal, kl = Bd.legs, kt = Bd.trunk, w = Bd.w;
     if (beach) { kl = 1 + (kl - 1) * 0.5; kt = 1 + (kt - 1) * 0.5; }   // (playa: sin la silla alta, más bajito)
     if (L.legs) {
@@ -950,28 +958,32 @@
     }
     function on(b, v) { if (b) b.scale.setScalar(v ? 1 : BONE_OFF); }
     var cap = !!S.cap;
-    on(L.hair, S.hair === 'full' && !cap); on(L.thin, S.hair === 'thin'); on(L.shine, S.hair !== 'full' && !cap);
+    on(L.hair, S.hair === 'full' && !cap && !X); on(L.thin, S.hair === 'thin' || X); on(L.shine, S.hair !== 'full' && !cap && !X); on(L.xhat, X);
     on(L.glR, S.glasses === 'round'); on(L.glT, S.glasses === 'thin'); on(L.stache, !!S.stache); on(L.beard, !!S.beard); on(L.cap, cap);
     on(L.browF, S.brow !== 'frown'); on(L.browW, S.brow === 'frown');
-    refColors(S.skin || L.skinHex, S.hairC || L.hairHex);
+    refColors(S.skin || L.skinHex, S.hairC || L.hairHex, X);
     if (P.st) { P.root.updateMatrixWorld(true); P.head.getWorldPosition(_v); P.st.hx = _v.x; P.st.hy = _v.y; P.st.hz = _v.z; }
   }
   /** Vértices del 1r con su color de piel, pelo y brillo de la calva (los busca una vez tras fusionar). */
   function refColorsInit(sm) {
     var L = R1 && R1.look; if (!L || !L.vr || !sm) return;
-    var ca = sm.geometry.attributes.color, want = { skin: col(L.skinHex), hair: col(L.hairHex), shine: col(L.shineHex) }, idx = { skin: [], hair: [], shine: [] };
+    var ca = sm.geometry.attributes.color, want = { skin: col(L.skinHex), hair: col(L.hairHex), shine: col(L.shineHex), shirt: col(L.shirtHex || '#2f4f86'), pants: col(L.pantsHex || '#2c3240') },
+      idx = { skin: [], hair: [], shine: [], shirt: [], pants: [] };
     for (var v = L.vr[0]; v < L.vr[1]; v++) {
       var r = ca.getX(v), g2 = ca.getY(v), b = ca.getZ(v);
       for (var k in want) { var c = want[k]; if (Math.abs(r - c.r) < 1e-4 && Math.abs(g2 - c.g) < 1e-4 && Math.abs(b - c.b) < 1e-4) { idx[k].push(v); break; } }
     }
-    L.cIdx = idx; L.mesh = sm; REFL.col = L.skinHex + L.hairHex;
+    L.cIdx = idx; L.mesh = sm; REFL.col = L.skinHex + L.hairHex + '0';
   }
-  function refColors(skinHex, hairHex) {
-    var L = R1 && R1.look; if (!L || !L.cIdx || !L.mesh || REFL.col === skinHex + hairHex) return;
-    REFL.col = skinHex + hairHex;
+  /** ¿El 1r árbitro va de Papá Noel? (evento de Navidad con la decoración encendida; decoOn más abajo) */
+  function refXmas() { try { return decoOn(); } catch (e) { return false; } }
+  function refColors(skinHex, hairHex, xmas) {
+    var L = R1 && R1.look, key = skinHex + hairHex + (xmas ? '1' : '0'); if (!L || !L.cIdx || !L.mesh || REFL.col === key) return;
+    REFL.col = key;
     var ca = L.mesh.geometry.attributes.color, sk = col(skinHex), hr = col(hairHex), sh = col(skinHex).lerp(col('#fff4e8'), 0.45);
     function paint(a, c) { for (var i = 0; i < a.length; i++) ca.setXYZ(a[i], c.r, c.g, c.b); }
     paint(L.cIdx.skin, sk); paint(L.cIdx.hair, hr); paint(L.cIdx.shine, sh);
+    paint(L.cIdx.shirt, col(xmas ? '#d42630' : (L.shirtHex || '#2f4f86'))); paint(L.cIdx.pants, col(xmas ? '#b81e28' : (L.pantsHex || '#2c3240')));   // (Navidad: traje rojo)
     ca.updateRange.offset = L.vr[0] * 3; ca.updateRange.count = (L.vr[1] - L.vr[0]) * 3; ca.needsUpdate = true;
   }
   /** Fusiona a todos los oficiales (ya colocados) en una SkinnedMesh con un esqueleto común (7 huesos por persona: raíz,
@@ -5784,6 +5796,7 @@
       else if (k === 'navDeco' && xmasOn()) {   // Navidad: decoración encendida o apagada en vivo
         if (crowdU && crowdU.uXmas) crowdU.uXmas.value = decoOn() ? 1 : 0;
         if (VB.NavidadDeco) { try { if (decoOn()) xmasDeco(); else VB.NavidadDeco.clear(); } catch (e) { } }
+        try { refLook(); } catch (e) { }   // (el 1r árbitro: de Papá Noel o con su ropa)
       }
     },
     /** Luz de la playa: 'dia' | 'tarde' (en vivo; sin argumento devuelve la actual). Las sedes de luz fija la ignoran. */
