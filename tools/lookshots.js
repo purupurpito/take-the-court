@@ -314,11 +314,11 @@ true;
 
 // ---------------------------------------------------------------- plan
 const SLOT_GROUP = {
-  head: 'head', eyes: 'head', ears: 'head', paint: 'head', marks: 'head', beard: 'head',
+  head: 'head', eyes: 'head', ears: 'head', paint: 'head', marks: 'head', beard: 'head', hairFx: 'head',
   neck: 'torso', under: 'torso', band: 'torso', armL: 'torso', armR: 'torso', elbows: 'torso', wristL: 'torso', wristR: 'torso', hands: 'torso',
   legs: 'legs', knees: 'legs', socks: 'legs', ankle: 'legs', shoes: 'legs'
 };
-const SLOT_REGION = { head: 'head', eyes: 'head', ears: 'head', paint: 'head', marks: 'head', beard: 'head', neck: 'bust', under: 'torso', band: 'torso',
+const SLOT_REGION = { hairFx: 'head', head: 'head', eyes: 'head', ears: 'head', paint: 'head', marks: 'head', beard: 'head', neck: 'bust', under: 'torso', band: 'torso',
   armL: 'torso', armR: 'torso', elbows: 'torso', wristL: 'torso', wristR: 'torso', hands: 'torso', legs: 'legs', knees: 'legs', socks: 'legs', ankle: 'feet', shoes: 'feet' };
 const VIEWS5 = ['front', 'q3l', 'sideR', 'back', 'top'];
 function wearSlot(slot) { return slot === 'armL' ? 'arm' : slot === 'wristL' ? 'wrist' : slot; }

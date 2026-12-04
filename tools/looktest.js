@@ -81,15 +81,15 @@ check(C.every(x => Object.isFrozen(x)), 'objetos del catálogo congelados');
 const SPEC = {
   style: 'tupe coleta afro flequillo rapado mono trenzas dosmonos coletas cresta' +   // + los 22 de 1.16 (WP2 del plan del Vestuario)
     ' alCero degradado cepillo undercut crop pinchos rizosCortos afroCorto frohawk raices twists rastas despeinado cortina melenita mullet ondas melena semirrecogido coletaBaja trenza monoBajo',
-  head: 'cinta cintaRizo bandana gorra gorraAtras visera pescador corona gorraMTC' + ' diadema pinzas gorroPompon pescadorCuadros viseraGafas' + ' gorroNavidad', ears: 'pendientes',   // (gorraMTC: online, fase 3; + los de WP7; los pendientes, en su ranura)
-  eyes: 'frente pasta oscuras deporte espejo gafasRedondas aviador gafasVentisca', paint: 'zinc rayas rayasEq estrella pinturaEquipo rayoOjo balonCara manchaTinta', marks: 'pecas tirita tiraNasal tiritaNariz', beard: 'bigote perilla tresDias barba bigote70',   // (barba: 1.16, WP3; WP7)
+  head: 'cinta cintaRizo bandana gorra gorraAtras visera pescador corona gorraMTC' + ' diadema pinzas gorroPompon pescadorCuadros viseraGafas' + ' gorroNavidad', ears: 'pendientes' + ' pendientesBola',   // (gorraMTC: online, fase 3; + los de WP7; los pendientes, en su ranura)
+  eyes: 'frente pasta oscuras deporte espejo gafasRedondas aviador gafasVentisca' + ' gafasEstrella gafas2027', paint: 'zinc rayas rayasEq estrella pinturaEquipo rayoOjo balonCara manchaTinta' + ' copoCara rayasCaramelo', marks: 'pecas tirita tiraNasal tiritaNariz' + ' narizReno', beard: 'bigote perilla tresDias barba bigote70',   // (barba: 1.16, WP3; WP7)
  
   neck: 'medalla conchas bandanaCuello silbato cadenaPlata', under: 'termica licra licraCorta', band: 'capitan', legs: 'malla mallaLarga mallaUnLado malla34',
   armL: 'manguito manguitoRayas manguitoCuadros manguitoLlamas manguitoRayos manguitoOro kinesio manguitoMazo manguitoMedio manguitoBajo manguitoBicolor manguitoFundido manguitoEstrella manguitoNumero manguitoOlas manguitoTinta manguitoRed manguitoHolo', elbows: 'coderas',
   wristL: 'muneq reloj munhCanon cintaMuneca muneqDoble', hands: 'dedos mitones dedosMuro dedosColor', knees: 'cortas altas bajadas rodiPulpo rodillerasColor rodilleraUna', socks: 'tobilleros media altos altosRayas desparejados compresion lunares caido sandia calcBalones calcLlamas',
   ankle: 'blanca tela pulseraTob escarpines tobiPulpo escarpinesNeo vendajeTob cuentasTob', shoes: 'clasicas negras neon doradas botinAlto suelaGorda bicolor retro',
   hairTint: 'tAzul tRosa tVerde tMorado tTurquesa tDorado tRojo tNaranja tLila tMenta tPlata tEquipo tLima tNoche', color: 'dorado',
-  hairFx: 'raiz puntas mechas flequilloFx mitad arcoiris'
+  hairFx: 'raiz puntas mechas flequilloFx mitad arcoiris' + ' mechasEspumillon puntasNieve peloNavidad'   // (+ calendario de adviento)
 };
 let specOk = true;
 Object.keys(SPEC).forEach(s => { const want = SPEC[s].split(' ').sort().join(), got = C.filter(x => x.slot === s).map(x => x.id).sort().join(); if (want !== got) { specOk = false; console.error('  ranura ' + s + ': ' + got + ' (esperado ' + want + ')'); } });
@@ -319,7 +319,7 @@ fixed(F({ beach: { shoes: 'clasicas', socks: 'media', under: 'termica' } }), 'be
   big.L.CATALOG.forEach(x => big.L.grant(x.id, 'carrera')); big.L.markSeen(big.L.CATALOG.map(x => x.id));
   big.L.setFit(0, big.L.random(77, false)); big.L.setFit(1, big.L.random(78, false));
   const len = big.store['make-the-cut.look'].length;
-  check(len < 8192, 'el guardado con todo ganado ocupa ' + len + ' B (< 8 KB)');
+  check(len < big.L.MAX_BYTES, 'el guardado con todo ganado ocupa ' + len + ' B (< ' + big.L.MAX_BYTES / 1024 + ' KB)');   // (12 KB desde el calendario de adviento: 31 prendas más)
   // guardado roto
   const br = sandbox(); br.store['make-the-cut.look'] = '{roto'; check(eq(br.L.fit(0), br.L.defaults(0)) && br.L.unseen().length === 0, 'guardado roto: valores por defecto sin romper');
   br.store['make-the-cut.look'] = JSON.stringify({ v: 7, fits: ['x', { style: 'afro', hall: { head: 'gorra' } }], own: { pescador: { s: 'robado', t: 'ayer' }, tupe: { s: 'tienda', t: 1 }, nada: {} }, seen: { nada: 1 } });
@@ -369,7 +369,7 @@ fixed(F({ beach: { shoes: 'clasicas', socks: 'media', under: 'termica' } }), 'be
   check(L.name('', 'head') === 'Sin gorro' && L.name('rojo') === 'Rojo' && L.name('auto') === 'Automático' && L.name(0xd8d4cc) === 'Canas' && /^Tono \d+$/.test(L.name(0x5a3626, 'skin')) && L.name('cintaRizo') === 'Cinta de rizo', 'name: objetos, «nada», fichas, colores de pelo y tonos de piel');
   check(L.stars('corona') === 'de lujo' && L.stars('pasta') === 'de mercadillo' && L.rarityLabel('espejo') === 'Rareza: 3 de 4', 'rareza en palabras y aria-label');
   check(L.choices('head', 'hall')[0] === '' && !L.choices('head', 'hall').includes('gorra') && L.choices('head', 'beach').includes('gorra') && L.choices('shoes', 'beach').length === 1 && L.choices('acc').length === 6 + 10 && L.choices('hair').length === 35 && L.choices('skin').length === 14 &&
-    L.choices('hair').filter(v => typeof v === 'number').every((v, i, a) => !i || lumT(a[i - 1]) <= lumT(v)) && L.choices('hairFx')[0] === '' && L.choices('hairFx').length === 7, 'choices: filas de la UI por sede (lo que no vale en esa sede no sale); el pelo natural de oscuro a claro; efectos de pelo');
+    L.choices('hair').filter(v => typeof v === 'number').every((v, i, a) => !i || lumT(a[i - 1]) <= lumT(v)) && L.choices('hairFx')[0] === '' && L.choices('hairFx').length === 7 + C.filter(x => x.slot === 'hairFx' && x.unlock.some(u => u.adviento)).length, 'choices: filas de la UI por sede (lo que no vale en esa sede no sale); el pelo natural de oscuro a claro; efectos de pelo');
   check(L.HIDE_HAIR.join() === 'gorra,gorraAtras,pescador,gorraMTC,bandana,gorroPompon,pescadorCuadros,gorroNavidad', 'HIDE_HAIR: gorra, gorra al revés, pescador, la gorra «MTC» del online, el pañuelo (1.16, WP3), el gorro de lana y el pescador de cuadros (WP7) y el gorro de Papá Noel (evento de Navidad)');
 }
 // pendientes (WP7 ronda 1): ranura propia 'ears'; un guardado con los pendientes en 'head' pasa a 'ears' y se pueden llevar con gorro
@@ -433,7 +433,7 @@ console.log('== sprint 2-4 (T9) ==');
     H.CATALOG.forEach(o => { const n = X.item(o.id); if (!n) { lostAlt.push(o.id + ' (falta)'); return; } o.unlock.forEach(u => { if (!n.unlock.some(v => eq(v, u))) lostAlt.push(o.id + ' ' + JSON.stringify(u)); }); });
     const added = C.filter(x => H.item(x.id)).map(x => x.unlock.length - H.item(x.id).unlock.length).reduce((a, b) => a + b, 0);
     check(!lostAlt.length, 'ningún objeto pierde una alternativa de las de ' + LOOK_BASE + (lostAlt.length ? ': ' + lostAlt.join(', ') : ''));
-    check(added === 8 + 5 + 1 && C.length === H.CATALOG.length + 6 + 34 + 40 + 12 + 1, 'alternativas añadidas: 8 de nivel, 5 de retos, 1 de química; 6 objetos nuevos (5 + la gorra del online) + 34 de 1.16 (22 peinados, 6 tintes, 5 efectos, la barba) + 40 de WP7 + 12 de nivel alto (24-nov) + el gorro de Navidad (' + H.CATALOG.length + ' → ' + C.length + ')');
+    check(added === 8 + 5 + 1 && C.length === H.CATALOG.length + 6 + 34 + 40 + 12 + 1 + C.filter(x => x.unlock.some(u => u.adviento)).length, 'alternativas añadidas: 8 de nivel, 5 de retos, 1 de química; 6 objetos nuevos (5 + la gorra del online) + 34 de 1.16 (22 peinados, 6 tintes, 5 efectos, la barba) + 40 de WP7 + 12 de nivel alto (24-nov) + el gorro de Navidad + las del calendario de adviento (' + H.CATALOG.length + ' → ' + C.length + ')');
     check(H.CATALOG.every(o => X.isStart(o.id) === H.isStart(o.id) && X.price(o.id) === H.price(o.id) && X.item(o.id).rarity === o.rarity), 'inicio, precios y rarezas de siempre');
   } else console.log('AVISO: sin js/look.js en ' + LOOK_BASE + ': comparación de alternativas saltada');
 

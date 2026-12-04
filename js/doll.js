@@ -140,10 +140,10 @@
     // (1.18, WP7: objetos nuevos que se leen de espaldas y de lejos; los de cada ranura van al final)
     head: { cinta: 'A', cintaRizo: 'A', bandana: 'A', gorra: 'Y', gorraAtras: 'Y', visera: 'Y', pescador: 'Y', corona: 'A', gorraMTC: 'A',
       diadema: 'A', pinzas: 'A', gorroPompon: 'P', pescadorCuadros: 'Y', viseraGafas: 'Y', gorroNavidad: 'A' },   // (gorroNavidad: evento de Navidad, js/navidad.js)
-    ears: { pendientes: 'A' },   // (WP7 ronda 1: ranura propia; antes iban en head y no cabían con ningún gorro)
-    eyes: { frente: 'Y', pasta: 'A', oscuras: 'Y', deporte: 'A', espejo: 'Y', gafasRedondas: 'A', aviador: 'Y', gafasVentisca: 'Y' },
-    paint: { zinc: 'Y', rayas: 'A', rayasEq: 'A', estrella: 'A', pinturaEquipo: 'A', rayoOjo: 'A', balonCara: 'A', manchaTinta: 'A' },
-    marks: { pecas: 'A', tirita: 'A', tiraNasal: 'A', tiritaNariz: 'A' },
+    ears: { pendientes: 'A', pendientesBola: 'A' },   // (WP7 ronda 1: ranura propia; antes iban en head y no cabían con ningún gorro. pendientesBola: adviento)
+    eyes: { frente: 'Y', pasta: 'A', oscuras: 'Y', deporte: 'A', espejo: 'Y', gafasRedondas: 'A', aviador: 'Y', gafasVentisca: 'Y', gafasEstrella: 'A', gafas2027: 'A' },
+    paint: { zinc: 'Y', rayas: 'A', rayasEq: 'A', estrella: 'A', pinturaEquipo: 'A', rayoOjo: 'A', balonCara: 'A', manchaTinta: 'A', copoCara: 'A', rayasCaramelo: 'A' },
+    marks: { pecas: 'A', tirita: 'A', tiraNasal: 'A', tiritaNariz: 'A', narizReno: 'A' },
     beard: { bigote: 'A', perilla: 'A', tresDias: 'A', barba: 'A', bigote70: 'A' },   // (barba: 1.18, WP3)
     neck: { medalla: 'A', conchas: 'Y', bandanaCuello: 'A', silbato: 'A', cadenaPlata: 'A' },
     under: { termica: 'P', licra: 'Y', licraCorta: 'Y' },
@@ -157,7 +157,7 @@
     socks: { tobilleros: 'P', media: 'P', altos: 'P', altosRayas: 'P', desparejados: 'P', compresion: 'P', lunares: 'P', caido: 'P', sandia: 'P', calcBalones: 'P', calcLlamas: 'P' },
     ankle: { blanca: 'P', tela: 'Y', pulseraTob: 'Y', escarpines: 'Y', tobiPulpo: 'Y', escarpinesNeo: 'Y', vendajeTob: 'Y', cuentasTob: 'Y' },
     shoes: { clasicas: 'P', negras: 'P', neon: 'P', doradas: 'P', botinAlto: 'P', suelaGorda: 'P', bicolor: 'P', retro: 'P' },
-    hairFx: { raiz: 'A', puntas: 'A', mechas: 'A', flequilloFx: 'A', mitad: 'A', arcoiris: 'A' }   // efectos de pelo (fit.hairFx con fit.hair2, 1.18): por color de vértice
+    hairFx: { raiz: 'A', puntas: 'A', mechas: 'A', flequilloFx: 'A', mitad: 'A', arcoiris: 'A', mechasEspumillon: 'A', puntasNieve: 'A', peloNavidad: 'A' }   // efectos de pelo (fit.hairFx con fit.hair2, 1.18): por color de vértice
   };
   var LOOK_SLOTS = ['head', 'eyes', 'paint', 'marks', 'beard', 'neck', 'under', 'band', 'armL', 'armR', 'elbows', 'wristL', 'wristR',
     'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears'];
@@ -1160,9 +1160,9 @@
   // (los rasgos que tocaban la franja se han ajustado: la O del grito y los ojos de la sorpresa acaban justo en SPLIT_Y)
   var SPLIT_Y = HEAD_C0 + SPLIT_DY * HEAD_RY0;
   function decorClip(g, part) { g.beginPath(); if (part === 'eye') g.rect(-0.3, SPLIT_Y, 0.6, 0.4); else g.rect(-0.3, -0.2, 0.6, SPLIT_Y + 0.2); g.clip(); }
-  function star(g, x, y, r, rot) {
+  function star(g, x, y, r, rot, ki) {   // ki: radio de dentro (× r; 0,45 si no llega)
     g.beginPath();
-    for (var i = 0; i < 10; i++) { var a = rot + i * PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.sin(a) * rr, y + Math.cos(a) * rr); }
+    for (var i = 0; i < 10; i++) { var a = rot + i * PI / 5, rr = i % 2 ? r * (ki || 0.45) : r; g.lineTo(x + Math.sin(a) * rr, y + Math.cos(a) * rr); }
     g.closePath();
   }
   function rrect(g, x, y, w, h, r) {   // rectángulo redondeado centrado en (x, y)
@@ -1291,6 +1291,38 @@
       blot(0.0028, hexCss(faceInk(tc)));   // filo de tinta (la unión de todo, sin rayas por dentro)
       blot(0, hexCss(mc));
       g.fillStyle = 'rgba(255,255,255,0.45)'; ell(g, cx0 - R * 0.55, cy0 + R * 0.55, 0.009, 0.005, -0.6); g.fill();
+    } else if (p === 'copoCara') {   // calendario de adviento: copo de nieve blanco con filo azul hielo en la mejilla (donde la estrella)
+      var fx0 = 0.114, fy0 = 0.106, fr0 = 0.04;
+      var flake = function () {   // seis brazos con dos ramitas en V cada uno
+        g.beginPath();
+        for (k = 0; k < 6; k++) {
+          var a = k * PI / 3 + PI / 6, ca = Math.cos(a), sa = Math.sin(a);
+          g.moveTo(fx0, fy0); g.lineTo(fx0 + ca * fr0, fy0 + sa * fr0);
+          for (var b = 0; b < 2; b++) {
+            var d = fr0 * (b ? 0.72 : 0.45), w = fr0 * (b ? 0.22 : 0.3), px = fx0 + ca * d, py = fy0 + sa * d;
+            g.moveTo(px + Math.cos(a + 0.9) * w, py + Math.sin(a + 0.9) * w); g.lineTo(px, py); g.lineTo(px + Math.cos(a - 0.9) * w, py + Math.sin(a - 0.9) * w);
+          }
+        }
+      };
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      if (halo) { flake(); g.strokeStyle = halo; g.lineWidth = 0.02; g.stroke(); }
+      flake(); g.strokeStyle = '#3f74c8'; g.lineWidth = 0.0145; g.stroke();   // filo azul hielo (oscurecido: se separa de la piel clara)
+      flake(); g.strokeStyle = '#7fb2ff'; g.lineWidth = 0.011; g.stroke();
+      flake(); g.strokeStyle = '#f6f3ec'; g.lineWidth = 0.0065; g.stroke();
+      ell(g, fx0, fy0, 0.0075, 0.0075); g.fillStyle = '#f6f3ec'; g.fill();
+    } else if (p === 'rayasCaramelo') {   // calendario de adviento: una raya bajo cada ojo a franjas diagonales rojas y blancas (bastón de caramelo)
+      for (s = -1; s <= 1; s += 2) {
+        g.save(); g.translate(s * 0.104, 0.124); g.rotate(s * 0.16);
+        rrect(g, 0, 0, 0.084, 0.025, 0.011);
+        if (halo) { g.strokeStyle = halo; g.lineWidth = 0.007; g.stroke(); }
+        g.fillStyle = '#f6f3ec'; g.fill();
+        g.save(); rrect(g, 0, 0, 0.084, 0.025, 0.011); g.clip(); g.fillStyle = '#d42630';
+        for (k = -5; k <= 5; k++) { var x0 = k * 0.017 * s; g.beginPath(); g.moveTo(x0 - 0.0155 * s, -0.014); g.lineTo(x0 - 0.0075 * s, -0.014); g.lineTo(x0 + 0.0155 * s, 0.014); g.lineTo(x0 + 0.0075 * s, 0.014); g.closePath(); g.fill(); }
+        g.restore();
+        rrect(g, 0, 0, 0.084, 0.025, 0.011); g.strokeStyle = hexCss(faceInk(tc)); g.lineWidth = 0.0028; g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.003; g.beginPath(); g.moveTo(-0.028, 0.007); g.lineTo(0.028, 0.007); g.stroke();
+        g.restore();
+      }
     }
     g.restore();
   }
@@ -1333,6 +1365,14 @@
       rrect(g, 0, 0, 0.044, 0.026, 0.006); g.fillStyle = tpad; g.fill(); g.strokeStyle = ink; g.lineWidth = 0.0018; g.stroke();
       g.fillStyle = 'rgba(120,100,80,0.45)'; for (i = 0; i < 4; i++) for (s = -1; s <= 1; s += 2) { ell(g, s * (0.036 + i * 0.01), (i % 2 ? 1 : -1) * 0.006, 0.0018, 0.0018); g.fill(); }
       g.restore();
+    } else if (m === 'narizReno') {   // calendario de adviento: nariz roja de reno, redonda y brillante, entre los ojos y la boca (pintada con volumen:
+      // degradado radial con la luz arriba a la izquierda, filo de tinta y dos brillos blancos)
+      var nx = 0, ny = 0.142, nr = 0.03, rg = g.createRadialGradient(nx - nr * 0.35, ny + nr * 0.4, nr * 0.1, nx, ny, nr);
+      rg.addColorStop(0, '#ff7a6e'); rg.addColorStop(0.45, '#d42630'); rg.addColorStop(1, '#8e1420');
+      ell(g, nx, ny, nr, nr * 0.92); if (halo) { g.strokeStyle = halo; g.lineWidth = 0.007; g.stroke(); }
+      g.fillStyle = rg; g.fill(); g.strokeStyle = ink; g.lineWidth = 0.003; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.85)'; ell(g, nx - nr * 0.38, ny + nr * 0.38, nr * 0.26, nr * 0.17, 0.6); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.5)'; ell(g, nx + nr * 0.42, ny - nr * 0.3, nr * 0.09, nr * 0.09); g.fill();
     }
     g.restore();
   }
@@ -1343,7 +1383,7 @@
     if (L.cGlass >= 0) return L.cGlass;
     // (WP7: redondas de metal bronce, aviador dorado y la máscara de ventisca con el marco casi negro)
     return L.eyes === 'deporte' || L.eyes === 'frente' ? tc.accent : L.eyes === 'espejo' || L.eyes === 'aviador' ? GOLD : L.eyes === 'gafasRedondas' ? 0xb08a3c :
-      L.eyes === 'oscuras' ? 0x1e1b24 : L.eyes === 'gafasVentisca' ? 0x24262e : 0x2a2230;
+      L.eyes === 'oscuras' ? 0x1e1b24 : L.eyes === 'gafasVentisca' ? 0x24262e : L.eyes === 'gafasEstrella' ? 0xd42630 : L.eyes === 'gafas2027' ? GOLD : 0x2a2230;
   }
   function lensGloss(g, cx, cy, rx, ry, a) {   // brillo diagonal dentro de la lente (dos franjas)
     g.save(); ell(g, cx, cy, rx, ry); g.clip();
@@ -1387,6 +1427,23 @@
       g.beginPath(); g.moveTo(-0.15, vy1 - 0.03); g.lineTo(-0.09, vy1); g.lineTo(-0.06, vy1); g.lineTo(-0.13, vy1 - 0.075); g.closePath(); g.fill();
       g.fillStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.moveTo(0.02, vy1); g.lineTo(0.05, vy1); g.lineTo(-0.02, vy1 - 0.09); g.lineTo(-0.045, vy1 - 0.09); g.closePath(); g.fill();
       g.restore();
+      g.restore(); return;
+    }
+    if (e === 'gafasEstrella') {   // calendario de adviento: montura de estrella de cinco puntas (punta arriba) en cada ojo, lente azulada clara
+      var sy = GLASS_Y - 0.006, sr = 0.074;
+      for (s = -1; s <= 1; s += 2) {
+        star(g, s * EYE_X, sy, sr, 0, 0.56); g.fillStyle = 'rgba(127,178,255,0.3)'; g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 0.006; g.beginPath(); g.arc(s * EYE_X, sy, sr * 0.42, PI * 0.6, PI * 0.9); g.stroke();
+        star(g, s * EYE_X, sy, sr, 0, 0.56); g.strokeStyle = hexCss(mixHex(glassHex(L, tc), 0x000000, 0.5)); g.lineWidth = 0.017; g.stroke();
+        g.strokeStyle = fr; g.lineWidth = 0.011; g.stroke();
+      }
+      g.strokeStyle = fr; g.lineWidth = 0.01;
+      for (s = -1; s <= 1; s += 2) { g.beginPath(); g.moveTo(s * (EYE_X + sr * 0.95), sy + sr * 0.31); g.lineTo(s * 0.166, GLASS_Y + 0.022); g.stroke(); }
+      g.restore(); return;
+    }
+    if (e === 'gafas2027') {   // calendario de adviento (Nochevieja): los números «2027» son de geometría (party2027Geo); aquí, solo el tinte de
+      // las dos lentes (el «0» y el bucle del segundo «2»)
+      for (s = -1; s <= 1; s += 2) { ell(g, s * EYE_X, EYE_Y + 0.004, 0.05, 0.066); g.fillStyle = 'rgba(200,225,255,0.2)'; g.fill(); }
       g.restore(); return;
     }
     if (e === 'gafasRedondas' || e === 'aviador') {   // WP7: redondas de metal fino (lente apenas tintada) y aviador (gota, degradado oscuro)
@@ -2467,27 +2524,28 @@
    *  misma zona de raíces), ph: φ del efecto (el centro de la columna del casco o la raíz de la pieza: costuras rectas, sin dientes de
    *  sierra), mech: ¿es una mecha? (por columna del casco o por cara del tubo) }. */
   function hairTone(H, ph, th, u, kind, ex) {
-    var c = H.hr, fx = hairFxOf(H), st = H.st, pf = ex && ex.ph != null ? ex.ph : ph;
+    var c = H.hr, fx = hairFxOf(H), st = H.st, pf = ex && ex.ph != null ? ex.ph : ph, h2 = H.h2, xm = FX_XMAS[fx];
+    if (xm) { fx = xm.fx; h2 = xm.h2; if (xm.hr != null) c = xm.hr; }   // (calendario de adviento: el efecto de siempre con colores fijos)
     // raíces: la zona de arriba de la cabeza (θ hasta la mitad de la línea de pelo, más o menos), con borde suave en 2-3 filas. Antes: la
     // mitad del casco con un escalón recto y el primer cuarto de CADA pieza (en el tupé, dos manchas sueltas: la onda y el flequillo)
     if (fx === 'raiz') {
       var ur = ex && ex.ur != null ? ex.ur : kind === 'shell' ? u : (u < 0.25 ? 0 : 1), mr = 1 - sstep(0.3, 0.74, ur);
-      if (mr > 0.02) c = mr > 0.98 ? H.h2 : mixHex(c, H.h2, mr);
+      if (mr > 0.02) c = mr > 0.98 ? h2 : mixHex(c, h2, mr);
     }
-    else if (fx === 'puntas') { if (u > (kind === 'shell' ? 0.8 : 0.62)) c = H.h2; }
+    else if (fx === 'puntas') { if (u > (kind === 'shell' ? 0.8 : 0.62)) c = h2; }
     else if (fx === 'mechas') {
       var mk = ex && ex.mech != null ? ex.mech : Math.floor((pf + PI) / (2 * PI) * 18 + 0.5) % 3 === 0;
-      if (mk && u > (kind === 'shell' ? 0.26 : 0.12)) c = H.h2;   // (en el casco, desde un poco bajo la coronilla: si no, gajos de balón)
+      if (mk && u > (kind === 'shell' ? 0.26 : 0.12)) { var gk = xm && xm.glint ? Math.floor(u * 7 + (pf + PI) * 2) % 3 : 1; c = gk === 0 ? GOLD_HI : gk === 2 ? SLV_GOLD : h2; }   // (espumillón: tiras claras y oscuras que brillan)   // (en el casco, desde un poco bajo la coronilla: si no, gajos de balón)
     }
-    else if (fx === 'flequilloFx') { if (Math.abs(pf) < 1.0 && (kind === 'shell' ? th < 0.34 * PI && u > 0.45 : true)) c = H.h2; }
-    else if (fx === 'mitad') { if (pf > 0) c = H.h2; }
+    else if (fx === 'flequilloFx') { if (Math.abs(pf) < 1.0 && (kind === 'shell' ? th < 0.34 * PI && u > 0.45 : true)) c = h2; }
+    else if (fx === 'mitad') { if (pf > 0) c = h2; }
     // premio del nivel 99 (24-nov): seis franjas de cómic de la raíz a las puntas (en el casco, por θ / línea de pelo: ex.ur; en las piezas,
     // a lo largo); no usa hair2. Lo de debajo (degradado del peinado, sombra de la nuca, brillo) se aplica encima como a cualquier color
     else if (fx === 'arcoiris') { var ua = kind === 'shell' ? (ex && ex.ur != null ? ex.ur : u) : u; c = RAINBOW[Math.min(5, Math.max(0, Math.floor(ua * 6)))]; }
     if (st.fade && kind === 'shell') { var f = st.fade(ph, th, u); if (f > 0) c = mixHex(c, H.stub, f); }
     // pelo claro a la distancia del partido (pulido; LOD0/LOD1): la nuca y el borde de abajo algo más oscuros, como la sombra del pelo de
     // verdad. Rubio sobre el parqué, de espaldas a 68 px, tenía el mismo tono que el suelo y solo lo separaba la tinta
-    if (kind === 'shell' && LODR < 2 && u > 0.55) { var lh = hairLum(c); if (lh > 0.5) c = mixHex(c, 0x3a2414, (lh > 0.65 ? 0.45 : 0.3) * sstep(0.55, 0.85, u)); }
+    if (kind === 'shell' && LODR < 2 && u > 0.55 && !(xm && (c === h2 || c === GOLD_HI || c === SLV_GOLD))) { var lh = hairLum(c); if (lh > 0.5) c = mixHex(c, 0x3a2414, (lh > 0.65 ? 0.45 : 0.3) * sstep(0.55, 0.85, u)); }
     // raya del peinado (st.part = φ): la columna del casco que la contiene, más oscura de la frente a la coronilla
     if (st.part != null && kind === 'shell' && ex && ex.ph != null && ex.cw && Math.abs(ex.ph - st.part) < ex.cw * 0.5 && th < 0.3 * PI) c = mixHex(c, 0x000000, hairLum(c) > 0.45 ? 0.3 : 0.4);
     // brillo: SUAVE (sube y baja en una franja ancha) y casi solo por delante. Revisión final: era un aro estrecho todo alrededor de la
@@ -2501,6 +2559,10 @@
   }
   /** Efecto de pelo que se pinta con este peinado ('' si el peinado no lo admite: HAIR_STYLES[id].noFx, true o {efecto: 1}). */
   var RAINBOW = [0xe8423f, 0xff8c2a, 0xffd23a, 0x4cc25a, 0x3a8cf0, 0x8a4fd8];
+  // calendario de adviento: efectos de siempre con colores FIJOS (no usan hair2): mechas de espumillón dorado con destellos (glint),
+  // puntas nevadas y media cabeza verde abeto y media roja (hr: también el color de base)
+  var FX_XMAS = { mechasEspumillon: { fx: 'mechas', h2: 0xf2c14e, glint: 1 }, puntasNieve: { fx: 'puntas', h2: 0xf6f3ec },
+    peloNavidad: { fx: 'mitad', h2: 0xd42630, hr: 0x1f7a44 } };
   function hairFxOf(H) { var fx = H.fx, nf = H.st.noFx; return fx && nf && (nf === true || nf[fx]) ? '' : fx; }
   /** CASCO de pelo. o: {line (perfil HL o función φ → θ), off, vol, volFn(φ, θ, u), lift, flat (altura sobre la coronilla a la que
    *  se corta plano), bump(φ, θ) (desfase extra: rizos, ondas), tuck (false = borde grueso, p. ej. el tazón), th0(φ) (empieza en ese θ:
@@ -3506,6 +3568,23 @@
     for (var s = -1; s <= 1; s += 2) G.add(new THREE.TorusGeometry(0.045 * FK, 0.0125, 3, LODR === 0 ? 6 : 8), GOLD, s * (HEAD_RX + 0.013), HEAD_C - 0.005 - 0.046 * FK * 0.9 - 0.04 * FK, -0.004, 0, PI / 2, 0);
     G.vc = null; G.owk = 1;
   }
+  /** Pendientes de bola de Navidad (calendario de adviento): bola roja brillante (brillo arriba por delante, sombra abajo) colgando del
+   *  lóbulo de una anilla corta, con la caperuza dorada encima. 38 triángulos por oreja en LOD0 y 74 en LOD1/LOD2. */
+  var ORN_RED = 0xd42630, ORN_HI = 0xff7a6e, ORN_DK = 0x8e1420;
+  function ornamentEarGeo(G, X) {
+    var br = 0.03 * FK, y0 = HEAD_C - 0.005 - 0.046 * FK * 0.9, s;
+    G.owk = 0.5;
+    for (s = -1; s <= 1; s += 2) {
+      var x = s * (HEAD_RX + 0.012), yb = y0 - 0.018 * FK - br;
+      G.vc = function (px, py, pz) { return py > br * 0.45 && pz > -br * 0.2 ? ORN_HI : py < -br * 0.5 ? ORN_DK : null; };
+      G.add(new THREE.SphereGeometry(br, LODR === 0 ? 5 : 7, LODR === 0 ? 4 : 5), ORN_RED, x, yb, -0.004);   // bola
+      G.vc = function (px, py) { return py > 0 ? GOLD_HI : null; };
+      G.add(new THREE.CylinderGeometry(br * 0.22, br * 0.5, 0.013 * FK, LODR === 0 ? 4 : 6, 1, true), GOLD, x, yb + br * 0.93, -0.004);   // caperuza
+      G.vc = null;
+      if (LODR > 0) G.add(new THREE.CylinderGeometry(0.003, 0.003, 0.016 * FK, 3, 1, true), GOLD, x, y0 - 0.006 * FK, -0.004);   // enganche
+    }
+    G.owk = 1;
+  }
   /** Gafas de sol APOYADAS en la banda de la visera (viseraGafas, playa): dos lentes espejadas azules con montura oscura, inclinadas
    *  hacia arriba sobre el frontal, puente y patillas por la banda. ≈ 90 triángulos. */
   function visorShades(G, X, tc, bp, h, t) {
@@ -3564,7 +3643,7 @@
     LAST_BAND = null;
     // (WP7 ronda 1: ranura propia: con cualquier gorro). Revisión final: con el pelo largo que cae por encima de la oreja (EAR_HAIR) los
     // aros lo atravesaban; ahí no se pintan (como el pelo bajo la gorra: lo que tapa manda) y la UI lo avisa (look.js, hint)
-    if (X.ears === 'pendientes' && !EAR_HAIR[X.style]) earringGeo(G, X);
+    if (X.ears && !EAR_HAIR[X.style]) (X.ears === 'pendientesBola' ? ornamentEarGeo : earringGeo)(G, X);
     var cAt = thinHex(cA), cBt = thinHex(cB);   // (piezas finas: el acento no brilla como un neón)
     if (X.head === 'pescador' || X.head === 'pescadorCuadros') {   // gorro de pescador: copa de cA y ala caída alrededor (anillo cerrado que nace en el borde)
       // (la copa acaba por encima de las cejas y el ala cae poco: los ojos se siguen viendo)
@@ -3690,6 +3769,53 @@
     var L = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1]) + (B[2] - A[2]) * (B[2] - A[2]));
     addAim(G, new THREE.CylinderGeometry(r, r, L, 3, 1, true), hex, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, [B[0] - A[0], B[1] - A[1], B[2] - A[2]], 'y');
   }
+  /** Gafas «2027» de Nochevieja (calendario de adviento): los cuatro números son cintas planas doradas (2 triángulos por tramo) que
+   *  flotan 1-2 cm por delante de la cara, en una superficie algo curvada, más anchas que la cabeza como las gafas de fiesta de verdad;
+   *  el «0» rodea el ojo derecho del muñeco (izquierda de la imagen) y el bucle del segundo «2», el otro. Detrás de cada número, una cinta
+   *  más ancha y oscura (el filo: el contorno de tinta no sale en una pieza plana; no en LOD0). Brillo arriba y sombra abajo por cara. */
+  function party2027Geo(G, gl) {
+    var k = FK, n2 = LODR === 0 ? 4 : 7, nq = LODR === 0 ? 3 : 5, nE = LODR === 0 ? 10 : 16, ex = EYE_X * k, ey = (EYE_Y - HEAD_C0) * k;
+    var T = ey + 0.075 * k, B = ey - 0.07 * k, M = ey, zc = HEAD_RZ + 0.032, zk = (zc - (HEAD_RZ * Math.sqrt(Math.max(0.05, 1 - (ex / HEAD_RX) * (ex / HEAD_RX))) + 0.026)) / (ex * ex);
+    function cub(P, a, b, c, d) { for (var i = 1; i <= n2; i++) { var t = i / n2, u = 1 - t; P.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]); } }
+    function quad(P, a, b, c) { for (var i = 1; i <= nq; i++) { var t = i / nq, u = 1 - t; P.push([u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]); } }
+    function two(l, r) { var P = [[l, T - 0.03 * k]]; cub(P, P[0], [l, T + 0.01 * k], [r, T + 0.01 * k], [r, T - 0.036 * k]); quad(P, P[P.length - 1], [r, M - 0.025 * k], [l, B]); return [P, [[l, B], [r, B]]]; }
+    // (cada trazo recto aparte: en las esquinas cerradas —la base del «2», el pico del «7»— el inglete hacía pinchos)
+    var O = [], i;
+    for (i = 0; i <= nE; i++) { var a = i / nE * 2 * PI; O.push([-ex + Math.cos(a) * 0.057 * k, ey + Math.sin(a) * 0.075 * k]); }
+    var D = two(-0.205 * k, -0.146 * k).concat([O], two(0.026 * k, 0.136 * k), [[[0.15 * k, T], [0.215 * k, T]], [[0.215 * k, T], [0.162 * k, B]]]);
+    D.forEach(function (P) {   // los extremos sueltos, media anchura más largos (las esquinas se cierran)
+      if (P === O) return;
+      [[0, 1], [P.length - 1, P.length - 2]].forEach(function (e) {
+        var a = P[e[0]], b = P[e[1]], dx = a[0] - b[0], dy = a[1] - b[1], dl = Math.sqrt(dx * dx + dy * dy) || 1;
+        P[e[0]] = [a[0] + dx / dl * 0.008 * k, a[1] + dy / dl * 0.008 * k];
+      });
+    });
+    function strip(P, w, dz) {   // cinta de anchura w a lo largo de la polilínea P (uniones a inglete, limitadas a ×2)
+      var pos = [], nor = [], idx = [], j;
+      for (j = 0; j < P.length; j++) {
+        var a = P[Math.max(0, j - 1)], b = P[Math.min(P.length - 1, j + 1)], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.sqrt(tx * tx + ty * ty) || 1, mk = 1;
+        if (j > 0 && j < P.length - 1) {
+          var ax = P[j][0] - a[0], ay = P[j][1] - a[1], bx = b[0] - P[j][0], by = b[1] - P[j][1], al = Math.sqrt(ax * ax + ay * ay) || 1, bl = Math.sqrt(bx * bx + by * by) || 1;
+          mk = Math.min(2, 1 / Math.max(0.5, Math.sqrt((1 + (ax * bx + ay * by) / (al * bl)) / 2)));
+        }
+        var nx = -ty / tl * w * 0.5 * mk, ny = tx / tl * w * 0.5 * mk;
+        [[P[j][0] + nx, P[j][1] + ny], [P[j][0] - nx, P[j][1] - ny]].forEach(function (q) {
+          pos.push(q[0], HEAD_C + q[1], zc - zk * q[0] * q[0] + dz);
+          var nz = 1, nnx = 2 * zk * q[0], nl = Math.sqrt(nnx * nnx + nz * nz); nor.push(nnx / nl, 0, nz / nl);
+        });
+        if (j) { var o = (j - 1) * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setIndex(idx);
+      return geo;
+    }
+    var hi = mixHex(gl, 0xffffff, 0.5), lo = mixHex(gl, 0x3a2408, 0.35), dk = mixHex(gl, 0x1a1006, 0.72);
+    G.owk = 0;
+    if (LODR > 0) D.forEach(function (P) { G.add(strip(P, 0.026 * k, -0.002), dk); });
+    G.vc = function (x, y) { return y > HEAD_C + ey + 0.04 * k ? hi : y < HEAD_C + ey - 0.045 * k ? lo : null; };
+    D.forEach(function (P) { G.add(strip(P, 0.016 * k, 0), gl); });
+    G.vc = null; G.owk = 1;
+  }
   /** Gafas (hueso head). Las de la frente son de geometría; las pintadas (atlas) llevan aquí las patillas (también en LOD0: es lo único
    *  de las gafas que se ve de espaldas) y, según el modelo, la goma de las deportivas por la nuca o el cordón de las oscuras y las de
    *  espejo, en cA: se ven en el partido. */
@@ -3698,6 +3824,7 @@
     if (X.eyes === 'frente') { frenteGeo(G, X, gl, H); return; }
     if (!X.eyes) return;
     if (X.eyes === 'gafasVentisca') { ventiscaStrap(G, X, tc, H); return; }   // (WP7: la correa ancha hace de patillas)
+    if (X.eyes === 'gafas2027') party2027Geo(G, gl);   // (calendario de adviento: los números van delante de la cara; las patillas, las de siempre)
     // patillas: dos cuerdas pegadas a la cabeza (o al pelo), del borde de la lámina de ojos a la oreja, por encima de ella
     var ey = HEAD_C + (GLASS_Y + 0.022 - HEAD_C0) * FK, th = Math.acos(clamp((ey - HEAD_C) / HEAD_RY, -1, 1)), c = Math.sin(th);
     var pA = Math.asin(Math.min(0.99, FE_DX / c)) - 0.04, earY = HEAD_C - 0.005 + 0.046 * FK * 1.02, thE = Math.acos(clamp((earY - HEAD_C) / HEAD_RY, -1, 1));

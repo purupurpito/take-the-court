@@ -22,7 +22,7 @@
  *   _keep[ruta] al elegir otra cosa en esa ruta (si no, lo guardado volvería a pisar la elección). Los clientes 1.15.1 ya
  *   instalados no saben de _keep: al reescribir el guardado lo pierden (ver notes/players.md § Vestuario, «Entre versiones»).
  *
- * Guardado: localStorage 'make-the-cut.look' (JSON, v1, < 8 KB):
+ * Guardado: localStorage 'make-the-cut.look' (JSON, v1, < 12 KB; eran 8 KB hasta las 31 prendas del calendario de adviento):
  *   { v:1, fits:[fit n.º 1, fit n.º 2], ft: ms de la última edición de fits (para unir con la cuenta),
  *     own:{ id:{ s:'carrera'|'tienda'|'gym'|'record'|'retos'|'hito'|'boss'|'online'|'evento', t:ms } }, seen:{ id:1 } }
  *   Dañado → copia en 'make-the-cut.look.bak' y lost(); v > 1 (versión más nueva) → solo lectura (readOnly) y mergeRaw no lo rebaja.
@@ -42,7 +42,7 @@
 (function () {
   'use strict';
   var VB = window.VB = window.VB || {};
-  var KEY = 'make-the-cut.look', V = 1, MAX_BYTES = 8192;
+  var KEY = 'make-the-cut.look', V = 1, MAX_BYTES = 12288;
 
   var SLOTS = ['head', 'eyes', 'paint', 'marks', 'beard', 'neck', 'under', 'band', 'armL', 'armR', 'elbows', 'wristL', 'wristR',
     'hands', 'legs', 'knees', 'socks', 'ankle', 'shoes', 'ears'];
@@ -291,6 +291,17 @@
     { id: 'mitad', name: 'Mitad y mitad', slot: 'hairFx', rarity: 1, unlock: [shop(3000), { fame: 2 }], g: 'f', hint: 'Media cabeza de cada color' },
     // (premio del nivel 99, 24-nov: solo por nivel, no se vende; no usa el segundo color)
     { id: 'arcoiris', name: 'Pelo arcoíris', slot: 'hairFx', rarity: 3, unlock: [lv(99)], g: 'm', hint: 'Seis colores de la raíz a las puntas. Premio del nivel 99' },
+    // CALENDARIO DE ADVIENTO (cara y pelo): una casilla por día de diciembre (js/adviento.js); solo se ganan jugando ese día, no se venden.
+    // Colores fijos de Navidad (no usan fichas ni el segundo color de pelo; las gafas sí siguen el color de gafas, como sus hermanas)
+    { id: 'copoCara', name: 'Copo en la mejilla', slot: 'paint', rarity: 2, unlock: [{ adviento: 2 }], g: 'm', hint: 'Del calendario de adviento.' },
+    { id: 'mechasEspumillon', name: 'Mechas de espumillón', slot: 'hairFx', rarity: 2, unlock: [{ adviento: 4 }], g: 'f', pl: 1, hint: 'Del calendario de adviento. Mechas doradas con destellos' },
+    { id: 'pendientesBola', name: 'Pendientes de bola de Navidad', slot: 'ears', rarity: 2, unlock: [{ adviento: 9 }], g: 'm', pl: 1, tris: [76, 148, 148], hint: 'Del calendario de adviento. Con melena, melenita, ondas o semirrecogido el pelo los tapa' },
+    { id: 'gafasEstrella', name: 'Gafas de estrella', slot: 'eyes', rarity: 2, unlock: [{ adviento: 11 }], vc: 'G', g: 'f', pl: 1, hint: 'Del calendario de adviento.', tris: [24, 24, 24] },
+    { id: 'narizReno', name: 'Nariz roja de reno', slot: 'marks', rarity: 2, unlock: [{ adviento: 16 }], g: 'f', hint: 'Del calendario de adviento.' },
+    { id: 'puntasNieve', name: 'Puntas nevadas', slot: 'hairFx', rarity: 2, unlock: [{ adviento: 18 }], g: 'f', pl: 1, hint: 'Del calendario de adviento. Puntas blancas como la nieve' },
+    { id: 'rayasCaramelo', name: 'Rayas de caramelo bajo los ojos', slot: 'paint', rarity: 2, unlock: [{ adviento: 26 }], g: 'f', pl: 1, hint: 'Del calendario de adviento.' },
+    { id: 'peloNavidad', name: 'Pelo mitad abeto, mitad rojo', slot: 'hairFx', rarity: 2, unlock: [{ adviento: 30 }], g: 'm', hint: 'Del calendario de adviento. Media cabeza verde abeto y media roja' },
+    { id: 'gafas2027', name: 'Gafas «2027» de Nochevieja', slot: 'eyes', rarity: 3, unlock: [{ adviento: 31 }], vc: 'G', g: 'f', pl: 1, hint: 'Del calendario de adviento. Para despedir el año', tris: [80, 200, 200] },
     // objetos de jefe (S3-C3 §2.1): solo de la Carrera, por la primera victoria contra un jefe de ese estilo. Son variantes de
     // piezas que ya existen: «as» = la pieza que dibuja doll.js mientras no sepa dibujar la variante (resolve la sustituye)
     { id: 'munhCanon', name: 'Muñequera de cañón', slot: 'wrist', rarity: 2, unlock: [boss('saque')], as: 'muneq', vc: 'A', g: 'f', tris: [80, 100, 160] },
