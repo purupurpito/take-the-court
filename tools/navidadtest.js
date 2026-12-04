@@ -139,19 +139,24 @@ async function gl() {
       out.row = !!document.querySelector('#optList [data-opt="navDeco"]');
       return out;
     })()`, true);
-    // b3) 4-dic: el 1r árbitro de Papá Noel, el balón de Navidad y el trineo (sleigh() lo lanza ya; cruza por delante de la red)
+    // b3) 4-dic: en la pista, el trineo estrellado al fondo (humo y renos comiendo); ya no pasa volando (eso queda para la playa)
     const x2 = await page.evalJs(`(async function(){
       function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
-      var out = {}, s = VB.ctx.scene;
-      out.sl = VB.NavidadDeco.sleigh(); await wait(2000); out.si = VB.NavidadDeco.sleighInfo();
-      var o = s.getObjectByName('xmasSleighGrp'); out.vis = !!(o && o.visible);
-      if (o) { var v = o.getWorldPosition(new THREE.Vector3()).project(VB.ctx.camera); out.ndc = [+v.x.toFixed(2), +v.y.toFixed(2)]; }
-      await wait(3000); out.after = !!(o && o.visible);
-      c = VB.ctx; c.actions.setSetting('navDeco', false); await wait(200); var bOff = !!s.getObjectByName('xmasSleighGrp'); c.actions.setSetting('navDeco', true); await wait(200);
-      out.offGone = !bOff;
+      var out = {}, s = VB.ctx.scene, D = VB.NavidadDeco;
+      out.fly = D.sleigh(); out.sleighObj = !!s.getObjectByName('xmasSleighGrp');
+      var w = s.getObjectByName('xmasWreck'); out.wreck = !!w; out.smoke = !!s.getObjectByName('xmasWreckSmoke');
+      var a = D.wreckInfo(); await wait(1500); var b = D.wreckInfo(); out.a = a; out.b = b;
+      out.moves = !!(a && b && a.heads.some(function (h, i) { return Math.abs(h - b.heads[i]) > 0.005; }));
+      out.down = !!(a && a.heads.filter(function (h) { return h > 0.8; }).length >= 1);
+      if (a) { var v = new THREE.Vector3().fromArray(a.pos).project(VB.ctx.camera); out.ndc = [+v.x.toFixed(2), +v.y.toFixed(2)]; }
+      out.farSide = !!(a && Math.sign(a.pos[0]) !== Math.sign(VB.ctx.camera.position.x));
+      var c = VB.ctx; c.actions.setSetting('navDeco', false); await wait(200); out.offGone = !s.getObjectByName('xmasWreck'); c.actions.setSetting('navDeco', true); await wait(200);
+      out.back = !!s.getObjectByName('xmasWreck');
       return out;
     })()`, true);
-    check(x2.sl && x2.vis && x2.ndc && Math.abs(x2.ndc[0]) < 1 && x2.ndc[1] < 1 && x2.ndc[1] > -1 && !x2.after && x2.offGone, 'trineo: cruza a la vista y se va; con la decoración apagada no está (' + JSON.stringify(x2) + ')');
+    check(!x2.fly && !x2.sleighObj && x2.wreck && x2.smoke, 'Palau: no pasa el trineo volando; está el trineo estrellado con su humo (' + JSON.stringify({ fly: x2.fly, wreck: x2.wreck, smoke: x2.smoke }) + ')');
+    check(x2.moves && x2.down, 'los renos comen: cabezas abajo y moviéndose (' + JSON.stringify([x2.a && x2.a.heads, x2.b && x2.b.heads]) + ')');
+    check(x2.offGone && x2.back, 'con la decoración apagada no está y vuelve al encenderla');
     check(!tg.off.deco && !tg.off.kind && tg.on.deco && tg.on.kind === 'hall' && tg.row, 'ajuste «Decoración de Navidad»: No la quita y Sí la vuelve a montar en vivo (' + JSON.stringify(tg) + ')');
     // c) playa y vuelta sin fugas
     const cyc = await page.evalJs(`(async function(){
@@ -166,6 +171,19 @@ async function gl() {
     })()`, true);
     check(cyc.beach && cyc.beach.kind === 'beach' && cyc.beach.bulbs > 30 && cyc.beach.flakes > 0 && cyc.beach.garland > 0, 'playa: ' + (cyc.beach && cyc.beach.bulbs) + ' bombillas, guirnaldas y nieve');
     check(cyc.base.geo === cyc.end.geo && cyc.base.tex === cyc.end.tex, 'Palau → Platja → Can Rebot → Palau ×3 sin fugas (geometrías ' + cyc.base.geo + ' → ' + cyc.end.geo + ', texturas ' + cyc.base.tex + ' → ' + cyc.end.tex + ')');
+    // c2) playa: manchas de nieve en la arena y el trineo volando (ahí sí); sin el trineo estrellado
+    const pl = await page.evalJs(`(async function(){
+      var c = VB.ctx, s = c.scene, D = VB.NavidadDeco; function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+      VB.Arena.onSettings(Object.assign({}, c.settings, { arena: VB.Venues.kindOf('platja'), forceMap: 'platja' }), 'arena'); await wait(1200);
+      var out = { sg: D.snowGround(), wreck: !!s.getObjectByName('xmasWreck'), grd: !!s.getObjectByName('xmasSnowGround') };
+      out.sl = D.sleigh(); await wait(2000); var o = s.getObjectByName('xmasSleighGrp'); out.vis = !!(o && o.visible);
+      if (o) { var v = o.getWorldPosition(new THREE.Vector3()).project(c.camera); out.ndc = [+v.x.toFixed(2), +v.y.toFixed(2)]; }
+      await wait(3000); out.after = !!(o && o.visible);
+      VB.Arena.onSettings(Object.assign({}, c.settings, { arena: VB.Venues.kindOf('palau'), forceMap: 'palau' }), 'arena'); await wait(1000);
+      return out;
+    })()`, true);
+    check(pl.sg && pl.grd && !pl.wreck, 'playa: manchas de nieve en la arena, sin el trineo estrellado (' + JSON.stringify({ sg: pl.sg, wreck: pl.wreck }) + ')');
+    check(pl.sl && pl.vis && pl.ndc && Math.abs(pl.ndc[0]) < 1 && Math.abs(pl.ndc[1]) < 1 && !pl.after, 'playa: el trineo cruza a la vista y se va (' + JSON.stringify(pl.ndc) + ')');
     // d) el gorro en el muñeco: lookSelfTest
     const st = await page.evalJs(`(function(){ try { var r = VB.Doll.lookSelfTest(); return { ok: r.ok, fails: r.fails.slice(0, 8), t: r.tris && r.tris.gorroNavidad, items: r.items }; } catch (e) { return { ok: false, fails: [String(e)] }; } })()`);
     check(st.ok, 'VB.Doll.lookSelfTest sin fallos (' + st.items + ' objetos' + (st.t ? ', gorro ' + JSON.stringify(st.t) : '') + ')' + (st.fails.length ? ': ' + st.fails.join(' | ') : ''));
@@ -252,6 +270,9 @@ async function gl() {
     // g) partido en el móvil apaisado con la nieve (captura) y fps (informativo: en este PC sin ventana no son los del móvil)
     await page.navigate('debug=serve&navidad=1&map=palau&seed=7'); await CDP.sleep(5000);
     await page.shot(path.join(OUT, 'navidad-saque-apaisado.png'));
+    const wv = await page.evalJs(`(function(){ var a = VB.NavidadDeco.wreckInfo(), cam = VB.ctx.camera; if (!a) return null;
+      var v = new THREE.Vector3().fromArray(a.pos).project(cam); return { ndc: [+v.x.toFixed(2), +v.y.toFixed(2)], far: Math.sign(a.pos[0]) !== Math.sign(cam.position.x) }; })()`);
+    check(wv && Math.abs(wv.ndc[0]) < 0.95 && Math.abs(wv.ndc[1]) < 0.95 && wv.far, 'en el saque (móvil apaisado), el trineo estrellado se ve al fondo de enfrente de la cámara (' + JSON.stringify(wv) + ')');
     console.log('  fps (informativo, Chrome sin ventana): sin evento ' + off.fps + ', con evento ' + on.fps);
     if (page.errors.length) { check(false, 'errores de JS en la página:\n' + page.errors.slice(0, 8).join('\n')); }
     else check(true, 'sin errores de JS en la página');

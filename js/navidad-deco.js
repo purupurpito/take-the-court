@@ -7,10 +7,11 @@
  *    tapan la jugada) y lejos. 1 dibujo; cuántos se dibujan depende del nivel de calidad (setDrawRange, sin rehacer nada).
  *  - GUIRNALDAS EN LA RED: espumillón verde en espiral por los dos postes y en festones bajo el borde de abajo de la red (nunca en la cinta
  *    de arriba: la red se tiene que seguir leyendo), con bolas rojas y doradas. 1 dibujo para el espumillón y 1 para las bolas.
- *  - EL TRINEO DE PAPÁ NOEL (4-dic, Ferran: «que pase de tanto en tanto volando»): cada 2-4 minutos, justo al acabar un punto (nunca en
- *    plena jugada), cruza de banda a banda justo por encima de la red, por delante (lado de la cámara), a ~2,7 m (la cámara del partido mira hacia abajo:
- *    más alto no se ve), con tres renos (el de delante con la nariz roja) y un rastro de estrellitas. 2 dibujos mientras pasa, 0 el resto
- *    del tiempo. sleigh() lo lanza ya (pruebas y capturas).
+ *  - EL TRINEO DE PAPÁ NOEL, en la PLAYA (4-dic, Ferran: «que pase de tanto en tanto volando»): cada 2-4 minutos, justo al acabar un
+ *    punto (nunca en plena jugada), cruza de banda a banda justo por encima de la red, por delante (lado de la cámara), a ~2,4 m (la
+ *    cámara del partido mira hacia abajo: más alto no se ve), con tres renos y un rastro de estrellitas. sleigh() lo lanza ya.
+ *  - EN LA PISTA, EL TRINEO ESTRELLADO (4-dic, Ferran): no vuela; está en el suelo al fondo, echando humo, y los renos comen paja al lado.
+ *  - NIEVE EN LA ARENA (4-dic, Ferran: «que se note más»): manchas de nieve por la arena de la playa, con las cintas de la pista a la vista.
  * Nada de esto toca la sim ni g.rng (el azar de la decoración es un PRNG propio con semilla fija). Sin asignaciones por frame.
  *
  * API (VB.NavidadDeco):
@@ -26,7 +27,7 @@
 (function () {
   'use strict';
   var VB = window.VB = window.VB || {};
-  var T = null, grp = null, O = null, U = null, snow = null, bulbs = null, wires = null, garl = null, balls = null, sl = null;
+  var T = null, grp = null, O = null, U = null, snow = null, bulbs = null, wires = null, garl = null, balls = null, sl = null, wk = null, sg = null;
   var FLAKES = [300, 650, 1100], FLAKES_MAX = 1100, BULB_MAX = 900, SP = 0.42, SAG = 0.16, SPAN = 2.6;
   var BULB_C = [0xffe2a0, 0xff3b3b, 0x39d36a, 0xffc93c, 0x4aa8ff];
   var GREEN = 0x1f8a4c, BALL_C = [0xd42630, 0xf2c14e, 0xd42630, 0xf6f3ec];
@@ -46,7 +47,8 @@
     ink.forEach(function (c) { if (VB.TOON && VB.TOON.drop) VB.TOON.drop(c); else if (c.parent) c.parent.remove(c); });
   }
   function clear() {
-    disposeObj(grp); grp = null; snow = bulbs = wires = garl = balls = sl = null;
+    if (sg && sg.tex) sg.tex.dispose();   // (disposeObj no libera las texturas)
+    disposeObj(grp); grp = null; snow = bulbs = wires = garl = balls = sl = wk = sg = null;
     info.bulbs = info.flakes = info.drawn = info.garland = 0; info.kind = '';
   }
 
@@ -317,6 +319,120 @@
     sl.t0 = t; sl.obj.visible = true; sl.trail.visible = true;
   }
 
+
+  // ---------------------------------------------------------------- pabellón: el trineo estrellado al fondo (4-dic, Ferran)
+  /* En la pista ya no pasa el trineo volando: está estrellado en el suelo, al fondo (detrás de la línea de fondo del campo de enfrente, hacia la banda
+   * del juez de línea de fondo, entre la pista y las vallas: es lo único del fondo que la cámara ve también en el móvil en vertical), con el morro clavado, un patín
+   * suelto, regalos por el suelo, el gorro de Papá Noel caído, humo saliendo y los tres renos comiendo de sus montones de paja (bajan y
+   * suben la cabeza). 4 dibujos fijos (trineo, suelo, renos con su cabeza) + 1 del humo. Si la cámara cambia de lado, se da la vuelta. */
+  var WK_AT = { x: -12.0, y: 7.6 }, SMOKE_N = 70;
+  function buildWreck(o) {
+    var red = 0xd42630, redD = 0xa81c25, gold = 0xf2c14e, white = 0xfbf8f2, brown = 0x7a4a2a, brownD = 0x4e2e1a, sack = 0x9c6b3e, hay = 0xe2c062, hayD = 0xc49a3c, horn = 0xd9c7a0, ink = 0x1d1530;
+    var box = function (w, h, d) { return new T.BoxGeometry(w, h, d); }, sph = function (r) { return new T.SphereGeometry(r, 10, 8); }, cyl = function (a, b, h) { return new T.CylinderGeometry(a, b, h, 8); };
+    var mat = VB.TOON && VB.TOON.toonMat ? VB.TOON.toonMat({ vertexColors: true }) : new T.MeshLambertMaterial({ vertexColors: true });
+    var pivot = new T.Group(); pivot.name = 'xmasWreck';
+    var at = new T.Group(); at.position.copy(th(WK_AT.x, WK_AT.y, 0)); pivot.add(at);
+    // trineo (a lo largo de z, que es la banda: la cámara lo ve de lado), con el morro clavado en el suelo y algo volcado; le falta un patín
+    var S = [{ g: box(1.3, 0.55, 1.9), y: 0.55, c: red }, { g: box(1.3, 0.75, 0.25), y: 0.95, z: -0.85, c: redD }, { g: box(1.36, 0.08, 1.96), y: 0.84, c: gold },
+      { g: box(0.08, 0.06, 2.4), x: -0.55, y: 0.05, z: 0.1, c: gold }, { g: cyl(0.03, 0.03, 0.35), x: -0.55, y: 0.22, z: -0.5, c: gold }, { g: cyl(0.03, 0.03, 0.35), x: -0.55, y: 0.22, z: 0.6, c: gold },
+      { g: new T.TorusGeometry(0.28, 0.04, 6, 10, Math.PI), x: -0.55, y: 0.33, z: 1.3, ry: Math.PI / 2, rz: -Math.PI / 2, c: gold },
+      { g: cyl(0.03, 0.03, 0.2), x: 0.55, y: 0.18, z: -0.5, rz: 0.6, c: gold },   // (el muñón del patín roto)
+      { g: sph(0.5), y: 1.1, z: -0.45, sy: 0.85, sx: 1.1, c: sack }];
+    var sm = new T.Mesh(merge(S), mat); sm.name = 'xmasWreckSleigh';
+    sm.rotation.set(0.24, 0, 0.2); sm.position.set(0, 0.12, 0); at.add(sm);
+    // suelo: el patín suelto, regalos, el gorro caído, la paja de los renos y los cuerpos de los renos
+    var G = [{ g: box(0.08, 0.06, 2.4), x: -1.2, y: 0.03, z: 0.9, ry: 0.7, c: gold }, { g: new T.TorusGeometry(0.28, 0.04, 6, 10, Math.PI), x: -0.65, y: 0.04, z: 1.7, rx: -Math.PI / 2, rz: 0.4, c: gold }];
+    var GIFT = [[1.3, -2.0, 0.34, 0x39d36a, gold, 0.3], [-0.5, -1.7, 0.28, 0x4aa8ff, white, -0.5], [1.4, 1.2, 0.3, gold, red, 0.9], [-0.9, 1.5, 0.24, white, red, 0.2], [0.3, -2.3, 0.22, red, gold, 1.2]];
+    GIFT.forEach(function (q) {
+      var h = q[2]; G.push({ g: box(h, h * 0.8, h), x: q[0], y: h * 0.4, z: q[1], ry: q[5], c: q[3] });
+      G.push({ g: box(h + 0.02, h * 0.8 + 0.02, 0.06), x: q[0], y: h * 0.4, z: q[1], ry: q[5], c: q[4] }, { g: box(0.06, h * 0.8 + 0.02, h + 0.02), x: q[0], y: h * 0.4, z: q[1], ry: q[5], c: q[4] });
+    });
+    G.push({ g: new T.ConeGeometry(0.22, 0.45, 10), x: 0.6, y: 0.15, z: -1.3, rz: 1.35, ry: 0.4, c: red }, { g: new T.TorusGeometry(0.2, 0.06, 6, 12), x: 0.42, y: 0.2, z: -1.35, ry: Math.PI / 2 + 0.4, c: white }, { g: sph(0.07), x: 0.82, y: 0.1, z: -1.25, c: white });
+    // renos: [x, z, giro] (miran hacia su paja); cuerpo y patas aquí, cuello y cabeza aparte para que coman
+    var RD = [[1.4, 1.7, 2.6], [2.1, -1.4, -0.9], [0.6, 2.4, 1.3]], heads = [];
+    var e = new T.Euler(), m4 = new T.Matrix4(), v = new T.Vector3();
+    RD.forEach(function (d, ri) {
+      var c = Math.cos(d[2]), s = Math.sin(d[2]);
+      var P = function (lx, lz) { return { x: d[0] + lx * c + lz * s, z: d[1] - lx * s + lz * c }; };
+      var add = function (it, lx, lz) { var p = P(lx, lz); it.x = p.x; it.z = p.z; it.ry = (it.ry || 0) + d[2]; G.push(it); };
+      add({ g: sph(0.4), y: 0.85, sx: 0.75, sy: 0.7, sz: 1.35, c: brown }, 0, 0);
+      [[-0.17, 0.32], [0.17, 0.32], [-0.17, -0.34], [0.17, -0.34]].forEach(function (l) { add({ g: cyl(0.06, 0.05, 0.62), y: 0.31, c: brownD }, l[0], l[1]); });
+      add({ g: sph(0.1), y: 0.95, c: white }, 0, -0.55);   // la cola
+      add({ g: new T.TorusGeometry(0.3, 0.035, 5, 10), y: 1.0, rx: Math.PI / 2 - 0.5, c: red }, 0, 0.32);   // collar
+      add({ g: sph(0.36), y: 0.06, sx: 1.1, sy: 0.28, sz: 0.9, c: hay }, 0, 1.25); add({ g: sph(0.2), y: 0.1, sy: 0.4, c: hayD }, 0.18, 1.1);
+      // cabeza: pivote en la base del cuello; el cuello y la cabeza salen hacia +z y el pivote los baja hasta la paja
+      var H = [{ g: cyl(0.12, 0.15, 0.7), z: 0.35, rx: Math.PI / 2, c: brown }, { g: sph(0.2), z: 0.82, y: 0.04, sz: 1.35, c: brown },
+        { g: sph(ri === 2 ? 0.09 : 0.06), z: 1.1, y: 0.0, c: ri === 2 ? 0xff2020 : ink }, { g: sph(0.06), z: 0.78, y: 0.15, x: -0.16, c: brownD }, { g: sph(0.06), z: 0.78, y: 0.15, x: 0.16, c: brownD }];
+      for (var sd = -1; sd <= 1; sd += 2) H.push({ g: cyl(0.025, 0.03, 0.4), x: sd * 0.12, y: 0.32, z: 0.66, rz: -sd * 0.5, rx: -0.9, c: horn }, { g: cyl(0.02, 0.025, 0.22), x: sd * 0.27, y: 0.45, z: 0.6, rz: -sd * 1.2, rx: -0.9, c: horn });
+      var hm = new T.Mesh(merge(H), mat); hm.name = 'xmasDeerHead';
+      var piv = new T.Group(); var pp = P(0, 0.42); piv.position.set(pp.x, 0.95, pp.z); piv.rotation.order = 'YXZ'; piv.rotation.y = d[2]; piv.add(hm); at.add(piv);
+      heads.push({ p: piv, ph: ri * 2.1 + 0.4, sp: 1.6 + ri * 0.35 });
+    });
+    var gm = new T.Mesh(merge(G), mat); gm.name = 'xmasWreckGround'; at.add(gm);
+    // humo: bocanadas grises que salen del morro estrellado, suben, se abren y se apagan (todo en el shader, en bucle)
+    var sp = new Float32Array(SMOKE_N * 3), sr = new Float32Array(SMOKE_N * 3), r = prng(0x5307e);
+    for (var i = 0; i < SMOKE_N; i++) { sp[i * 3] = (r() - 0.5) * 0.4; sp[i * 3 + 1] = 0.35 + r() * 0.2; sp[i * 3 + 2] = 1.0 + (r() - 0.5) * 0.4; sr[i * 3] = i / SMOKE_N; sr[i * 3 + 1] = r(); sr[i * 3 + 2] = r(); }
+    var g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.BufferAttribute(sp, 3)); g2.setAttribute('aR', new T.BufferAttribute(sr, 3));
+    var smat = new T.ShaderMaterial({ uniforms: { uTime: U.uTime, uScale: U.uScale },
+      vertexShader: ['attribute vec3 aR; uniform float uTime; uniform float uScale; varying float vA; varying float vG;',
+        'void main(){ float a = fract(uTime / 4.2 + aR.x); vec3 p = position;',
+        ' p.y += a * 2.6; p.x += (aR.y - 0.5) * a * 1.3 + sin(uTime * 0.8 + aR.z * 6.28) * 0.12 * a; p.z += (aR.z - 0.5) * a * 1.1 - a * 0.5;',
+        ' vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;',
+        ' gl_PointSize = clamp((0.35 + a * 1.1) * uScale / max(-mv.z, 0.1), 0.0, 90.0);',
+        ' vA = smoothstep(0.0, 0.08, a) * (1.0 - smoothstep(0.55, 1.0, a)) * 0.55; vG = 0.32 + a * 0.4 + aR.y * 0.08; }'].join('\n'),
+      fragmentShader: 'varying float vA; varying float vG; void main(){ vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.15, length(c)) * vA; if (a < 0.02) discard; gl_FragColor = vec4(vec3(vG), a); }',
+      transparent: true, depthWrite: false });
+    var smoke = new T.Points(g2, smat); smoke.name = 'xmasWreckSmoke'; smoke.frustumCulled = false; smoke.renderOrder = 2;
+    smoke.position.set(0, 0.12, 0); smoke.rotation.set(0.24, 0, 0.2); at.add(smoke);
+    grp.add(pivot);
+    wk = { pivot: pivot, heads: heads, side: 0 };
+  }
+  function stepWreck(t, camera) {
+    if (!wk) return;
+    var side = camera && camera.position.x < 0 ? -1 : 1;   // (el trineo, al fondo de enfrente de la cámara)
+    if (side !== wk.side) { wk.side = side; wk.pivot.rotation.y = side > 0 ? 0 : Math.PI; }
+    for (var i = 0; i < wk.heads.length; i++) {
+      var h = wk.heads[i], u = t * 0.11 + h.ph * 0.37, up = Math.max(0, Math.sin(u * 6.2832) - 0.75) * 4;   // de vez en cuando levanta la cabeza
+      h.p.rotation.x = 1.12 - Math.min(1, up) * 0.95 + Math.sin(t * h.sp * 3 + h.ph) * 0.06 * (1 - Math.min(1, up));
+    }
+  }
+
+  // ---------------------------------------------------------------- playa: manchas de nieve en la arena (4-dic, Ferran)
+  /* Capa transparente justo encima de la de la pista, con las cintas recortadas (se siguen viendo): manchas blancas de bordes blandos por la arena, más grandes fuera
+   * de la pista y pocas y flojas dentro (se sigue jugando). 1 dibujo y 1 textura de 512 (256 en el móvil). */
+  function buildSnowGround(o) {
+    var W = 40, D = 30, px = o.mobile ? 256 : 512, cv = document.createElement('canvas'); cv.width = cv.height = px;
+    var x2 = cv.getContext('2d'), r = prng(0x5e0f2b), hw = (o.hw > 0 ? o.hw : 4) + 0.6, hl = 8.6;
+    var blob = function (sx, sy, rad, a) {   // sim (x, y) en m → lienzo
+      var cx = (sx + W / 2) / W * px, cy = (sy + D / 2) / D * px, rr = rad / W * px;
+      for (var k = 0; k < 5; k++) {
+        var ox = (r() - 0.5) * rr * 1.2, oy = (r() - 0.5) * rr * 1.2, q = rr * (0.45 + r() * 0.55);
+        var gr = x2.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, q);
+        // (blanco en el centro y un borde azulado: en las arenas claras, como Moll, el blanco solo casi no se distingue)
+        gr.addColorStop(0, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(0.5, 'rgba(250,252,255,' + (a * 0.95) + ')'); gr.addColorStop(0.78, 'rgba(196,212,236,' + (a * 0.7) + ')'); gr.addColorStop(1, 'rgba(180,200,230,0)');
+        x2.fillStyle = gr; x2.beginPath(); x2.ellipse(cx + ox, cy + oy, q, q * W / D, 0, 0, 6.2832); x2.fill();
+      }
+    };
+    for (var i = 0; i < 150; i++) {
+      var sx = (r() - 0.5) * W, sy = (r() - 0.5) * D, inC = Math.abs(sx) < hl && Math.abs(sy) < hw;
+      if (inC && r() < 0.7) continue;
+      blob(sx, sy, inC ? 0.5 + r() * 0.8 : 0.9 + r() * 2.4, inC ? 0.45 : 0.85 + r() * 0.15);
+    }
+    // las cintas de la pista se ven a través de la nieve (la capa va ENCIMA de la de la pista: en Moll la isla de arena va pintada en ella)
+    x2.globalCompositeOperation = 'destination-out'; x2.fillStyle = '#000';
+    var lw = 0.2, L = hl - 0.6, Hh = hw - 0.6, PX = function (v) { return (v + W / 2) / W * px; }, PY = function (v) { return (v + D / 2) / D * px; };
+    [-1, 1].forEach(function (sd) {
+      x2.fillRect(PX(sd * L - lw / 2), PY(-Hh - lw / 2), lw / W * px, (2 * Hh + lw) / D * px);   // fondos
+      x2.fillRect(PX(-L - lw / 2), PY(sd * Hh - lw / 2), (2 * L + lw) / W * px, lw / D * px);    // bandas
+    });
+    x2.globalCompositeOperation = 'source-over';
+    var tex = new T.CanvasTexture(cv); if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+    var mat = VB.TOON && VB.TOON.toonMat ? VB.TOON.toonMat({ map: tex, transparent: true, depthWrite: false }) : new T.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false });
+    var mesh = new T.Mesh(new T.PlaneGeometry(W, D), mat); mesh.rotation.x = -Math.PI / 2; mesh.position.y = 0.009; mesh.renderOrder = -0.5; mesh.receiveShadow = true; mesh.name = 'xmasSnowGround';
+    grp.add(mesh);
+    sg = { mesh: mesh, tex: tex, hw: o.hw };
+  }
+
   // ---------------------------------------------------------------- montaje
   function build(o) {
     if (!o || !o.THREE || !o.root) return;
@@ -330,7 +446,7 @@
     buildLights(o.seats || []);
     buildSnow(o);
     buildGarland(o.hw > 0 ? o.hw : 4.5);
-    buildSleigh(o);
+    if (o.kind === 'beach') { buildSleigh(o); buildSnowGround(o); } else buildWreck(o);   // (en la pista, el trineo estrellado al fondo)
     quality(o.rank | 0, !!o.mobile);
   }
   function quality(rank, mobile) {
@@ -342,14 +458,20 @@
     if (!grp || !U) return;
     U.uTime.value = t % 3600;
     if (camera && camera.projectionMatrix) U.uScale.value = (h || 720) * 0.5 * camera.projectionMatrix.elements[5];
-    stepSleigh(t, camera);
+    stepSleigh(t, camera); stepWreck(t, camera);
   }
 
   VB.NavidadDeco = {
     build: build, quality: quality, step: step, clear: clear,
-    net: function (hw) { if (grp && O && hw > 0) buildGarland(hw); },
+    net: function (hw) {
+      if (!(grp && O && hw > 0)) return;
+      buildGarland(hw);
+      if (sg && sg.hw !== hw) { sg.tex.dispose(); disposeObj(sg.mesh); sg = null; buildSnowGround(Object.assign({}, O, { hw: hw })); }   // (las cintas recortadas, con el ancho nuevo)
+    },
     sleigh: function () { if (sl) launch(lastT, VB.ctx && VB.ctx.camera); return !!sl; },
     sleighInfo: function () { return sl ? { on: sl.t0 >= 0, next: sl.tNext, x: sl.sx, pos: sl.obj.position.toArray() } : null; },
+    wreckInfo: function () { return wk ? { side: wk.side, heads: wk.heads.map(function (h) { return +h.p.rotation.x.toFixed(2); }), pos: wk.pivot.children[0].getWorldPosition(new T.Vector3()).toArray() } : null; },
+    snowGround: function () { return !!sg; },
     info: function () { return { bulbs: info.bulbs, flakes: info.flakes, drawn: info.drawn, garland: info.garland, kind: info.kind }; },
     _strings: stringsFrom
   };
