@@ -3676,7 +3676,7 @@
       }
       // D1: el menú en la página Retos (&tab=hoy|maestria; &retodate=AAAAMMDD fija el día)
       case 'retos':
-        ctx.actions.toMenu(); call('UI', 'openRetos', Q.tab === 'maestria' ? 'maestria' : Q.tab === 'hoy' ? 'hoy' : Q.tab === 'semana' ? 'semana' : ''); return;
+        ctx.actions.toMenu(); call('UI', 'openRetos', Q.tab === 'maestria' ? 'maestria' : Q.tab === 'hoy' ? 'hoy' : Q.tab === 'semana' ? 'semana' : Q.tab === 'navidad' ? 'navidad' : Q.tab === 'adviento' ? 'adviento' : ''); return;   // (navidad / adviento: solo si el evento está encendido, ?navidad=1 / ?adviento=1)
       // D2: perfil. menupf = la portada con el chip; prof = la página del perfil (&tab=vestuario|insignias|entreno|carrera|retos|sedes|
       // hitos). &pfseed=demo: perfil y vestuario de prueba en memoria (pfSeedDemo; nada se guarda)
       case 'menupf':

@@ -120,6 +120,7 @@ const SCREENS = [
   { id: 'home-carrera', area: 'portada', q: M0 + '&ma=hc', open: "M.seedCareer('beach'); await M.sleep(300); return M.ensureMenu();", exit: '', primary: '#btnPlay' },
   { id: 'retos-hoy', area: 'portada', q: 'debug=retos', open: "await M.ensureMenu(); return VB.UI.openRetos('hoy');" },
   { id: 'retos-maestria', area: 'portada', q: 'debug=retos', open: "await M.ensureMenu(); return VB.UI.openRetos('maestria');" },
+  { id: 'retos-adviento', area: 'portada', q: 'debug=retos&adviento=1&navidate=20261212', open: "await M.ensureMenu(); return VB.UI.openRetos('adviento');" },   // (calendario de adviento, js/adviento.js)
   { id: 'retos-semana', area: 'portada', q: 'debug=retos', open: "await M.ensureMenu(); return VB.UI.openRetos('semana');" },
   { id: 'retos-semana-grupo', area: 'portada', q: 'debug=semana&semdemo=1', open: "await M.ensureMenu(); return VB.UI.openRetos('semana');" },
   // la jugada del día (24-nov-2026): la ventana al entrar (sin racha y con la racha más larga: «Racha: 6 días seguidos (tu mejor, 9)») y el sello «Hecha» con la chapa de la racha

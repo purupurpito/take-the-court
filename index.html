@@ -5460,6 +5460,39 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root:not(#_):not(#_):not(#_) #menu .rt-r:is(.kf,:focus-visible) .rt-help{display:block}
 :root:not(#_):not(#_):not(#_) #menu .rt-r.sp-dot::after{right:8px;top:2px}
 #rtBody .rt-none{margin:8px 2px;font:600 14px/1.3 var(--sp-ui);color:var(--sp-cream);text-shadow:1px 1px 0 var(--sp-ink)}
+/* ================= CALENDARIO DE ADVIENTO (js/adviento.js; pestaña «Adviento» de Retos, del 1 al 31 de diciembre): una frase y las 31
+   casillas en pegatinas (7 columnas en PC y en el móvil apaisado; 3 en vertical). Regalo (días 1-7) dorado, abierta turquesa, HOY roja con
+   aro dorado, perdida gris y tachada, cerrada en tinta. El nombre entero (parte palabras largas, nunca «…»). ===== */
+:root:not(#_):not(#_):not(#_) #menu #rtBody>.adv-k{margin:0 2px;padding:6px 10px;border-radius:10px;background:rgba(21,16,42,.82);font:600 var(--ph-body,15px)/1.3 var(--sp-ui);color:var(--sp-cream);text-shadow:none;-webkit-text-stroke:0}
+:root:not(#_):not(#_):not(#_) #menu #rtBody>.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(92px,calc((100% - 54px) / 7)),1fr));gap:12px 9px;margin:0;padding:4px 5px 10px}
+#rtBody .adv-c{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:92px;box-sizing:border-box;margin:0;padding:7px 8px 8px;
+  border:0;border-radius:9px 12px 8px 11px/10px 8px 12px 9px;background:var(--sp-ink2);color:var(--sp-cream);box-shadow:0 0 0 2px var(--sp-cream),2px 3px 0 2px var(--sp-ink);
+  text-align:left;font:inherit;line-height:1.15;text-shadow:none;-webkit-text-stroke:0;transform:rotate(var(--adv-t,0deg));-webkit-tap-highlight-color:transparent}
+#rtBody .adv-c *{text-shadow:none;-webkit-text-stroke:0;letter-spacing:0}
+#rtBody .adv-c:nth-child(3n+1){--adv-t:-.7deg}#rtBody .adv-c:nth-child(3n+2){--adv-t:.5deg}
+#rtBody .adv-h{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#rtBody .adv-n{font:800 var(--ph-num,24px)/1 var(--sp-pop);font-variant-numeric:tabular-nums}
+#rtBody .adv-ic{width:18px;height:18px;flex:none}
+#rtBody .adv-t{font:700 var(--ph-cap,12.5px)/1.15 var(--sp-ui);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+#rtBody .adv-s{margin-top:auto;font:800 var(--ph-cap,12px)/1.1 var(--sp-ui);opacity:.8}
+#rtBody .adv-gift{background:var(--sp-gold);color:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-ink),2px 3px 0 2px var(--sp-ink)}
+#rtBody .adv-open{background:var(--sp-teal);color:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-ink),2px 3px 0 2px var(--sp-ink)}
+#rtBody .adv-today{background:var(--sp-danger);color:#fff;box-shadow:0 0 0 2.5px var(--sp-gold),3px 4px 0 2.5px var(--sp-ink);--adv-t:0deg;z-index:1}
+#rtBody .adv-today .adv-s{opacity:1}
+#rtBody .adv-hoy{padding:2px 6px;border-radius:6px 8px 6px 9px;background:var(--sp-gold);color:var(--sp-ink);font:800 var(--ph-cap,12px)/1 var(--sp-pop);font-style:normal;text-transform:uppercase}
+#rtBody .adv-lost{background:#5d5a6b;color:#d9d5e2;box-shadow:0 0 0 2px #8f8a9e,2px 3px 0 2px var(--sp-ink)}
+#rtBody .adv-lost .adv-t{text-decoration:line-through;text-decoration-thickness:2px;opacity:.85}
+#rtBody .adv-future .adv-t{opacity:.85}
+#rtBody button.adv-c{cursor:pointer}
+#rtBody button.adv-c:focus-visible,#rtBody button.adv-c.kf{outline:3px solid var(--sp-cream);outline-offset:3px}
+@media (hover:hover){#rtBody button.adv-c:hover{transform:rotate(var(--adv-t,0deg)) translateY(-2px)}}
+@media (prefers-reduced-motion:no-preference){#rtBody .adv-today{animation:advPulse 1.6s ease-in-out infinite}}
+@keyframes advPulse{50%{box-shadow:0 0 0 4px var(--sp-gold),3px 4px 0 4px var(--sp-ink)}}
+/* PC: la columna más ancha (como «Una oportunidad») para que las 7 columnas lleven los nombres sin partir palabras */
+:root:not(.ph) #menu.sp-full #mpRetos:has(.adv-grid){--sp-colw:clamp(640px,62vw,880px)}
+/* (columnas: 7 si caben de 92 px o más —PC y apaisado ancho—; si no, las que quepan: 5 en un apaisado pequeño, 3 o 4 en vertical) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtBody>.adv-grid{gap:12px 10px}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtBody>.adv-k{flex:none}
 
 /* ---- RETOS · Hoy: brochazo turquesa (sin pulsar) con el sello dorado, medallas en pegatina y el parche ---- */
 :root:not(#_):not(#_):not(#_) #menu .rt-day.sp-ticket{display:flex;align-items:center;gap:clamp(8px,2vh,18px);width:100%;min-height:0;padding:clamp(10px,2.2vh,20px) clamp(16px,3vh,28px) clamp(14px,2.6vh,24px) clamp(12px,2.4vh,22px);
@@ -8772,6 +8805,10 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
    pequeñas para que «Oportunidad» quepa a 360) */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tb-row:has(.tab ~ .tab ~ .tab ~ .tab){grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tb-row:has(.tab ~ .tab ~ .tab ~ .tab) .tab{--sp-tbs:13px;padding:0 2px}
+/* (calendario de adviento, js/adviento.js: en diciembre son 5 —Navidad, Adviento, Oportunidad, Reto, Maestría—; cada una a lo que mide su
+   rótulo, para que «Oportunidad» quepa entera a 360) */
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tb-row:has(.tab ~ .tab ~ .tab ~ .tab ~ .tab){grid-template-columns:repeat(5,auto);justify-content:space-between;gap:3px}
+:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #rtTabs .tb-row:has(.tab ~ .tab ~ .tab ~ .tab ~ .tab) .tab{--sp-tbs:12px;padding:0 5px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu #mpRetos #rtBody{flex:1 1 auto;min-height:0;max-height:none;margin-top:-4px;padding:6px 2px 12px;gap:12px}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpRetos{padding-bottom:0}
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_) #menu.sp-full #mpRetos>.rt-foot{flex:none;margin:-8px 0 0;padding:10px var(--pv-g) calc(var(--pv-gb) + 4px);font-size:13px;line-height:1.3;background:linear-gradient(rgba(21,16,42,0),rgba(21,16,42,.9) 10px);position:relative;z-index:2}
@@ -9800,6 +9837,7 @@ html #mpLook .lk-r[aria-disabled=true]{cursor:url("data:image/svg+xml,%3Csvg xml
 <script src="js/semana.js"></script>
 <script src="js/look.js"></script>
 <script src="js/navidad.js"></script>
+<script src="js/adviento.js"></script>
 <script src="js/netrec.js"></script>
 <script src="js/senas.js"></script>
 <script src="js/profile.js"></script>

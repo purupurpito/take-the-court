@@ -1223,6 +1223,13 @@
           if (g && g.navidad && VB.Navidad && !e.replay) {
             try { navEnd = VB.Navidad.endMatch(g, { win: e.team === 0 });   /* (en depuración va en seco él solo, salvo _force de las pruebas) */ } catch (er) { console.error('[VB][ERROR] Navidad.endMatch: ' + er); navEnd = null; }
           }
+          // calendario de adviento (js/adviento.js): cualquier partido de verdad terminado hoy abre la casilla de hoy (del 8 al 31 de
+          // diciembre); VB.Adviento.counts decide (ni demo, ni Entrenamiento, ni espectador, ni autopilot; sin repeticiones). La hoja
+          // lo enseña en su bloque «Adviento» (endData → d.adv, rcHTML). En depuración, en seco
+          advEnd = null;
+          if (g && VB.Adviento && !e.replay) {
+            try { var adR = VB.Adviento.endMatch(g, { win: e.team === 0 }); advEnd = adR ? { g: g, r: adR } : null; } catch (er) { console.error('[VB][ERROR] Adviento.endMatch: ' + er); advEnd = null; }
+          }
           showEnd(e);
           endFlow(e);
           break;
@@ -1231,7 +1238,7 @@
   }
   var missT = -9999;
   // S4-D1 / D2: resultado de VB.Retos.endMatch y de VB.Profile.noteMatch del último partido (los lee la hoja de B6, T19)
-  var retoEnd = null, profEnd = null, navEnd = null;   // (navEnd: VB.Navidad.endMatch del último Partido de Navidad)
+  var retoEnd = null, profEnd = null, navEnd = null, advEnd = null;   // (navEnd: VB.Navidad.endMatch del último Partido de Navidad; advEnd: {g, r} de VB.Adviento.endMatch)
   // E1 (sprint 5): rótulos por point.move y la última colocación de tu equipo (¿en salto?) para el sello de la jugada perfecta
   var E1_MOVE = { feint: 'Finta', roll: 'Colocado', edge: 'En la raya', quick: 'Rápida' }, lastSetJ = false;
   // (en frases de aviso: «Un punto para ganar el primer set», «Fin del segundo set»; las abreviaturas se quedan en etiquetas)
@@ -3875,6 +3882,8 @@
       to: (g && g.points) || 25, size: (g && g.size) || 2, career: cs, cpu: g && g.netCr ? 'el rival' : 'la CPU', pl: pl, spSaved: stats.spSaved.slice(), moments: mo, close: stats.close,
       longest: stats.longest, watch: !!(g && g.watch0 && !g.demo), drill: false, reto: g && g.reto && !cs ? g.reto : null, plays: replayN(), unlocks: endUnlocks(),
       profile: profEnd || dbgProf() };
+    // calendario de adviento: la casilla abierta en este partido (su prenda sale en el bloque «Adviento», no repetida en «Vestuario»)
+    if (advEnd && advEnd.g === g && advEnd.r) { d.adv = advEnd.r; d.unlocks = d.unlocks.filter(function (id) { return id !== advEnd.r.id && !(id && id.id === advEnd.r.id); }); }
     if (g && g.navidad && !g.demo && !cs) d.navidad = true;   // Partido de Navidad (recap.js: «Otra vez» y «Retos», como el reto del día)
     if (g && g.sit && !g.demo && !cs) d.sit = semData(g);   // la situación de la semana (recap.js: título, bloque «Situación» y botones)
     if (cs) {
@@ -3973,7 +3982,7 @@
     endPanes(tabs, q === 'stats' && tabs.indexOf('stats') >= 0 ? 'stats' : q === 'plays' && tabs.indexOf('plays') >= 0 ? 'plays' : tabs[0], watch, M.tabLabels);
     try { endTools(); } catch (er2) { console.error('[VB][ERROR] endTools: ' + er2); }
     // sonidos de la entrada escalonada (a los 700 ms la flecha de la tabla, a los 800 ms el desbloqueo): al verse la hoja (syncScreens)
-    endRcSnd = { rank: M.table && M.table.move ? M.table.move.d | 0 : 0, unl: !!M.unlocks };
+    endRcSnd = { rank: M.table && M.table.move ? M.table.move.d | 0 : 0, unl: !!M.unlocks || !!(recapD && recapD.adv) };
   }
   /** Móvil bajo (.ph-s, movil-aire §5.5): en la hoja de un partido de Carrera (#end.crs) el bloque secundario (objetivos de la prueba o del
    *  juvenil, «Tu partido») pasa a la columna izquierda, bajo los sets (.end-side, área «lm»), y el panel derecho queda para el progreso, el
@@ -4515,6 +4524,8 @@
     function blk(cls, head, body) { h += '<div class="rc-b ' + cls + '" style="--i:' + (i++) + '">' + '<span class="rc-h">' + escT(head || '') + '</span><div class="rc-c">' + body + '</div></div>'; }
     if (M.headline) h += '<p class="rc-hl" style="--i:' + (i++) + '">' + escT(M.headline) + '</p>';
     if (d.reto && re && re.day) blk('rc-day', 'Reto del día', rcDayHTML(re.day));
+    if (d.adv && d.adv.day) blk('rc-adv', 'Adviento', '<span class="rc-l"><b>' + escT('Calendario de adviento: casilla del ' + (d.adv.day | 0) + ' abierta') + '</b></span>' +
+      '<span class="rc-l up">' + escT((d.adv.item || d.adv.dry ? 'Nuevo en tu vestuario: ' : 'Prenda: ') + (d.adv.name || '')) + '</span>');
     if (cs && amb.cards.length) {   // Ambiente de Carrera: tarjetas del partido (como en el acta)
       var sh = '';
       for (var si = 0; si < amb.cards.length && si < 4; si++) { var sc = amb.cards[si];
@@ -5207,6 +5218,21 @@
     if (VB.Splat && VB.Splat.mob && VB.Splat.mob() && VB.Splat.toast) { el.lkNote.classList.remove('on');   // (ronda 2, paneles-v: también en vertical)
       el.lkNote.textContent = t; lkNoteApi = VB.Splat.toast(escT(t), { key: 'lknote', ms: lkNT * 1000 }); return; }
     el.lkNote.textContent = t; restartAnim(el.lkNote, 'on');
+  }
+  /** Calendario de adviento (js/adviento.js): el regalo de la primera semana (las prendas de los días 1 a 7) se concede al llegar al menú
+   *  en diciembre (al arrancar y al volver de cada partido; claimGift es idempotente) y se avisa una sola vez. En depuración va en seco y
+   *  el aviso solo sale con ?adviento=1 (que no tape las capturas de diciembre) y una vez por sesión. */
+  var advGiftShown = false;
+  function advGift() {
+    var A = VB.Adviento; if (!A || !A.claimGift) return;
+    var days = []; try { days = A.claimGift() || []; } catch (e) { console.error('[VB][ERROR] Adviento.claimGift: ' + e); days = []; }
+    if (!days.length || advGiftShown) return;
+    if (ctx.debug && A.forced() !== 1) return;
+    advGiftShown = true;
+    var n = days.length;
+    lkNote('Calendario de adviento: te regalamos la primera semana, ' + (n === 1 ? '1 prenda' : n + ' prendas') + ' en el Vestuario');
+    pfDirty = true; last.pf = null;
+    if (ctx.state === 'menu') { last.navh = null; if (mpage === 'retos') renderRetos(); }
   }
   /** Lo ganado fuera de la Carrera (récord y Entrenamiento): VB.Look.checkGlobal y aviso «Nuevo en tu vestuario». */
   //  (B6: la concesión es lookGrantNow, que la hoja final llama antes; aquí queda el aviso de lo que aún no se haya enseñado. Los retos
@@ -6064,7 +6090,7 @@
   /** Cada frame (ui.update): avisos, comprobación de lo ganado, vista previa pendiente y giro (teclas, botones, stick, solo). */
   function lkTick(rdt) {
     if (lkNT > 0) { lkNT -= rdt; if (lkNT <= 0) lkNoteNext(); }
-    if (lkCheckPend && ctx.state === 'menu' && !(bootStage < 2 && bootBusy()) && !wp.ph) { lkCheckPend = false; lkCheckNew(); }
+    if (lkCheckPend && ctx.state === 'menu' && !(bootStage < 2 && bootBusy()) && !wp.ph) { lkCheckPend = false; advGift(); lkCheckNew(); }
     if (!lk.on) return;
     if (ctx.state !== 'menu') { lkClose(); return; }
     if (lk.pvDue && performance.now() - lk.pvT >= 120) lkPvFlush();
@@ -7794,7 +7820,7 @@
   // final del reto ofrece «Otra vez» (el reto de HOY, previa mini) y «Retos» (goRetosList). La pestaña se recuerda en
   // localStorage 'make-the-cut.retostab' (comodidad del aparato; nunca a la cuenta).
   var rtTab = '', rtTabsApi = null, rtStrip = '';
-  function rtTabLoad() { try { var v = localStorage.getItem('make-the-cut.retostab'); return v === 'maestria' || (v === 'semana' && VB.SemanaUI) || (v === 'navidad' && navOn()) ? v : 'hoy'; } catch (e) { return 'hoy'; } }
+  function rtTabLoad() { try { var v = localStorage.getItem('make-the-cut.retostab'); return v === 'maestria' || (v === 'semana' && VB.SemanaUI) || (v === 'navidad' && navOn()) || (v === 'adviento' && advOn()) ? v : 'hoy'; } catch (e) { return 'hoy'; } }
   // ---- Evento de Navidad (js/navidad.js; prototipo proto-navidad): pestaña «Navidad» en Retos del 1 de diciembre al 6 de enero (o con
   // ?navidad=1) con el Partido de Navidad y su premio, el gorro de Papá Noel. La pestaña se decide al montar Retos (no aparece ni se va a
   // mitad de sesión: si el evento acaba con el juego abierto, sigue hasta recargar)
@@ -7820,6 +7846,39 @@
   // gorro de Papá Noel del sello (SVG pequeño: copa roja, vuelta y pompón blancos)
   var NAV_HAT = '<svg class="rt-hat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17C5 9 9 4.5 14 4.5c3 0 5 2 5.6 5.2L17 9c-.6-1.4-1.6-2-3-2-3 0-5.6 4-6.4 10z" fill="#d42630"/>' +
     '<circle cx="19.6" cy="11.2" r="2.2" fill="#f6f3ec"/><rect x="2.5" y="16.2" width="17" height="4.3" rx="2.1" fill="#f6f3ec"/></svg>';
+  // ---- Calendario de adviento (js/adviento.js): pestaña «Adviento» en Retos del 1 al 31 de diciembre (o con ?debug=…&adviento=1). Como la
+  // de Navidad, se decide al montar Retos. 31 casillas en rejilla (7 columnas en PC y en el móvil apaisado ancho; si no caben, las que quepan): número, prenda
+  // y estado (regalo, abierta, hoy, perdida, cerrada). Las que ya son tuyas son botones: llevan al Vestuario probándote esa prenda
+  var advTabs = null;
+  function advOn() { if (advTabs == null) { try { advTabs = !!(VB.Adviento && VB.Adviento.on()); } catch (e) { advTabs = false; } } return advTabs; }
+  function advState() { try { return VB.Adviento ? VB.Adviento.state() : null; } catch (e) { return null; } }
+  var ADV_ST = { gift: 'Regalo', open: 'Abierta', today: 'Juega un partido hoy para abrirla', lost: 'Perdida', future: 'Cerrada' };
+  var ADV_LOCK = '<svg class="adv-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M7 10V7.5a5 5 0 0 1 10 0V10h1a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 6 10zm2.6 0h4.8V7.5a2.4 2.4 0 0 0-4.8 0z"/></svg>';
+  var ADV_OK = '<svg class="adv-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ADV_GIFT = '<svg class="adv-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 9h18v4H3zM4.5 13h6.3v8H4.5zm8.7 0h6.3v8h-6.3zM10.8 9h2.4v12h-2.4z"/><path d="M12 9C10 4 6 4.5 6.5 7S10 9 12 9c2 0 5 .5 5.5-2S14 4 12 9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+  /** La casilla de hoy (o la última abierta) a la vista, solo si el cuerpo está arriba del todo (no pisa el desplazamiento de quien juega). */
+  function advScroll() {
+    try {
+      var b = el.rtBody; if (!b || rtTab !== 'adviento' || b.scrollTop > 2 || !b.clientHeight) return;
+      var acs = b.querySelectorAll('.adv-open'), ac = b.querySelector('.adv-today') || acs[acs.length - 1]; if (!ac) return;
+      var rb = b.getBoundingClientRect(), rc = ac.getBoundingClientRect();
+      if (rc.bottom > rb.bottom - 8) b.scrollTop = Math.max(0, rc.top - rb.top - (rb.height - rc.height) / 2);
+    } catch (e) { }
+  }
+  function advHTML() {
+    var st = advState(); if (!st || !st.list || !st.list.length) return '';
+    var h = '';
+    st.list.forEach(function (c) {
+      var s = c.st, own = s === 'open' || s === 'gift', lab = ADV_ST[s] || '', ic = own ? (s === 'gift' ? ADV_GIFT : ADV_OK) : s === 'today' ? '<i class="adv-hoy">Hoy</i>' : ADV_LOCK;
+      var aria = c.day + ' de diciembre: ' + c.name + '. ' + lab + (own ? '. Abrir en el Vestuario' : '');
+      var inner = '<span class="adv-h"><b class="adv-n">' + c.day + '</b>' + ic + '</span><span class="adv-t">' + escT(c.name) + '</span><small class="adv-s">' + escT(lab) + '</small>';
+      h += own ? '<button type="button" class="adv-c adv-' + s + '" data-adv="' + escT(c.id) + '" aria-label="' + escT(aria) + '">' + inner + '</button>'
+        : '<div class="adv-c adv-' + s + '" aria-label="' + escT(aria) + '">' + inner + '</div>';
+    });
+    var t = st.today, lead = !t ? 'Del 1 al 31 de diciembre: una prenda cada día.' : t <= 7 ? 'La primera semana es un regalo. Desde el día 8, juega un partido cada día para abrir su casilla.'
+      : st.todayOpen ? 'Hoy ya has abierto tu casilla. Mañana, otra.' : 'Juega un partido hoy para abrir la casilla del ' + t + '. Si un día no juegas, esa casilla se pierde.';
+    return '<p class="adv-k">' + escT(lead) + '</p><div class="adv-grid">' + h + '</div>';
+  }
   /** Al Partido de Navidad (cortinilla + startMatch con las opciones de VB.Navidad.matchOpts). mini = previa mini («Otra vez», reiniciar). */
   function goNavidad(mini) {
     var N = VB.Navidad; if (!N || !N.matchOpts) return;
@@ -7846,7 +7905,7 @@
     }
     return '';
   }
-  function rtFocusEl() { return el.rtBody ? el.rtBody.querySelector('[data-reto="day"]') || el.rtBody.querySelector('[data-nav="go"]') || el.rtBody.querySelector('[data-sem="go"]') || el.rtBody.querySelector('button') || el.btnRetosBack : null; }
+  function rtFocusEl() { return el.rtBody ? el.rtBody.querySelector('[data-reto="day"]') || el.rtBody.querySelector('[data-nav="go"]') || el.rtBody.querySelector('[data-sem="go"]') || el.rtBody.querySelector('button.adv-c') || el.rtBody.querySelector('button') || el.btnRetosBack : null; }
   /** Franja de Jugar: «Reto del día: Cala dels Fanals» + pastilla «Sin jugar» / «Hoy: plata», la medalla de hoy y el punto de nuevo. */
   function renderRetoStrip() {
     if (!el.btnRetos) return;
@@ -7866,7 +7925,7 @@
   function renderRetos() {
     if (!el.rtBody) return;
     if (!rtTab) rtTab = rtTabLoad();
-    if (!rtTabsApi && el.rtTabs) rtTabsApi = makeTabs(el.rtTabs, (navOn() ? [{ id: 'navidad', label: 'Navidad' }] : []).concat(VB.SemanaUI ? [{ id: 'semana', label: 'Oportunidad' }] : []).concat([{ id: 'hoy', label: 'Reto' }, { id: 'maestria', label: 'Maestría' }]),   // (Semana = la situación de la semana, js/semana-ui.js: la 1ª pestaña, decisión «junto»: la situación va en la 1ª pestaña y en el sello de la portada, menu-jugador.js; la franja «Reto del día» de Jugar abre la pestaña que recuerde, Hoy la 1ª vez)
+    if (!rtTabsApi && el.rtTabs) rtTabsApi = makeTabs(el.rtTabs, (navOn() ? [{ id: 'navidad', label: 'Navidad' }] : []).concat(advOn() ? [{ id: 'adviento', label: 'Adviento' }] : []).concat(VB.SemanaUI ? [{ id: 'semana', label: 'Oportunidad' }] : []).concat([{ id: 'hoy', label: 'Reto' }, { id: 'maestria', label: 'Maestría' }]),   // (Semana = la situación de la semana, js/semana-ui.js: la 1ª pestaña, decisión «junto»: la situación va en la 1ª pestaña y en el sello de la portada, menu-jugador.js; la franja «Reto del día» de Jugar abre la pestaña que recuerde, Hoy la 1ª vez)
       { value: rtTab, label: 'Retos', pane: el.rtBody, onChange: function (id, dir, how) {
         // Q/E (o LB/RB) con el foco en una fila: renderRetos la destruye; el foco vuelve al panel nuevo (si no, se iba al body)
         var a = document.activeElement, inP = !!(a && el.rtBody && el.rtBody.contains(a)), kb = inP && (a.classList.contains('kf') || how === 'key' || how === 'pad');
@@ -7880,6 +7939,10 @@
       h = navHTML() || '<p class="rt-none">El Partido de Navidad no está disponible.</p>';
       var nst = navState();
       foot = nst ? sepHTML([{ h: 'Partidos: <b>' + (nst.n | 0) + '</b>' }, { h: 'Ganados: <b>' + (nst.w | 0) + '</b>' }], 'v') : '';
+    } else if (rtTab === 'adviento') {
+      h = advHTML() || '<p class="rt-none">El calendario de adviento no está disponible.</p>';
+      var ast = advState(), aop = ast ? ast.list.filter(function (c) { return c.st === 'open' || c.st === 'gift'; }).length : 0;
+      foot = ast ? sepHTML([{ h: 'Abiertas: <b>' + aop + ' de ' + ast.list.length + '</b>' }, { h: 'Perdidas: <b>' + ast.list.filter(function (c) { return c.st === 'lost'; }).length + '</b>' }], 'v') : '';
     } else if (rtTab === 'semana') {   // la situación de la semana (js/semana-ui.js pinta; aquí solo se monta)
       try { h = VB.SemanaUI ? VB.SemanaUI.tabHTML(semMap, semVw) : ''; foot = VB.SemanaUI ? VB.SemanaUI.foot() : ''; } catch (e) { console.error('[VB][ERROR] SemanaUI.tabHTML: ' + e); h = ''; }
       if (!h) h = '<p class="rt-none">«Una oportunidad» no está disponible.</p>';
@@ -7927,7 +7990,11 @@
       var sm = null; try { sm = R.summary(); } catch (e) { }
       foot = sm ? sepHTML([{ h: 'Días con medalla: <b>' + (sm.days | 0) + '</b>' }, { h: 'Medallas de maestría: <b>' + (sm.total | 0) + ' de ' + (sm.of | 0) + '</b>' }], 'v') : '';
     }
-    if (el.rtBody._h !== h) { el.rtBody._h = h; el.rtBody.innerHTML = h; if (VB.Splat) VB.Splat.decorate(el.rtBody); }
+    if (el.rtBody._h !== h) {
+      el.rtBody._h = h; el.rtBody.innerHTML = h; if (VB.Splat) VB.Splat.decorate(el.rtBody);
+      // (calendario de adviento: la casilla de hoy, o la última abierta, a la vista; a final de mes queda abajo del todo)
+      if (rtTab === 'adviento') { advScroll(); setTimeout(advScroll, 80); setTimeout(advScroll, 450); }   // (la página puede estar entrando: se repite)
+    }
     if (el.rtFoot) el.rtFoot.innerHTML = foot;
     // Maestría a la vista: lo nuevo queda visto (el punto sale esta vez y la siguiente ya no; la franja se rehace)
     if (R && rtTab === 'maestria' && R.markSeen) { try { if (R.unseen().length) { R.markSeen(R.unseen()); rtStrip = ''; } } catch (e) { } }
@@ -9141,7 +9208,7 @@
     /** D1: el menú en la página Retos (escena debug=retos; tab = 'hoy' | 'semana' | 'maestria'). */
     openRetos: function (tab) {
       if (ctx.state !== 'menu') return false;
-      if (tab === 'hoy' || tab === 'maestria' || (tab === 'semana' && VB.SemanaUI) || (tab === 'navidad' && navOn())) { rtTab = tab; rtTabSave(tab); }
+      if (tab === 'hoy' || tab === 'maestria' || (tab === 'semana' && VB.SemanaUI) || (tab === 'navidad' && navOn()) || (tab === 'adviento' && advOn())) { rtTab = tab; rtTabSave(tab); }
       mstack.length = 0; mstack.push({ p: 'main', f: 'btnPlay' }); mstack.push({ p: 'play', f: 'btnRetos' });
       setPage('retos'); focusSoon(pageFocus(), false);
       return true;
@@ -9415,6 +9482,7 @@
         var b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b || !el.rtBody.contains(b)) return;
         if (b.getAttribute('data-reto') === 'day') { uiSound('start'); goReto(false); }
         else if (b.getAttribute('data-nav') === 'go') { uiSound('start'); goNavidad(); }
+        else if (b.hasAttribute('data-adv')) { var aid = b.getAttribute('data-adv'); if (!openLook({ item: aid })) click(); }   // (calendario de adviento: al Vestuario con esa prenda puesta)
         else if (b.getAttribute('data-sem') === 'go') { if (b.getAttribute('aria-disabled') === 'true') { uiSound('back'); semToast('Hoy ya no quedan intentos. Mañana, otra jugada'); } else { uiSound('start'); goSemana(false); } }
         else if (b.getAttribute('data-sem') === 'share') { click(); semShare(); }
         else if (b.hasAttribute('data-semmap')) { var mm = b.getAttribute('data-semmap') === 'A' ? 'A' : 'S'; if (mm !== semMap) { semMap = mm; click(); renderRetos(); var nb = el.rtBody.querySelector('[data-semmap="' + mm + '"]'); if (nb) focusEl(nb, kbNow()); } }
