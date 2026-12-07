@@ -2679,7 +2679,10 @@
   function neckGeo(G, X, tc) {
     if (!X.neck) return;
     var hi = X.beach ? isLicra(X) : isTerm(X.under);   // con el cuello alto, por fuera de él
-    var F = neckFrame(hi ? 0.02 : 0.012, -0.07, 0.03), t = F.t, cy = F.cy, cz = F.cz, ax = F.ax, az = F.az, co = F.co, cA0 = colA(X, tc), i, ph;
+    // (7-dic-2026, Ferran: «que las bufandas y accesorios de cuello vayan realmente al cuello»): el aro sube hasta justo debajo de la
+    // barbilla (delante 2 cm bajo la cabeza, detrás 5 cm por encima de su base, bajo la nuca); antes iba 7 cm más abajo, sobre los
+    // hombros, y entre la barbilla y la bufanda asomaba la camiseta
+    var F = neckFrame(hi ? 0.02 : 0.012, -0.02, 0.05), t = F.t, cy = F.cy, cz = F.cz, ax = F.ax, az = F.az, co = F.co, cA0 = colA(X, tc), i, ph;
     function ringPt(p) { return [ax * Math.sin(p), cy - Math.sin(t) * az * Math.cos(p), cz + Math.cos(t) * az * Math.cos(p)]; }
     if (X.neck === 'medalla') {
       var c1 = colA(X, tc), c2 = colB(X, tc);
@@ -2745,7 +2748,7 @@
       var rd = 0xd42630, wt = 0xf6f3ec, rdK = mixHex(rd, 0x000000, 0.12), wtK = mixHex(wt, 0x7a8aa0, 0.15), nb = sg(12, 10), db = 2 * PI / nb;
       G.owk = 0.7;
       G.vc = function (px, py, pz) { var a = Math.atan2(py, px), sb = Math.floor((a + PI) / db), w = sb % 4 === 0, rib = pz > 0.02; return w ? (rib ? wtK : wt) : rib ? rdK : null; };
-      G.add(torus(1, 0.3, 4, 12), rd, 0, cy + 0.014, cz, PI / 2 + t, 0, 0, ax * 1.06, az * 1.06, az * 0.95);                     // vuelta
+      G.add(torus(1, 0.42, 4, 12), rd, 0, cy + 0.006, cz, PI / 2 + t, 0, 0, ax * 1.06, az * 1.06, az * 1.1);                     // vuelta
       G.vc = null;
       var x0 = 0.062, yT = F.yf + 0.004, len = 0.2, th2 = 0.024, wb = 0.074;
       function zS(y) { var rr = torsoR(y + co); return rr[0] > Math.abs(x0) ? rr[1] * Math.sqrt(1 - (x0 / rr[0]) * (x0 / rr[0])) : 0; }
