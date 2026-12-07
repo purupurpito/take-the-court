@@ -2,7 +2,7 @@
 /* TAKE THE COURT — tools/navidadtest.js (owner: ui_main; prototipo, rama proto-navidad)
  * Pruebas del evento de Navidad (js/navidad.js, js/navidad-deco.js y lo que tocan en look.js, doll.js, arena.js, ui.js y main.js).
  *  1) SIN navegador (siempre): js/look.js + js/navidad.js en vm con un localStorage falso:
- *     fechas (del 15-dic al 6-ene, los dos incluidos; temporada = año del diciembre; días que quedan), ?navidad=1/0 y ?navidate=,
+ *     fechas (del 1-dic al 6-ene, los dos incluidos; temporada = año del diciembre; días que quedan), ?navidad=1/0 y ?navidate=,
  *     opciones del partido, endMatch (qué cuenta: ni demo, ni autopilot, ni online, ni corto…; derrota, victoria con el gorro nuevo,
  *     idempotente por g, en seco no guarda), guardado con basura, el gorro en el catálogo (sin precio, no es premio de nivel, no lo da
  *     checkGlobal, su texto de «cómo se gana») y las cuerdas de luces de la grada (_strings) con una grada de mentira.
@@ -38,10 +38,10 @@ console.log('== navidad.js (node) ==');
   const { VB, store } = sandbox('');
   const N = VB.Navidad, L = VB.Look;
   check(!!N && !!L, 'VB.Navidad y VB.Look cargan en node');
-  const R = [[20261214, false], [20261215, true], [20261224, true], [20261231, true], [20270101, true], [20270106, true], [20270107, false], [20261115, false], [20260705, false]];
-  check(R.every(([k, v]) => N.inRange(k) === v && N.on(k) === v), 'fechas: del 15 de diciembre al 6 de enero, los dos incluidos (' + R.map(r => r[0] + (r[1] ? '+' : '-')).join(' ') + ')');
+  const R = [[20261130, false], [20261201, true], [20261214, true], [20261215, true], [20261224, true], [20261231, true], [20270101, true], [20270106, true], [20270107, false], [20261115, false], [20260705, false]];
+  check(R.every(([k, v]) => N.inRange(k) === v && N.on(k) === v), 'fechas: del 1 de diciembre al 6 de enero, los dos incluidos (' + R.map(r => r[0] + (r[1] ? '+' : '-')).join(' ') + ')');
   check(N.season(20270103) === 2026 && N.season(20261220) === 2026 && N.season(20271216) === 2027, 'temporada = año del diciembre (3-ene-2027 → 2026)');
-  check(N.daysLeft(20261215) === 23 && N.daysLeft(20270106) === 1 && N.daysLeft(20261231) === 7 && N.daysLeft(20261214) === 0, 'días que quedan: 23 el 15-dic, 7 el 31-dic, 1 el 6-ene, 0 fuera');
+  check(N.daysLeft(20261201) === 37 && N.daysLeft(20261215) === 23 && N.daysLeft(20270106) === 1 && N.daysLeft(20261231) === 7 && N.daysLeft(20261130) === 0, 'días que quedan: 37 el 1-dic, 23 el 15-dic, 7 el 31-dic, 1 el 6-ene, 0 fuera');
   check(N.forced() === null, 'sin ?navidad= no se fuerza nada');
   const o = N.matchOpts(20261220);
   check(o.map === 'palau' && o.format === '2v2' && o.points === 15 && o.difficulty === 'normal' && o.navidad && o.navidad.s === 2026 && !o.reto && o.kit && o.kit.rival && o.kit.kitShirt === N.KIT0.kitShirt,
@@ -86,7 +86,7 @@ console.log('== navidad.js (node) ==');
   const a = dbg(sandbox('?navidad=1')), b = dbg(sandbox('?navidad=0')), c = dbg(sandbox('?navidate=20261225')), d = dbg(sandbox('?navidate=20261125'));
   const pa = sandbox('?navidad=1'), pc = sandbox('?navidate=20261225');
   const bt = sandbox('', 'beta.takethecourt.com'), bp = sandbox('', 'ttc-beta.pages.dev'), pr = sandbox('', 'takethecourt.com');
-  check(bt.VB.Navidad.on() === true && bp.VB.Navidad.on() === true && pr.VB.Navidad.on() === pr.VB.Navidad.inRange(pr.VB.Navidad.today()) && bt.VB.Navidad.on(20261203) === false, 'en la beta el evento está siempre encendido; en takethecourt.com, solo en fecha');
+  check(bt.VB.Navidad.on() === true && bp.VB.Navidad.on() === true && pr.VB.Navidad.on() === pr.VB.Navidad.inRange(pr.VB.Navidad.today()) && bt.VB.Navidad.on(20261125) === false, 'en la beta el evento está siempre encendido; en takethecourt.com, solo en fecha');
   check(pa.VB.Navidad.forced() === null && pc.VB.Navidad.today() === pc.VB.Navidad.today(new Date()), 'sin ?debug=, ?navidad=1 y ?navidate= no hacen nada (nadie gana el gorro antes de tiempo por la dirección)');
   check(a.VB.Navidad.on() === true && a.VB.Navidad.forced() === 1, '?navidad=1 lo enciende fuera de fecha');
   check(b.VB.Navidad.on() === false && b.VB.Navidad.forced() === 0, '?navidad=0 lo apaga');

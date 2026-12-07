@@ -7795,7 +7795,7 @@
   // localStorage 'make-the-cut.retostab' (comodidad del aparato; nunca a la cuenta).
   var rtTab = '', rtTabsApi = null, rtStrip = '';
   function rtTabLoad() { try { var v = localStorage.getItem('make-the-cut.retostab'); return v === 'maestria' || (v === 'semana' && VB.SemanaUI) || (v === 'navidad' && navOn()) ? v : 'hoy'; } catch (e) { return 'hoy'; } }
-  // ---- Evento de Navidad (js/navidad.js; prototipo proto-navidad): pestaña «Navidad» en Retos del 15 de diciembre al 6 de enero (o con
+  // ---- Evento de Navidad (js/navidad.js; prototipo proto-navidad): pestaña «Navidad» en Retos del 1 de diciembre al 6 de enero (o con
   // ?navidad=1) con el Partido de Navidad y su premio, el gorro de Papá Noel. La pestaña se decide al montar Retos (no aparece ni se va a
   // mitad de sesión: si el evento acaba con el juego abierto, sigue hasta recargar)
   var navTabs = null, navOpened = false;

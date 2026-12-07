@@ -1,5 +1,5 @@
 /* TAKE THE COURT — js/navidad.js (owner: ui_main; prototipo, rama proto-navidad)
- * EVENTO DE NAVIDAD (del 15 de diciembre al 6 de enero, fecha LOCAL del aparato; sin servidor). Puro: sin DOM ni THREE; localStorage
+ * EVENTO DE NAVIDAD (del 1 de diciembre al 6 de enero (7-dic: antes desde el 15, Ferran lo quiere todo diciembre), fecha LOCAL del aparato; sin servidor). Puro: sin DOM ni THREE; localStorage
  * siempre en try/catch; se prueba en node con vm (tools/navidadtest.js). Nada de esto entra en la sim, en g.rng ni en la semilla: el
  * Partido de Navidad es un Partido rápido de siempre con opciones fijas (sede, puntos, dificultad y equipaciones) y la marca g.navidad,
  * que pone main.js FUERA de la sim (como g.reto). index.html lo carga después de js/look.js y antes de js/arena.js (arena.js pregunta
@@ -13,12 +13,12 @@
  *  - una prenda que solo se gana jugando: el Gorro de Papá Noel (VB.Look 'gorroNavidad', origen 'evento'), al ganar el Partido de Navidad.
  *    No se vende. Fuera del evento la prenda ganada se queda (el inventario es para siempre) y el Vestuario dice cómo se gana.
  *
- * Fechas: on() = hoy está entre el 15-dic y el 6-ene (los dos incluidos). Solo con ?debug=… en la dirección: ?navidad=1 lo enciende (pruebas,
+ * Fechas: on() = hoy está entre el 1-dic y el 6-ene (los dos incluidos). Solo con ?debug=… en la dirección: ?navidad=1 lo enciende (pruebas,
  * fuera de fecha), ?navidad=0 lo apaga y ?navidate=AAAAMMDD hace de «hoy». La temporada es el año del diciembre (el 3-ene-2027 es la de 2026).
  *
  * API (VB.Navidad):
  *   on(now?) → bool, forced() → 1 | 0 | null (lo que diga ?navidad=), season(now?) → AAAA, today(now?) → AAAAMMDD, inRange(k) → bool
- *   daysLeft(now?) → días que quedan contando hoy (0 fuera del evento), RANGE 'Del 15 de diciembre al 6 de enero', ITEM 'gorroNavidad'
+ *   daysLeft(now?) → días que quedan contando hoy (0 fuera del evento), RANGE 'Del 1 de diciembre al 6 de enero', ITEM 'gorroNavidad'
  *   matchOpts() → opciones para ctx.actions.startMatch (con navidad: {s: temporada})
  *   KIT0 / KIT1 equipaciones del partido (tú / la CPU)
  *   endMatch(g, info, dry?) → null si no cuenta; si no {win, n, w, first, item (true = el gorro es nuevo), dry}. Idempotente por g.
@@ -35,7 +35,7 @@
   var VB = root.VB = root.VB || {};
   var KEY = 'make-the-cut.navidad', VER = 1, SEASONS_MAX = 20;
   var ITEM = 'gorroNavidad';
-  var RANGE = 'Del 15 de diciembre al 6 de enero';
+  var RANGE = 'Del 1 de diciembre al 6 de enero';
   // equipaciones del partido: tú, rojo con detalles blancos (jersey de Navidad); la CPU, verde abeto con dorado
   var KIT0 = { kitShirt: 0xd42630, kitAccent: 0xf6f3ec, kitShorts: 0xf6f3ec, kitPattern: 'franjas' };
   var KIT1 = { kitShirt: 0x1f7a44, kitAccent: 0xf2c14e, kitShorts: 0x123a26, kitPattern: 'liso' };
@@ -57,7 +57,7 @@
     var dt = now instanceof Date ? now : new Date(+now);
     return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();
   }
-  function inRange(k) { k = +k; if (!validKey(k)) return false; var m = Math.floor(k / 100) % 100, d = k % 100; return (m === 12 && d >= 15) || (m === 1 && d <= 6); }
+  function inRange(k) { k = +k; if (!validKey(k)) return false; var m = Math.floor(k / 100) % 100, d = k % 100; return m === 12 || (m === 1 && d <= 6); }
   /** ¿Es la beta? (beta.takethecourt.com o ttc-beta.pages.dev: otro origen y otro Firebase, sus guardados no son los del juego) */
   function beta() { try { return /(^|\.)(beta\.takethecourt\.com|ttc-beta\.pages\.dev)$/.test(String(root.location && root.location.hostname || '')); } catch (e) { return false; } }
   /** ¿Hay evento? (sin now: ?navidad= manda sobre la fecha; en la beta, siempre encendido para probarlo antes, 3-dic por decisión de Ferran) */

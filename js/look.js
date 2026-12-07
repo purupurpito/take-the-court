@@ -156,7 +156,7 @@
     { id: 'pinzas', name: 'Pinzas de pelo', slot: 'head', vc: 'A', g: 'f', pl: 1, tris: [84, 84, 84] },
     { id: 'gorroPompon', name: 'Gorro de lana', slot: 'head', venue: 'P', unlock: [shop(1200)], vc: 'AB', g: 'm', hint: 'De calentamiento, con pompón. ' + HIDE_HAIR_HINT, tris: [144, 189, 278] },
     // EVENTO DE NAVIDAD (prototipo proto-navidad, js/navidad.js): gorro de Papá Noel. Solo se gana jugando: ganar el Partido de Navidad
-    // (Retos › Navidad, del 15 de diciembre al 6 de enero). No se vende. Rojo y blanco fijos (no usa fichas de color); copa de gorro de lana
+    // (Retos › Navidad, del 1 de diciembre al 6 de enero). No se vende. Rojo y blanco fijos (no usa fichas de color); copa de gorro de lana
     // (doll.js, clase BEANIE) con la punta caída hacia atrás y el pompón al final. Vale en pista y en playa
     { id: 'gorroNavidad', name: 'Gorro de Papá Noel', slot: 'head', rarity: 2, unlock: [{ navidad: 1 }], g: 'm', hint: 'Del Partido de Navidad. ' + HIDE_HAIR_HINT, tris: [156, 201, 294] },
     { id: 'pescadorCuadros', name: 'Pescador de cuadros', slot: 'head', venue: 'Y', rarity: 1, unlock: [shop(6000), reto('r_digs', 2)], vc: 'AB', g: 'm', hint: HIDE_HAIR_HINT, tris: [196, 197, 410] },
@@ -863,7 +863,7 @@
     if (u.lvl) return 'Perfil: Nv ' + u.lvl;
     if (u.chem) return 'Química: ' + chemLabel(u.chem, hall);
     if (u.online) return 'Online: termina tu primer partido';
-    if (u.navidad) return 'Navidad: gana el Partido de Navidad (del 15 de diciembre al 6 de enero)';
+    if (u.navidad) return 'Navidad: gana el Partido de Navidad (del 1 de diciembre al 6 de enero)';
     if (u.adviento) return 'Calendario de adviento: casilla del ' + u.adviento + ' de diciembre (juega un partido ese día)';   // (js/adviento.js: 1 prenda por día del 1 al 31 de diciembre)
     return '';
   }
