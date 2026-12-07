@@ -3,11 +3,20 @@
   'use strict';
   var VB = window.VB = window.VB || {};
 
-  VB.VERSION = '1.24.2';
-  VB.VERSION_DATE = '2026-12-02';
+  VB.VERSION = '1.25.0';
+  VB.VERSION_DATE = '2026-12-07';
 
   /** Novedades: {v, d:'AAAA-MM-DD', t (título corto), items[] (frases de 90 caracteres como mucho)}. La más nueva primero. */
   VB.CHANGELOG = [
+    {
+      v: '1.25.0', d: '2026-12-07', t: 'Navidad',
+      items: [
+        'Calendario de adviento: una prenda única cada día de diciembre si juegas un partido.',
+        'La primera semana es un regalo: 7 prendas de Navidad ya en tu Vestuario.',
+        'Hasta el 6 de enero, pabellón y playa con nieve y luces.',
+        'Partido de Navidad en Retos: gánalo y llévate el gorro de Papá Noel.'
+      ]
+    },
     {
       v: '1.24.2', d: '2026-12-02', t: 'Simular tiene tope',
       items: [
