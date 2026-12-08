@@ -5464,8 +5464,8 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
    casillas en pegatinas (7 columnas en PC y en el móvil apaisado; 3 en vertical). Regalo (días 1-7) dorado, abierta turquesa, HOY roja con
    aro dorado, perdida gris y tachada, cerrada en tinta. El nombre entero (parte palabras largas, nunca «…»). ===== */
 :root:not(#_):not(#_):not(#_) #menu #rtBody>.adv-k{margin:0 2px;padding:6px 10px;border-radius:10px;background:rgba(21,16,42,.82);font:600 var(--ph-body,15px)/1.3 var(--sp-ui);color:var(--sp-cream);text-shadow:none;-webkit-text-stroke:0}
-:root:not(#_):not(#_):not(#_) #menu #rtBody>.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(92px,calc((100% - 54px) / 7)),1fr));gap:12px 9px;margin:0;padding:4px 5px 10px}
-#rtBody .adv-c{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:92px;box-sizing:border-box;margin:0;padding:7px 8px 8px;
+:root:not(#_):not(#_):not(#_) #menu #rtBody>.adv-grid{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(92px,calc((100% - 54px) / 7)),1fr));gap:12px 9px;margin:0;padding:4px 5px 10px}
+#rtBody .adv-c{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:92px;box-sizing:border-box;margin:0;padding:8px 9px 11px;
   border:0;border-radius:9px 12px 8px 11px/10px 8px 12px 9px;background:var(--sp-ink2);color:var(--sp-cream);box-shadow:0 0 0 2px var(--sp-cream),2px 3px 0 2px var(--sp-ink);
   text-align:left;font:inherit;line-height:1.15;text-shadow:none;-webkit-text-stroke:0;transform:rotate(var(--adv-t,0deg));-webkit-tap-highlight-color:transparent}
 #rtBody .adv-c *{text-shadow:none;-webkit-text-stroke:0;letter-spacing:0}
@@ -5474,7 +5474,7 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 #rtBody .adv-n{font:800 var(--ph-num,24px)/1 var(--sp-pop);font-variant-numeric:tabular-nums}
 #rtBody .adv-ic{width:18px;height:18px;flex:none}
 #rtBody .adv-t{font:700 var(--ph-cap,12.5px)/1.15 var(--sp-ui);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
-#rtBody .adv-s{margin-top:auto;font:800 var(--ph-cap,12px)/1.1 var(--sp-ui);opacity:.8}
+#rtBody .adv-s{margin-top:auto;padding-top:3px;font:800 var(--ph-cap,12px)/1.1 var(--sp-ui);opacity:.8}
 #rtBody .adv-gift{background:var(--sp-gold);color:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-ink),2px 3px 0 2px var(--sp-ink)}
 #rtBody .adv-open{background:var(--sp-teal);color:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-ink),2px 3px 0 2px var(--sp-ink)}
 #rtBody .adv-today{background:var(--sp-danger);color:#fff;box-shadow:0 0 0 2.5px var(--sp-gold),3px 4px 0 2.5px var(--sp-ink);--adv-t:0deg;z-index:1}
@@ -9179,7 +9179,9 @@ body #account .ac-sheet input:focus{box-shadow:0 0 0 3px var(--sp-ink),0 0 0 6.5
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #career .st-wall:not(.st-wph) .st-acts>.sp-btn{min-width:0;width:auto}
 :root:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #career .st-wall:not(.st-wph) .st-acts>.sp-btn .sp-drops{display:none}
 /* Vestuario: la etiqueta de cada fila dentro de su mancha */
-:root.pv:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #mpLook #lkList .lk-r{padding-left:24px}
+/* (8-dic-2026: también en PC: en una ventana estrecha la mancha empieza ~16 px dentro del botón y se comía la G de GORRO) */
+:root:not(.ph):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #mpLook #lkList .lk-r{padding-left:26px}
+:root:not(.ph):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #mpLook #lkList .lk-r:is(:focus-visible,.kf){padding-left:30px}
 :root.ph:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #mpLook #lkList .lk-r{padding-left:16px}
 /* Vestuario en vertical: arriba, la cabecera sobre tinta (sin el rectángulo negro del videomarcador detrás) */
 :root.pv:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #mpLook .mp-head{position:relative}
