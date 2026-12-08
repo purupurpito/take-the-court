@@ -2682,7 +2682,9 @@
     // (7-dic-2026, Ferran: «que las bufandas y accesorios de cuello vayan realmente al cuello»): el aro sube hasta justo debajo de la
     // barbilla (delante 2 cm bajo la cabeza, detrás 5 cm por encima de su base, bajo la nuca); antes iba 7 cm más abajo, sobre los
     // hombros, y entre la barbilla y la bufanda asomaba la camiseta
-    var F = neckFrame(hi ? 0.02 : 0.012, -0.02, 0.05), t = F.t, cy = F.cy, cz = F.cz, ax = F.ax, az = F.az, co = F.co, cA0 = colA(X, tc), i, ph;
+    // (8-dic-2026, Ferran: «el collar de luces tiene que ir un poco más arriba»): el cable, pegado bajo la barbilla y la nuca; las
+    // bombillas cuelgan y llenan el cuello
+    var lz = X.neck === 'collarLuces', F = neckFrame(hi ? 0.02 : lz ? 0.008 : 0.012, lz ? 0.018 : -0.02, lz ? 0.08 : 0.05), t = F.t, cy = F.cy, cz = F.cz, ax = F.ax, az = F.az, co = F.co, cA0 = colA(X, tc), i, ph;
     function ringPt(p) { return [ax * Math.sin(p), cy - Math.sin(t) * az * Math.cos(p), cz + Math.cos(t) * az * Math.cos(p)]; }
     if (X.neck === 'medalla') {
       var c1 = colA(X, tc), c2 = colB(X, tc);
@@ -2777,10 +2779,10 @@
       G.owk = 0.4; G.add(torus(1, 0.045, 4, 14), cab, 0, cy, cz, PI / 2 + t, 0, 0, ax, az, az);                                          // cable
       for (i = 0; i < nl; i++) {
         ph = -2.25 + 4.5 * i / (nl - 1); var lp = ringPt(ph), ox = Math.sin(ph), oz = Math.cos(ph), bc = BUL[i % 4];
-        var d = [ox * 0.55, -1, oz * 0.55], bl = Math.sqrt(d[0] * d[0] + 1 + d[2] * d[2]); d = [d[0] / bl, d[1] / bl, d[2] / bl];
+        var d = [ox * 0.8, -0.75, oz * 0.8], bl = Math.sqrt(d[0] * d[0] + 1 + d[2] * d[2]); d = [d[0] / bl, d[1] / bl, d[2] / bl];
         // (bombilla: octaedro alargado y GORDO —de 4 × 7 cm: más pequeñas no se veían—, la punta algo más clara)
         G.owk = 0; G.vc = function (px, py) { return py < 0 ? mixHex(bc, 0xffffff, 0.28) : null; };
-        addAim(G, new THREE.OctahedronGeometry(1, 0), bc, lp[0] + d[0] * 0.034, lp[1] + d[1] * 0.034, lp[2] + d[2] * 0.034, [-d[0], -d[1], -d[2]], 'y', 0.021, 0.034, 0.021);   // bombilla
+        addAim(G, new THREE.OctahedronGeometry(1, 0), bc, lp[0] + d[0] * 0.026, lp[1] + d[1] * 0.026, lp[2] + d[2] * 0.026, [-d[0], -d[1], -d[2]], 'y', 0.019, 0.03, 0.019);   // bombilla
         G.vc = null;
       }
     }
