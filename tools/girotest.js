@@ -62,7 +62,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const fr = () => p.evalJs("(function(){var t=document.getElementById('crTabs'),s=document.getElementById('crSub'),r=t.getBoundingClientRect(),on=t.querySelector('.tab.on');return JSON.stringify({tbar:t.classList.contains('pv-tbar'),vt:t.classList.contains('sp-vtabs'),bottom:Math.round(innerHeight-r.bottom),top:Math.round(r.top),n:t.querySelectorAll('.tab').length,on:on&&on.getAttribute('data-tab'),sub:(s.querySelector('.tab.on')||{}).textContent||'',strip:s.classList.contains('pv-tstrip'),cv:document.getElementById('crBody').getAttribute('data-cv'),hd:Math.round(document.querySelector('#career .cr-head').getBoundingClientRect().height),cl:(document.querySelector('#career .cr-title small')||{}).textContent||''})})()");
     let f1 = JSON.parse(await fr());
     ok(f1.tbar && !f1.vt && f1.bottom <= 1 && f1.n === 5 && f1.on === 'league', 'Carrera vertical: barra de 5 apartados abajo con Liga elegida: ' + JSON.stringify(f1));
-    ok(f1.strip && /Jornadas/.test(f1.sub) && f1.hd <= 120 && /^T\d+ · .+ · .+/.test(f1.cl), 'Carrera vertical: tira de arriba (Jornadas) y cabecera compacta (≤ 120 px, «T1 · liga · club»)');
+    ok(f1.strip && /Jornadas/.test(f1.sub) && f1.hd <= 120 && /^.+, .+ \(T\d+\)$/.test(f1.cl), 'Carrera vertical: tira de arriba (Jornadas) y cabecera compacta (≤ 120 px, «liga, club (T1)»)');
     await p.setSize('844x390', true, 1); await sleep(700);
     let f2 = JSON.parse(await fr());
     ok(f2.vt && !f2.tbar && f2.cv === 'league-cal', 'Carrera al girar a apaisado: raíl y la misma pestaña (Liga › Jornadas): ' + JSON.stringify(f2));

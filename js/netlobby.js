@@ -335,7 +335,7 @@
     api().open({ name: myName(), venue: c.venue, map: map, bo: c.bo, even: c.even, pts: c.venue === 'beach' ? 21 : c.pts, net: c.model === 'fluida' ? 'fluida' : undefined }).then(function (r) {
       L.busy = false;
       if (!r) throw { code: 'error' };
-      L.room = r; L.role = 'host'; L.rival = ''; L.fail = ''; L.started = false; L.status = 'wait';
+      L.room = r; L.role = 'host'; L.rival = ''; L.fail = ''; L.started = false; L.status = 'wait'; L.polling = 0; L.pollOk = L.pollSeq | 0;   // (hostPoll: la sala nueva no hereda lecturas en vuelo)
       setView('room'); turnReady();   // (TURN: se piden ya, mientras se espera al rival)
       every('beat', NR().BEAT_MS, hostBeat);
       every('poll', ROOM_POLL, hostPoll);
@@ -351,15 +351,26 @@
   }
   function hostPoll() {
     if (L.role !== 'host' || !L.room || L.started) return;
-    api().get(L.room.id).then(function (r) {
-      if (L.role !== 'host' || L.started) return;
+    // (igual que mxHostPoll: en una red móvil una lectura VIEJA, sin invitado, que llegaba después de otra más nueva cortaba la conexión
+    //  que se estaba negociando y borraba la oferta. Una lectura en vuelo —hasta 10 s— salta el turno; una respuesta más vieja que la
+    //  última aplicada no cuenta)
+    var t = Date.now();
+    if (L.polling && t - L.polling < 10000) return;
+    L.polling = t;
+    var seq = L.pollSeq = (L.pollSeq | 0) + 1, id = L.room.id;
+    var fin = function () { if (L.pollSeq === seq) L.polling = 0; };
+    api().get(id).then(function (r) {
+      fin();
+      if (L.role !== 'host' || L.started || !L.room || L.room.id !== id) return;
+      if (seq < (L.pollOk | 0)) return;
+      L.pollOk = seq;
       if (!r) { roomGone('Tu sala se ha cerrado.'); return; }
       L.room = r;
       if (r.guest && isBlocked(r.guest)) { if (L.conn) abortConn(); if (api().unguest) api().unguest().catch(function () { }); L.rival = ''; L.status = 'wait'; render(); return; }   // (js/report.js: bloqueado)
       if (r.guest && r.state === 'full' && (!L.conn || L.conn.guest !== r.guest)) hostConnect(r);
-      else if (!r.guest && L.conn) { abortConn(); api().delSig(L.room.id).catch(function () { }); L.rival = ''; L.status = 'wait'; L.fail = (L.fail || ''); render(); }
+      else if (!r.guest && L.conn && L.conn.t0 < t) { abortConn(); api().delSig(L.room.id).catch(function () { }); L.rival = ''; L.status = 'wait'; L.fail = (L.fail || ''); render(); }
       else render();
-    }, function () { });
+    }, fin);
   }
   /* TURN de respaldo (Imprescindible 4.1, notes/turn.md): antes de cada offer()/answer() se piden credenciales temporales al Worker
    * (VB.NET_TURN_URL de js/netconfig.js) con el ID token de la cuenta; como mucho NetRtc.TURN_WAIT_MS y, si no llegan, solo STUN.
@@ -925,6 +936,9 @@
     ':root.ph.ph-s' + P.slice(5) + '#mpOnline .ol-p.wait b{display:flex}' + ':root.ph.ph-s' + P.slice(5) + '#mpOnline .ol-mid{width:40px;height:40px;font-size:17px}',
     ':root.ph.ph-s' + P.slice(5) + '#mpOnline .ol-p.wait .ol-q{box-sizing:border-box;width:34px;height:34px;font-size:17px}' + ':root.ph.ph-s' + P.slice(5) + '#mpOnline .mt-top{min-height:46px;padding-top:1px;padding-bottom:1px}' + ':root.ph.ph-s' + P.slice(5) + '#mpOnline .ol-p.wait b{line-height:1;min-height:0;padding:0}',
     ':root.ph.ph-s' + P.slice(5) + '#mpOnline .ol-body[data-v="room"] .ol-match{padding-bottom:4px}' + PP + '#mpOnline .ol-match>*{flex-shrink:0}' + ':root.ph.ph-s' + P.slice(5) + '#mpOnline .ol-rules{margin-top:4px}',
+    // 667×375 y 844×390 (html.ph sin .ph-s): el VS más apretado para que se vean las 3 reglas (el nombre sigue a 2 líneas)
+    '@media (max-height:400px){' + PP + '#mpOnline .ol-vs{margin:4px 12px 0}' + PP + '#mpOnline .ol-p{gap:2px}' + PP + '#mpOnline .ol-p.wait .ol-q{box-sizing:border-box;width:34px;height:34px;font-size:17px}' +
+      PP + '#mpOnline .ol-p.wait b{line-height:1;min-height:0;padding:0}' + PP + '#mpOnline .ol-mid{width:40px;height:40px;font-size:17px}' + PP + '#mpOnline .ol-rules{margin-top:6px}' + '}',
     PP + '#mpOnline .ol-tip{display:none}',
     '#mpOnline .ol-rules{display:none}',
     PP + '#mpOnline .ol-rules{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 12px 0}',
@@ -2362,8 +2376,11 @@
       '<button class="ol-code sp-chip" type="button" data-a="copy" aria-label="' + esc('Código ' + r.code.split('').join(' ') + '. Copiar') + '">' + esc(r.code) + IC.copy + '</button></div>') +
       '<div class="mx-teams">' + cols + '</div>' + benchH + info +
       '<div class="fx-chips mt-chips">' + chipsHTML(r) + '</div>' +
-      // (móvil: el estado va en la barra; en PC, dentro de la hoja como en el 1 contra 1)
-      (PH ? '</div>' : '<p class="ol-st mx-st' + (bad ? ' bad' : '') + '" role="status">' + esc(st) + '</p></div>');
+      // (móvil: el estado va en la barra; en PC, dentro de la hoja como en el 1 contra 1; en vertical, en una pegatina fija entre la hoja
+      //  y la barra, siempre a la vista: dentro de la hoja que se desplaza quedaba cortado o por debajo, y es lo que dice por qué
+      //  «Empezar» está apagado o que falta pulsar «Listo»)
+      (PH ? '</div>' : pvv() ? '</div><p class="ol-st ol-st-pin mx-st' + (bad ? ' bad' : '') + '" role="status">' + esc(st) + '</p>' :
+        '<p class="ol-st mx-st' + (bad ? ' bad' : '') + '" role="status">' + esc(st) + '</p></div>');
     var stD = PH ? '<p class="ol-st mx-st mx-st-dock' + (bad ? ' bad' : '') + '" role="status">' + esc(st) + '</p>' : '';
     var dock = '<div class="ol-bar ol-bar2' + (PH ? ' ol-dock mx-dock' : '') + '" data-nav>';
     if (host && L.pick && !L.started) {

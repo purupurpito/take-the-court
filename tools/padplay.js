@@ -4,7 +4,9 @@
  * Page.addScriptToEvaluateOnNewDocument (antes que el juego) y se mueven ejes y botones a lo largo del tiempo.
  * Comprueba: conexión (gamepadconnected) · menú con stick (elegir) y A/B (aceptar/volver), stick ←/→ cambia el nivel ·
  *   JUGAR → "Jugar ya" con el stick + A · saque (A lanza, A golpea) · stick hacia el balón · toques con A ·
- *   RB cambia de jugador · Start pausa y reanuda · Select silencia y vuelve a activar el sonido · glifos de mando en el HUD ·
+ *   RB cambia de jugador (abre con ctrl=both; CTRL=one comprueba que con «Un jugador», el de serie, no cambia) ·
+ *   Start pausa y reanuda · Select silencia y vuelve a activar el sonido · sin avisos de golpe en el partido (con coach=1 en
+ *   EXTRA, avisos con los glifos del mando) · abre siempre con nonews=1 (sin la hoja «Síguenos») ·
  *   vibración pedida en los toques propios (vibrationActuator.playEffect) · colocación en salto (B salta, X coloca en el
  *   aire; tools/jsetdrill.js) · desconexión sin errores.
  * Capturas en tools/out/padplay/. Sale con 1 si falla algo.
@@ -17,7 +19,13 @@
 const fs = require('fs'), path = require('path');
 const CDP = require('./cdp.js');
 const W = +(process.argv[2] || 1280), H = +(process.argv[3] || 720), SECS = +(process.argv[4] || 30), MIN_TOUCHES = +(process.argv[5] || 3);
-const SOFT = process.env.GL === 'swiftshader', EXTRA = process.env.EXTRA != null ? process.env.EXTRA : (SOFT ? 'quality=low&maxdt=0.25' : ''); // EXTRA=query extra (p. ej. format=6v6&human=1)
+const SOFT = process.env.GL === 'swiftshader', EXTRA0 = process.env.EXTRA != null ? process.env.EXTRA : (SOFT ? 'quality=low&maxdt=0.25' : ''); // EXTRA=query extra (p. ej. format=6v6&human=1)
+// nonews=1 siempre (si no, la hoja «Síguenos» de js/insta.js se lleva el foco del mando); ctrl=both salvo que EXTRA traiga su ctrl=
+// (desde 1.23.1 el control de serie es «Un jugador», y en 2v2 RB no cambia de jugador); CTRL=one prueba el modo de serie
+const CTRL = /(^|&)ctrl=/.test(EXTRA0) ? (EXTRA0.match(/(?:^|&)ctrl=([^&]*)/) || [])[1] : (process.env.CTRL || 'both');
+const EXTRA = [/(^|&)nonews=/.test(EXTRA0) ? '' : 'nonews=1', /(^|&)ctrl=/.test(EXTRA0) ? '' : 'ctrl=' + CTRL, EXTRA0].filter(Boolean).join('&');
+// sin ayudas en el partido desde 4b7187f (showHelp/coachTips siempre apagados): el aviso de golpe solo sale con coach=1 (depuración)
+const COACH = /(^|&)coach=1(&|$)/.test(EXTRA);
 const PADID = process.env.PADID || 'Mando virtual de pruebas (STANDARD GAMEPAD)';
 const PS = !/xbox|045e/i.test(PADID) && /054c|dualsense|dualshock|wireless controller|playstation/i.test(PADID);
 const GL_HIT = PS ? '✕' : 'A', GL_JUMP = PS ? '○' : 'B';
@@ -233,10 +241,12 @@ const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9, UP: 12,
     check(pp.hits - pp.serves >= MIN_TOUCHES, 'al menos ' + MIN_TOUCHES + ' toques humanos con A (' + (pp.hits - pp.serves) + ')');
     // un peloteo vivo muy largo (bot preciso contra la CPU) también demuestra que se juega: cuenta si lleva >= 20 toques
     check(pp.points >= 1 || pp.rally >= 20, 'se juegan puntos (' + pp.points + (pp.points ? '' : ', peloteo en curso de ' + pp.rally + ' toques') + ')');
-    if (!SIX) check(rbTried === 0 || pp.swManual >= 1, 'RB cambia de jugador');
+    if (!SIX && CTRL === 'one') check(pp.swManual === 0, 'con «Un jugador» (el de serie) RB no cambia de jugador en 2v2 (' + pp.swManual + ')');
+    else if (!SIX) check(rbTried === 0 || pp.swManual >= 1, 'RB cambia de jugador (ctrl=' + CTRL + ')');
     check(rum > 0, 'el mando vibra en los toques propios (' + rum + ' efectos)');
-    const gk = Object.keys(glyphs);
-    check(gk.length > 0 && gk.every(k => k === GL_HIT || k === GL_JUMP || k === ''), 'los avisos del HUD usan los glifos del mando ' + (PS ? 'PlayStation ✕ ○' : 'A B') + ' (' + (gk.join(',') || pk) + ')');
+    const gk = Object.keys(glyphs).filter(k => k !== '');
+    if (COACH) check(gk.length > 0 && gk.every(k => k === GL_HIT || k === GL_JUMP), 'coach=1: los avisos del HUD usan los glifos del mando ' + (PS ? 'PlayStation ✕ ○' : 'A B') + ' (' + (gk.join(',') || pk) + ')');
+    else check(gk.length === 0, 'sin avisos de golpe en el partido (ayudas quitadas en 4b7187f) (' + (gk.join(',') || 'ninguno') + ')');
     await shot('juego');
     // ---- colocación en salto: B salta y, en el aire, X (PS: □) coloca
     { const drill = require('./jsetdrill.js');
@@ -245,7 +255,8 @@ const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9, UP: 12,
         beforeSet: async (s) => { if (!shotDone && s.two) { shotDone = true; const d = path.join(__dirname, 'out', 'colocar'); fs.mkdirSync(d, { recursive: true }); await page.shot(path.join(d, 'padplay-' + W + 'x' + H + '-aviso.png')); } } }, { tries: 4, stopAfter: 2 });
       console.log('colocación en salto (mando):', JSON.stringify(dj));
       check(dj.jsets >= 1, 'B y X en el aire: colocación en salto (' + dj.jsets + '/' + dj.tries + ')');
-      check(dj.prompt >= 1, 'en el aire el aviso ofrece Rematar / Colocar con los glifos del mando'); }
+      if (COACH) check(dj.prompt >= 1, 'coach=1: en el aire el aviso ofrece Rematar / Colocar con los glifos del mando');
+      else check(dj.prompt === 0, 'en el aire no sale el aviso Rematar / Colocar (sin ayudas en el partido)'); }
     // ---- Start pausa / reanuda
     await waitFor("VB.ctx.state==='playing'", 3000);
     await press('START');

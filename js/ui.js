@@ -848,8 +848,7 @@
       h += '<button type="button" tabindex="-1" class="amc-b ' + ((k === 'protest') !== br ? 'p' : 'd') + '" data-k="' + k + '">' + key + escT(o[i].label || (k === 'protest' ? 'Protestar' : 'Dejarlo')) + '</button>';
     }
     el.ambChR.innerHTML = h;
-    // (ronda 2, partido-v: en el móvil, la frase entera y natural, no «Iker va a por el 1r»)
-    var amS = cpuTxt(e.sub || '¿Protestas la decisión?'); if (phMob()) amS = amS.replace(/ va a por el 1r$/, ' va a protestar al árbitro');
+    var amS = cpuTxt(e.sub || '¿Protestas la decisión?');
     el.ambChS.textContent = amS;
     el.ambChS.hidden = !!e.sub && e.sub === amb.lastSay;   // (el compañero ya lo dice en su bocadillo: sin repetirlo)
     amb.ch = { id: e.id, dur: e.dur > 0 ? e.dur : 2.4, def: e.def || 'drop' }; amb.chT = 0; amb.chEnd = 0;
@@ -1029,6 +1028,17 @@
     if (U.P) { U.P.pts = Math.max(0, U.P.pts - 1); U.P[U.pf] = Math.max(0, U.P[U.pf] - 1); }
     if (U.sp) { s.spSaved[U.w] = Math.max(0, s.spSaved[U.w] - 1); s.spSet[U.w] = Math.max(0, s.spSet[U.w] - 1); }
     s.undo = null;
+  }
+  /** Índices de los 'point' que se vuelven a pitar tras un challenge anulado: el último 'point' antes de cada challengeResult
+   *  con overturned (en el mismo paso de la sim). Devuelve { índice: true }. */
+  function ovrPoints(events) {
+    var o = {}, last = -1;
+    for (var i = 0; i < events.length; i++) {
+      var e = events[i]; if (!e) continue;
+      if (e.type === 'point') last = i;
+      else if (e.type === 'challengeResult' && e.overturned && last >= 0) { o[last] = true; last = -1; }
+    }
+    return o;
   }
   /** Puntos del set decisivo (3r): min(15, puntos por set del partido). */
   function decT(g) { return Math.min(15, (g && g.points) || 25); }
@@ -2135,8 +2145,10 @@
     var best = cands[0], ba = 1e18;
     for (var i = 0; i < cands.length; i++) { var c = cands[i], a = hitsHero(c[0], c[1], bw, bh); if (a < ba - 1) { ba = a; best = c; } }
     if (ctx.params.uidbg) console.info('[VB][ui] cinta', JSON.stringify({ c: cands.map(function (c) { return [Math.round(c[0]), Math.round(c[1]), c[2], Math.round(hitsHero(c[0], c[1], bw, bh))]; }), bw: bw, bh: bh, pf: d && d.pf ? [d.pf.hero, d.pf.vic] : null }));
+    // (red de seguridad: dentro de la pantalla siempre)
+    best[0] = Math.max(8, Math.min(best[0], W - bw - 8)); best[1] = Math.max(8, Math.min(best[1], H - bh - 8));
     B.style.left = Math.round(best[0]) + 'px'; B.style.top = Math.round(best[1]) + 'px';
-    B.classList.add('at-' + best[2]);
+    B.classList.remove('at-l', 'at-r', 'at-t'); B.classList.add('at-' + best[2]);   // (al recolocarla tras un resize no quedan dos)
     banRect = null;
   }
   /** Nivel 3 (set/partido): centrado; arriba (sobre la grada), a media altura o en el tercio inferior, donde menos tape al héroe
@@ -2185,6 +2197,16 @@
     B.style.left = L > 0 ? L + 'px' : '';
     B.style.top = best[1] + 'px'; banRect = null;
     if (ctx.params.uidbg) console.info('[VB][ui] rótulo', JSON.stringify({ c: cands.map(function (q) { return [Math.round(q[0]), q[1], Math.round(hitsHero(q[0], q[1], bw, bh)), Math.round(hud(q[0], q[1]))]; }), bw: bw, bh: bh }));
+  }
+  /** Tras un cambio de tamaño (pantalla completa, giro, barra del navegador) la cinta o el rótulo visibles se vuelven a colocar:
+   *  left/top van en px del tamaño de antes y podían quedar fuera de la pantalla. Solo los que se colocaron (style.top puesto). */
+  function rePlaceBanner() {
+    var B = el.banner;
+    if (!B || banT <= 0 || !B.className || !B.style.top || !ctx.game) return;
+    try {
+      if (B.classList.contains('at-l') || B.classList.contains('at-r') || B.classList.contains('at-t')) placeRib2(ctx.game, camDbg());
+      else if (banKind === 'set' || banKind === 'match' || banKind === 'court') placeT3(ctx.game, camDbg());
+    } catch (e) { }
   }
   /** Cada frame: avanza la presentación según el plano de cámara (UI-04). */
   function presUpdate(g, dt) {
@@ -3379,6 +3401,10 @@
     var ml = el.btnCont.parentNode;
     if (ml && ml.classList.contains('has-cont') !== showC) ml.classList.toggle('has-cont', showC);
     if (el.menuCol && el.menuCol.classList.contains('has-cont') !== showC) el.menuCol.classList.toggle('has-cont', showC);
+    // portada SPLAT (menu-jugador.js): en el mismo frame, sin logotipo (#menu.has-cont-mj) y con el billete pintado; antes esperaba al tick de
+    // 1,2 s y a 568x320 la portada salía con el billete vacío y Cómo se juega / Controles / Ajustes por debajo de la pantalla
+    // (hero() pone #menu.has-cont-mj según #btnCont.hidden, que se acaba de fijar arriba)
+    if (VB.MenuJugador && typeof VB.MenuJugador.hero === 'function') VB.MenuJugador.hero();
     var nw = !sgOn && !!el.btnNow && nowWanted(); nowOn = nw;
     var fr = firstWanted(nw); firstOn = fr;
     if (el.btnStartTut && el.btnStartTut.hidden === fr) el.btnStartTut.hidden = !fr;
@@ -3585,8 +3611,11 @@
   var restartArm = 0, restartTo = 0, quitArm = 0;
   function disarmRestart() {
     restartArm = 0; quitArm = 0; clearTimeout(restartTo);
-    if (el.btnRestart && el.btnRestart.classList.contains('arm')) { el.btnRestart.classList.remove('arm'); el.btnRestart.textContent = isDrill() ? 'Reiniciar ejercicio' : isTrial() ? 'Reiniciar prueba' : ctx.game && ctx.game.sit && !ctx.game.demo ? 'Otro intento' : 'Reiniciar partido'; }
-    if (el.btnQuit && el.btnQuit.classList.contains('arm')) { el.btnQuit.classList.remove('arm'); el.btnQuit.textContent = isTrial() ? 'Abandonar la prueba' : isLockedP() ? 'Salir (se guarda)' : 'Salir al menú'; }
+    // (devuelve el rótulo que tenía antes de armarse —«Reiniciar (gasta el intento)», «Reiniciar el partido»…—; el genérico, solo si falta)
+    if (el.btnRestart && el.btnRestart.classList.contains('arm')) { el.btnRestart.classList.remove('arm'); el.btnRestart.textContent = el.btnRestart._t0 || (isDrill() ? 'Reiniciar ejercicio' : isTrial() ? 'Reiniciar prueba' : ctx.game && ctx.game.sit && !ctx.game.demo ? 'Otro intento' : 'Reiniciar partido'); }
+    if (el.btnQuit && el.btnQuit.classList.contains('arm')) { el.btnQuit.classList.remove('arm'); el.btnQuit.textContent = el.btnQuit._t0 || (isTrial() ? 'Abandonar la prueba' : isLockedP() ? 'Salir (se guarda)' : 'Salir al menú'); }
+    if (el.btnRestart) el.btnRestart._t0 = null;
+    if (el.btnQuit) el.btnQuit._t0 = null;
   }
   /** ¿Partido de Carrera con candado («Retomar el partido», main.js g.rsLock)? No se reinicia y salir lo guarda (salvo las Estrellas,
    *  que al salir se simulan sin ti: g.rsStrict, con su rótulo). */
@@ -3608,7 +3637,7 @@
     if (rs && !rs.sc) pk.push('Nota ' + rtNum(+rs.v || 0));
     if (g && g.navidad && !g.demo) pk.unshift('Partido de Navidad');
     if (g && g.reto && !g.demo) pk.unshift('Reto del día');   // D1: «Reto del día ◆ Set 1 | 24-10 ◆ Difícil»
-    if (g && g.sit && !g.demo) { pk[0] = { h: nw((g.bo1 ? 'Set único' : SET_ORD[(g.setNo | 0) - 1] + ' set') + SEP_V + g.score[0] + '-' + g.score[1]) }; pk.unshift('La jugada del día'); }   // «La jugada del día ◆ Set único | 22-24 ◆ Difícil»
+    if (g && g.sit && !g.demo) { pk[0] = { h: nw((g.bo1 ? 'Set único' : SET_ORD[(g.setNo | 0) - 1] + ' set') + SEP_V + g.score[0] + '-' + g.score[1]) }; pk.unshift((VB.Semana && VB.Semana.NAME) || 'Una oportunidad'); }   // «Una oportunidad ◆ Set único | 22-24 ◆ Difícil»
     return pk;
   }
   var SEP_V = '<span class="sep sep-v"><span class="sr">, </span></span>'; // barra vertical fina suelta (entre trozos ya en HTML)
@@ -3664,6 +3693,7 @@
     var sgB = $('btnPSug'), sgT = sgB && sgB.querySelector('.sp-t');
     if (sgT) { var ph0 = phMob(); sgT.textContent = ph0 ? 'Escríbeme' : 'Idea'; if (ph0) sgB.setAttribute('aria-label', 'Escríbeme: una idea o un fallo'); else sgB.removeAttribute('aria-label'); }
     var tr = !dr && isTrial();
+    disarmRestart();   // (antes de los rótulos: si estaba armado, desarmar después pisaría los que pone esta pausa)
     el.btnRestart.textContent = dr ? 'Reiniciar ejercicio' : tr ? 'Reiniciar prueba' : 'Reiniciar partido';
     el.btnQuit.textContent = dr ? (g.careerDrill ? 'Volver a la Carrera' : 'Salir al entrenamiento') : tr ? 'Abandonar la prueba' : 'Salir al menú';   // (sesión de Carrera: sin gastarla)
     // partido o ejercicio de una extensión de la Carrera: sus rótulos (g.career.pause / g.careerExtDrill.pause = {restart, quit, warn})
@@ -3673,7 +3703,6 @@
     var lkP = !dr && !!(g && g.rsLock && !g.demo && VB.Resume && VB.Resume.armed && VB.Resume.armed() === g);
     if (lkP && !g.rsStrict) el.btnQuit.textContent = 'Salir (se guarda)';
     if (lkP) { el.btnRestart.hidden = true; el.btnRestart._lkHid = true; } else if (el.btnRestart._lkHid) { el.btnRestart.hidden = false; el.btnRestart._lkHid = false; }
-    disarmRestart();
     // partidillo de prueba: el aviso, en una línea pequeña sobre los botones (la ficha de la prueba ya lo decía al empezar)
     if (!el.pWarn && tr) {
       var vl = el.pause.querySelector('.vlist');
@@ -3962,7 +3991,7 @@
     else if (d.sit) {   // «La jugada del día ◆ 24 nov | Set único a 25»
       setSep(el.endKicker, [{ h: nw('Una oportunidad') }, { h: nw(escT(d.sit.dayLbl || '')) + '<span class="ph-hide">' + SEP_V + nw(escT(d.sit.label)) + '</span>' }], 'd');
       // (movil-aire §5.7, móvil: «¡SALVADA!» sin el resultado, que ya está en el marcador y en los sets)
-      var stt = phMob() ? String(M.title).replace(/\s+\d+\s*[-–]\s*\d+\s*$/, '') : M.title;
+      var stt = phMob() ? String(M.title).replace(/:?\s+\d+\s*[-–]\s*\d+\s*$/, '') : M.title;
       el.endTitle.textContent = stt; el.endTitle.classList.toggle('long', String(stt).length > 11);
     }
     else if (g && g.navidad && !g.demo) setSep(el.endKicker, [{ h: nw('Partido de Navidad') }, { h: nw(escT(venueName())) + '<span class="ph-hide">' + SEP_V + nw('Sets a ' + ((g && g.points) || 15)) + '</span>' }], 'd');
@@ -4349,20 +4378,20 @@
     // (ronda 2, §8.3; móvil en las dos orientaciones) el desvanecido solo si de verdad queda algo debajo, y se vuelve a medir cuando el
     // contenido cambia de tamaño (las letras y las fichas del MVP llegan tarde: se quedaba puesto con la hoja sin desplazamiento y tapaba
     // «3 de bloqueo · 2 aces» a 844)
-    if (phMob()) {
-      m = pn.scrollHeight > pn.clientHeight + 2 && pn.scrollTop + pn.clientHeight < pn.scrollHeight - 2;
-      // (lo que entra animado desborda unos píxeles un momento sin cambiar de tamaño —el ResizeObserver no lo ve—: con el desvanecido
-      // puesto, otra medida a los 400 ms, hasta 3 seguidas)
-      if (!pn._emTm) pn._emN = 0;
-      if (m && ++pn._emN <= 3) { clearTimeout(pn._emT); pn._emT = setTimeout(function () { pn._emTm = true; try { endMore(); } finally { pn._emTm = false; } }, 400); }
-      if (!pn._emRO && typeof ResizeObserver !== 'undefined') {
-        var again = function () { if (pn._emQ) return; pn._emQ = requestAnimationFrame(function () { pn._emQ = 0; endMore(); }); };
-        try {
-          pn._emRO = new ResizeObserver(again); pn._emRO.observe(pn);
-          var obs = function () { for (var c = pn.firstElementChild; c; c = c.nextElementSibling) pn._emRO.observe(c); };
-          obs(); new MutationObserver(function () { obs(); again(); }).observe(pn, { childList: true });
-        } catch (e) { }
-      }
+    if (phMob()) m = pn.scrollHeight > pn.clientHeight + 2 && pn.scrollTop + pn.clientHeight < pn.scrollHeight - 2;
+    // (lo que entra animado —fadeUp— desborda unos píxeles un momento sin cambiar de tamaño —el ResizeObserver no lo ve—: con el
+    // desvanecido puesto, otra medida a los 400 ms, hasta 3 seguidas. También en PC: la única medida caía en plena entrada y el
+    // desvanecido se quedaba puesto sobre la última fila —el MVP, «Universal: …»— sin nada debajo)
+    if (!pn._emTm) pn._emN = 0;
+    if (m && ++pn._emN <= 3) { clearTimeout(pn._emT); pn._emT = setTimeout(function () { pn._emTm = true; try { endMore(); } finally { pn._emTm = false; } }, 400); }
+    if (!pn._emRO && typeof ResizeObserver !== 'undefined') {
+      var again = function () { if (pn._emQ) return; pn._emQ = requestAnimationFrame(function () { pn._emQ = 0; endMore(); }); };
+      try {
+        pn._emRO = new ResizeObserver(again); pn._emRO.observe(pn);
+        var obs = function () { for (var c = pn.firstElementChild; c; c = c.nextElementSibling) pn._emRO.observe(c); };
+        obs(); new MutationObserver(function () { obs(); again(); }).observe(pn, { childList: true });
+        pn.addEventListener('animationend', again);   // (las filas que entran animadas: medir al acabar)
+      } catch (e) { }
     }
     if (pn.classList.contains('more') !== m) pn.classList.toggle('more', m);
   }
@@ -4546,7 +4575,7 @@
         case 'xp':
           var xh = '';
           M.xp.forEach(function (r) {
-            xh += '<span class="rc-xr"><span class="rc-nm">' + escT(phMob() ? String(r.name || '').split(' ')[0] : r.name) + '</span><b>+<i data-cu="' + r.xp + '">' + r.xp + '</i> XP</b>' +
+            xh += '<span class="rc-xr"><span class="rc-nm">' + escT(phMob() && !/^N\.º\s*\d+$/.test(String(r.name || '')) ? String(r.name || '').split(' ')[0] : r.name) + '</span><b>+<i data-cu="' + r.xp + '">' + r.xp + '</i> XP</b>' +
               (r.bar != null ? '<i class="rc-bar" aria-hidden="true"><i style="--w:' + Math.round(r.bar * 100) + '%"></i></i>' : '') + (r.lvlUp ? '<span class="lv">' + escT(r.lvlT) + '</span>' : '') + '</span>';
           });
           blk('rc-xp', H.xp, xh + (M.badges.length ? rcBadges(M.badges) : ''));
@@ -4855,7 +4884,9 @@
     var pvm = !!phm && !ph && document.documentElement.classList.contains('pv');
     if (api.el.classList.contains('pv-tbar') !== (pvm && phm === 'rail')) api.el.classList.toggle('pv-tbar', pvm && phm === 'rail');
     if (api.el.classList.contains('pv-tstrip') !== (pvm && phm === 'strip')) api.el.classList.toggle('pv-tstrip', pvm && phm === 'strip');
-    if (api.el.offsetParent === null) return;
+    // (oculta, p. ej. Retos al crearse antes de abrir la página: se dejan puestas ya las señales de «hay más» de VB.Splat.more, que se
+    // vuelven a medir solas al verse; si no, en PC la fila que no cabía quedaba cortada en seco sin desvanecido)
+    if (api.el.offsetParent === null) { var hr = api.el.querySelector('.tb-row'); if (hr && S && S.more) S.more(hr); return; }
     var row = api.el.querySelector('.tb-row'); if (!row) return;
     api.el.classList.remove('tabs-ic');
     if (pvm) {
@@ -6913,7 +6944,7 @@
       if (!id) return clubP ? (kind === 'beach' ? 'La playa de un club al azar, pista de 16 × 8' : 'El pabellón de un club al azar, pista de 18 × 9')
         : kind === 'beach' ? 'Sede de playa al azar, pista de 16 × 8' : 'Pabellón al azar, pista de 18 × 9';
     } else id = V.resolve(kind, ctx.settings);
-    var d = V.def(id); return d && d.help;
+    var d = V.def(id); return d && d.help ? String(d.help).split(' · ').join(', ') : '';
   }
   /** E3: filas ★ con data-need="Módulo": solo se ven si ese módulo ya soporta la clave (VB[mod].OPTS; Audio: volume y crowdVol
    *  ya los lee su onSettings; Sim: la maestría de E1). Así cada dueño integra por separado sin filas que no hacen nada. */
@@ -7375,7 +7406,7 @@
     setText(el.diffHelp, 'dh', laNoteOf(di) || DIFF_HELP[di] || 'Nivel de la CPU');
     setText(el.ptsHelp, 'ph', 'Hasta ' + (vb ? 21 : ptsN) + ' con dos de diferencia' + (lk !== 'full' ? '' : '; el tercero, a ' + (vb ? 15 : Math.min(15, OPT.setPoints.vals[pi]))));
     var lshort = lk !== 'full' || (!vb && ptsN === 7);
-    setText(el.lenHelp, 'lh', (lk === 'clutch' ? 'Un set que empieza en el ' + lfrom + '-' + lfrom : lk === 'one' ? 'Un solo set' : 'Al mejor de 3 sets') + (lshort ? '; no cuenta para el récord ni da experiencia' : ''));
+    setText(el.lenHelp, 'lh', (lk === 'clutch' ? 'Un set que empieza en el ' + lfrom + '-' + lfrom : lk === 'one' ? 'Un solo set' : 'Al mejor de 3 sets') + (lshort ? '; sin récord ni experiencia' : ''));
     setText(el.ctrlHelp, 'ch', six ? ((role6 === 'S' && kmK() ? 'El 2º toque es tuyo: apunta con el ratón al atacante' : ROLE_HELP[role6]) || 'Llevas al ' + roleName().toLowerCase() + ' (n.º ' + sixNum() + '); la IA mueve al resto') : ci > 0 ? 'Llevas al ' + sqRole(tn[0]).toLowerCase() + '; la IA lleva al ' + sqRole(tn[1]).toLowerCase() : 'El control pasa a quien va a tocar');
   }
   /** Una línea por nivel de dificultad (fila Dificultad de Partido rápido). */
@@ -8259,9 +8290,10 @@
     var pc = lv.next ? Math.round(100 * Math.max(0, Math.min(1, lv.into / lv.next))) : 100;
     var nx = np ? (np.lvl === lv.lvl + 1 ? 'Siguiente premio: ' + np.name + ' (Nv ' + np.lvl + ')' : 'Siguiente premio en el Nv ' + np.lvl) : 'Todos los premios de nivel conseguidos';
     var m = st.m | 0, w = st.w | 0;
+    var pfSt = [m + (m === 1 ? ' partido' : ' partidos'), w + (w === 1 ? ' victoria' : ' victorias'), (st.ven | 0) + ' de ' + (st.venAll | 0) + ' sedes'];
     var ch = '<div class="pf-lv"><b class="pf-n"><small>Nv</small>' + lv.lvl + '</b><div class="pf-bx"><i class="pf-bar" aria-hidden="true"><i style="--w:' + pc + '%"></i></i>' +
       '<span class="pf-xp">' + (lv.next ? lv.into + ' / ' + lv.next + ' XP' : lv.total + ' XP') + '</span></div></div>' +
-      '<p class="pf-nx">' + escT(nx) + '</p><p class="pf-st">' + sepHTML([m + (m === 1 ? ' partido' : ' partidos'), w + (w === 1 ? ' victoria' : ' victorias'), (st.ven | 0) + ' de ' + (st.venAll | 0) + ' sedes'], phPv() ? 'c' : 'v') + '</p>';   // (ronda 2, paneles-v: en vertical, fichas que no parten)
+      '<p class="pf-nx">' + escT(nx) + '</p><p class="pf-st">' + (phPv() ? sepHTML(pfSt, 'c') : pfSt.map(function (t) { return '<span class="nw">' + SEP_V + '⁠' + escT(t) + '</span>'; }).join('')) + '</p>';   // (ronda 2, paneles-v: en vertical, fichas que no parten; pulido: en PC cada dato entero con su «|» delante, que el CSS recorta a principio de línea)
     if (el.pfCard._h !== ch) {
       el.pfCard._h = ch; el.pfCard.innerHTML = ch; el.pfCard.setAttribute('aria-label', 'Perfil nivel ' + lv.lvl + '. ' + nx);
       if (VB.Splat) { el.pfCard.classList.remove('sp-dec'); VB.Splat.decorate(el.pfCard); }   // (SPLAT: el brochazo crema se rehace tras innerHTML)
@@ -8701,7 +8733,14 @@
     }
     if (k === 'Enter') {
       var a = document.activeElement;
+      // (con una hoja de VB.Splat abierta, Intro solo vale dentro de ella: sin foco o con el foco detrás —en PC lo de detrás no lleva
+      // inert— arrancaba el partido, reanudaba la pausa o pulsaba la hoja final con la hoja aún encima; ahora devuelve el foco a la hoja)
+      var shEl = noSheet() ? null : (VB.Splat.sheetEl && VB.Splat.sheetEl());
+      if (shEl && !(a && shEl.contains(a))) {
+        e.preventDefault(); var sf = shEl.querySelector('.sp-dock button') || shEl.querySelector('button'); if (sf) focusEl(sf, true); return;
+      }
       if (a && a.tagName === 'BUTTON' && !a.closest('[hidden]')) { e.preventDefault(); a.click(); return; }
+      if (shEl) return;
       // en el Vestuario, Intro sin foco solo enfoca (como A con el mando): pulsar la 1ª fila cambiaba su valor sin querer
       if (ctx.state === 'menu' && !panel && mpage === 'look') { e.preventDefault(); focusEl(pageFocus(), true); }
       else if (ctx.state === 'menu' && !panel) { var pf = pageFocus(); if (pf) pf.click(); }
@@ -8927,7 +8966,7 @@
     for (z = 1; z <= 6; z++) { p = S.onCourt(g, 0, z); hon += row(p, true, z); }
     var B = S.benchOf(g, 0); for (var i = 0; i < B.length; i++) hb += row(B[i], false, 0);
     $('sbOn').innerHTML = hon; $('sbBench').innerHTML = hb;
-    var m = subUI.msg || (q ? 'Cambio pedido: entra el ' + q.inn.num + ' por el ' + q.out.num + ' al acabar la jugada' : 'Quedan ' + S.subsLeft(g, 0) + ' de ' + (S.SUB_MAX || 6) + ' cambios en este set. Toca quién sale y luego quién entra');
+    var m = subUI.msg || (q ? 'Cambio pedido: entra el ' + q.inn.num + ' por el ' + q.out.num + ' al acabar la jugada' : 'Quedan ' + S.subsLeft(g, 0) + ' de ' + (S.SUB_MAX || 6) + ' cambios en este set. ' + (device() === 'touch' ? 'Toca' : 'Elige') + ' quién sale y luego quién entra');
     // (movil-aire §5.7, móvil: la ayuda corta, en la cabecera: «6/6 cambios · sale → entra»)
     if (phHud() && !subUI.msg && !q) m = S.subsLeft(g, 0) + '/' + (S.SUB_MAX || 6) + ' cambios, toca quién sale → quién entra';
     $('sbMsg').textContent = m;
@@ -9433,8 +9472,14 @@
           // (la situación de la semana sin intentos hoy: el atajo no abandona el que está en juego; avisa y sigue)
           if (ctx.game && ctx.game.sit && !ctx.game.demo && VB.Semana && VB.Semana.left && VB.Semana.left() <= 0) { semToast('Hoy ya no quedan intentos. Mañana, otra jugada'); return; }
           if (ctx.game && ctx.game.navidad && !ctx.game.demo) goNavidad(true);   // (Partido de Navidad: el mismo, con su sede y equipaciones)
+          // («Jugar ya»: el mismo partido corto, como la revancha de la hoja —endPrimary—; goMatch montaba uno largo con Ajustes)
+          else if (ctx.game && ctx.game.playNow && !ctx.game.demo && !ctx.game.career && ctx.game.size !== 6) goNow(ctx.game.playNow);
+          // (extensiones de la Carrera —concursos del All-Star, su partido—: restartRun gasta el intento con drillQuit y repite el mismo
+          // o vuelve a la Carrera; antes caían en goGym/goMatch y salía un ejercicio del gimnasio o un partido rápido)
+          else if (ctx.game && !ctx.game.demo && (ctx.game.careerExtDrill || (ctx.game.career && ctx.game.career.ext))) goRestart();
           else if (ctx.game && (ctx.game.retoOpts || ctx.game.sit) && !ctx.game.demo) goRestart(); else if (isDrill()) goGym(ctx.game.drill.kind); else goMatch(); return; }
         disarmRestart(); restartArm = performance.now();
+        el.btnRestart._t0 = el.btnRestart.textContent;   // (el rótulo de renderPause, para devolverlo al desarmar)
         el.btnRestart.textContent = armTxt('reiniciar');
         el.btnRestart.classList.add('arm');
         restartTo = setTimeout(disarmRestart, 2000);
@@ -9444,6 +9489,7 @@
         if (isDrill()) { goGymList(ctx.game.drill.kind); return; }
         if (!isTrial() || (quitArm > 0 && performance.now() - quitArm < 2000)) { disarmRestart(); goMenu(); return; }
         disarmRestart(); quitArm = performance.now();
+        el.btnQuit._t0 = el.btnQuit.textContent;
         el.btnQuit.textContent = armTxt('salir');
         el.btnQuit.classList.add('arm');
         restartTo = setTimeout(disarmRestart, 2000);
@@ -9590,7 +9636,7 @@
       if (el.app) el.app.classList.toggle('q-low', !!(q ? q.rank === 0 : ctx.quality && ctx.quality.rank === 0));
       if (panel === 'set') renderOpts(); vigTick();
     },
-    resize: function () { vpFit(); offA.obsF = -999; tbx.ok = false; tbx.f = -9999; hudFit(); [el.pause, el.end, el.panel].forEach(function (n) { if (n && !n.hidden) { fitSheet(n); checkMore(n); } }); endMore(); if (panel) fitAllTabs(); if (lk.on) { fitTabs(lkTabs); lkMore(); lkPlace(); } tbRect = coachRect = guideRect = null; joyR = null; promptW = 0; },
+    resize: function () { vpFit(); offA.obsF = -999; tbx.ok = false; tbx.f = -9999; hudFit(); rePlaceBanner(); [el.pause, el.end, el.panel].forEach(function (n) { if (n && !n.hidden) { fitSheet(n); checkMore(n); } }); endMore(); if (panel) fitAllTabs(); if (lk.on) { fitTabs(lkTabs); lkMore(); lkPlace(); } tbRect = coachRect = guideRect = null; joyR = null; promptW = 0; },
     onState: function (s, prev) {
       shown = '';
       // UI-04: la pausa aparta banner, pestaña y aviso corto; al volver solo reaparecen si les quedaban > 0,4 s
@@ -9636,7 +9682,18 @@
     /** Estadística del partido (escena debug=stats): la abre en cuanto se ve la hoja final. o = {set: 0-3, team: 0|1}. */
     openMatchStats: function (o) { msReq = o || {}; },
     /** Estadísticas sin banners (escenas de depuración que avanzan la sim sin pintar). */
-    ingest: function (events, g) { for (var i = 0; i < events.length; i++) { msIngest(events[i], g); if (events[i].type === 'newMatch') stats = newStats(); else tally(events[i]); } },
+    ingest: function (events, g) {
+      // (como onEvents y netTally: el punto anulado por challenge se descuenta; antes la hoja de debug=over lo contaba dos veces)
+      // El lote puede juntar muchos pasos de la sim (main.js ffRun, «Saltar» del banquillo): solo se deshace antes del 'point' que se
+      // vuelve a pitar, que es el último 'point' anterior a cada challengeResult anulado (sim endReview: point() y luego el emit).
+      var uix = ovrPoints(events), i;
+      for (i = 0; i < events.length; i++) {
+        var e = events[i]; msIngest(e, g);
+        if (e.type === 'newMatch') { stats = newStats(); continue; }
+        if (uix[i]) { untally(); e._ovr = true; }
+        tally(e);
+      }
+    },
     /** ONLINE (fase 6): estadísticas de la hoja con los eventos CONFIRMADOS (main.js, ya girados para el invitado con NetView.mapEvents).
      *  null = vaciar. El punto anulado por challenge se descuenta como en onEvents. Sin banners. */
     netTally: function (events) {

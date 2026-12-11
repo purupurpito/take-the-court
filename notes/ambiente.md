@@ -586,7 +586,7 @@ llama ahora `st.brakeOffers` (el `st.brakes` de ambiente.js son las frenadas de 
 `partido-frenar-playa|pista`: sin avisos a 568x320 y 844x390.
 
 **Ficha «Frenar a … / Dejarle»** (`amb:choice {kind:'brake', opts:[{k:'protest', label:'Frenar a Iker'}, {k:'drop', label:'Dejarle'}],
-def:'drop', sub:'Iker va a por el 1r'}`): `D.brake` lo marca VB.Arbitro cuando un compañero de la IA de tu equipo va a protestar y tú
+def:'drop', sub:'Iker va a protestar al árbitro'}`): `D.brake` lo marca VB.Arbitro cuando un compañero de la IA de tu equipo va a protestar y tú
 eres capitán (pista: el brazalete del acta; playa: siempre, con tu pareja), en «Completo», con tu jugador en pista. Comparte tope y
 separación con «Protestar» (`offerMax 1`, `offerGap 8`) y su tirada es `hash01(seed, n, 0xA16) < RATES.brakeP (0,6)` sin `st.k++`.
 `'protest'` = frenarle (sin protesta ni riesgo de tarjeta; tu frase `brakeMate`; `st.brakes++`); `'drop'` o tiempo = su protesta,

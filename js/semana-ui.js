@@ -26,7 +26,9 @@
   // (1.24.0) cada dato en su <span class="sem-it">, con el «|» de delante dentro: en el móvil no se parte por dentro («Saca / el rival») ni
   //  se queda un «|» huérfano al final de la línea; en PC no lleva estilo
   var SEP = '<span class="sep sep-v"><span class="sr">, </span></span>';
-  function sep(a) { return a.filter(Boolean).map(function (x, i) { return '<span class="sem-it">' + (i ? SEP : '') + esc(x) + '</span>'; }).join(''); }
+  // (pulido) lead: también el primero lleva su «|» delante (U+2060 lo pega al texto); el CSS (.sem-sub, .semp-sub, .semp-meta) mete esa
+  //  franja fuera por la izquierda y la recorta, así el «|» del dato que baja a otra línea queda tapado y no empieza la línea con «| Sacas tú»
+  function sep(a, lead) { return a.filter(Boolean).map(function (x, i) { return '<span class="sem-it">' + (i || lead ? SEP + '⁠' : '') + esc(x) + '</span>'; }).join(''); }
 
   /** Lista que se pinta: la cadena guardada y, en la semana en curso, tu mejor (aunque aún no la hayas compartido). */
   function groupList(st) {
@@ -40,12 +42,12 @@
   }
   /** Campo rival visto desde tu lado: atrás 1-6-5, delante 2-3-4 y la red abajo. Un punto (con la inicial) por amigo en cada zona. */
   function mapSVG(list, mode, me) {
-    var W = 240, H = 134, x0 = 10, y0 = 6, cw = 220, ch = 108, back = 72, cols = [1, 6, 5, 2, 3, 4];
+    var W = 240, H = 128, x0 = 10, y0 = 6, cw = 220, ch = 108, back = 72, cols = [1, 6, 5, 2, 3, 4];
     var h = '<svg class="sem-map" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(mapAria(list, mode)) + '">' +
       '<rect class="sem-cf" x="' + x0 + '" y="' + y0 + '" width="' + cw + '" height="' + ch + '" rx="3"/>' +
       '<path class="sem-cl" d="M' + x0 + ' ' + (y0 + back) + 'H' + (x0 + cw) + 'M' + (x0 + cw / 3) + ' ' + y0 + 'V' + (y0 + ch) + 'M' + (x0 + cw * 2 / 3) + ' ' + y0 + 'V' + (y0 + ch) + '"/>' +
       '<rect class="sem-cb" x="' + x0 + '" y="' + y0 + '" width="' + cw + '" height="' + ch + '" rx="3"/>' +
-      '<path class="sem-net" d="M' + (x0 - 6) + ' ' + (y0 + ch + 6) + 'H' + (x0 + cw + 6) + '"/><text class="sem-nt" x="' + (x0 + cw / 2) + '" y="' + (H - 1) + '">RED</text>';
+      '<path class="sem-net" d="M' + (x0 - 6) + ' ' + (y0 + ch + 6) + 'H' + (x0 + cw + 6) + '"/>';
     for (var c = 0; c < 6; c++) {
       var z = cols[c], cx = x0 + (c % 3) * cw / 3, cy = c < 3 ? y0 : y0 + back, zh = c < 3 ? back : ch - back;
       h += '<text class="sem-zn" x="' + (cx + 5) + '" y="' + (cy + 11) + '">' + z + '</text>';
@@ -93,7 +95,7 @@
     var aria = 'Una oportunidad, ' + sit.dayLbl + ': ' + sit.title + '. ' + sit.goal + '. ' + sit.label + '. ' + sit.chips.slice(2).join(', ');
     var h = '<div class="sem-l"><div class="sem-tk sp-ticket sp-noshine" data-shape="3" role="group" aria-label="' + esc(aria) + '">' +
       '<span class="sp-stamp sem-stamp" aria-hidden="true" data-ring="UNA OPORTUNIDAD|' + esc(sit.dayLbl.toUpperCase()) + '"><span class="sp-sc">' + ball + '<b>' + (st.day % 100) + '</b></span></span>' +
-      '<div class="sem-tm" aria-hidden="true"><p class="sem-k">Una oportunidad</p><p class="sem-sc">' + a + '<i>-</i>' + b + '</p><p class="sem-sub"><span class="sem-ty">' + esc(sit.title) + '<span class="sep sep-v"><span class="sr">, </span></span></span>' + sep(sub) + '</p><p class="sem-ch">' + chips + '</p></div></div>';
+      '<div class="sem-tm" aria-hidden="true"><p class="sem-k">Una oportunidad</p><p class="sem-sc">' + a + '<i>-</i>' + b + '</p><p class="sem-sub"><span class="sem-ty">' + SEP + '⁠' + esc(sit.title) + '</span>' + sep(sub, true) + '</p><p class="sem-ch">' + chips + '</p></div></div>';
     // intentos de hoy: llena = gastado, dorada = ganado; el que está abierto (a medias) cuenta como gastado
     var dots = '';
     for (var i = 0; i < M.TRIES; i++) { var t = st.today[i], used = i < st.n; dots += '<i class="sem-dot' + (used ? ' used' : '') + (t && t.w ? ' won' : '') + '"></i>'; }
@@ -142,8 +144,8 @@
     var lf = st.left === 1 ? 'Queda 1 intento hoy' : 'Quedan ' + st.left + ' intentos hoy';
     var rk = streakLine(st);
     var h = '<div class="semp" aria-hidden="true"><div class="semp-tk sp-ticket sp-noshine" data-shape="2"><span class="semp-t">' + esc(sit.title) + '</span>' +
-      '<b class="semp-sc">' + a + '<i>-</i>' + b + '</b><span class="semp-sub">' + sep([sit.famLbl, sit.srvLbl]) + '</span></div>' +
-      '<div class="semp-i"><p class="semp-goal">' + esc(sit.goal) + '</p><p class="semp-meta">' + sep(meta) + '</p>' +
+      '<b class="semp-sc">' + a + '<i>-</i>' + b + '</b><span class="semp-sub">' + sep([sit.famLbl, sit.srvLbl], true) + '</span></div>' +
+      '<div class="semp-i"><p class="semp-goal">' + esc(sit.goal) + '</p><p class="semp-meta">' + sep(meta, true) + '</p>' +
       '<p class="semp-rk' + (sk.cur ? ' on' : '') + '">' + flame(sk.cur) + '<span>' + esc(rk) + '</span></p><p class="semp-lf">' + esc(lf) + '</p></div></div>';
     var desc = sit.title + '. ' + sit.goal + '. ' + sit.label + '. ' + meta.join(', ') + '. ' + rk + '. ' + lf + '.';
     return { html: h + '<p class="sr" id="sempDesc">' + esc(desc) + '</p>', desc: desc };

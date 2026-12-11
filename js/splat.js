@@ -273,7 +273,7 @@
   function mk(tag, cls, html) { var e = doc.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function raf(fn) { return (window.requestAnimationFrame || setTimeout)(fn); }
 
-  /** Señales de «hay más»: .sp-more (queda algo abajo), .sp-less (desplazado: desvanecido arriba), .sp-more-x (queda algo a la derecha).
+  /** Señales de «hay más»: .sp-more (queda algo abajo), .sp-less (desplazado: desvanecido arriba), .sp-more-x (queda algo a la derecha), .sp-less-x (desplazado de lado: queda algo a la izquierda).
    *  Escucha pasiva de scroll + ResizeObserver + MutationObserver (contenido repintado). Idempotente: otra llamada solo vuelve a medir. */
   function more(el) {
     el = $el(el); if (!el || !el.classList) return el;
@@ -289,6 +289,7 @@
       tog(el, 'sp-more', y && el.scrollTop + ch < el.scrollHeight - end);
       tog(el, 'sp-less', y && el.scrollTop > 8);
       tog(el, 'sp-more-x', x && el.scrollLeft + cw < sw - 8);
+      tog(el, 'sp-less-x', x && el.scrollLeft > 8);
     };
     var soon = function () { if (!q) q = raf(function () { q = 0; f(); }); };
     el._spM = f;

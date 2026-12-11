@@ -209,7 +209,9 @@
       if (flav === 'east') KIT.mosaicPaint(g, bq, mosaicCols, sp.seed);   // (con peña en los fondos, el mosaico ocupa la franja del mural)
       else if (p.back === 'letters') {
         g.fillStyle = KS(P.wall, 0.97); g.fillRect(bq[0], bq[1], bq[2], bq[3]);
-        var city = String(sp.help || '').split('·')[1]; city = (city || sp.short || '').trim().toUpperCase();
+        // ciudad: sp.city (recetas viejas sin city: el trozo del medio de «nombre · ciudad · pista», solo si tiene los tres)
+        var hp = String(sp.help || '').split(' · '), city = sp.city != null ? sp.city : hp.length > 2 ? hp[1] : '';
+        city = String(city || sp.short || '').trim().toUpperCase();
         g.fillStyle = cA; g.strokeStyle = ink; g.lineWidth = 5 * k; KIT.fitFont(g, city, '900', 92 * k, bq[2] * 0.94, FONT);
         g.strokeText(city, bq[0] + bq[2] / 2, bq[1] + bq[3] / 2 + 4 * k); g.fillText(city, bq[0] + bq[2] / 2, bq[1] + bq[3] / 2 + 4 * k);
       } else {

@@ -86,6 +86,7 @@
     inP: 'ref', outP: 'ref', rot: 'as',   // (6v6: líbero que entra / sale; rotation.rot = dorsales por zona)
     seat: 'as',   // (online de varios: plaza que pidió skip / tiempo muerto / IA / «¡Pídela!» / líbero; índice de plaza, no cambia con el giro)
     strK: 'as', reachK: 'as', inSp: 'as', prevQ: 'as',  // (hit: por qué salió flojo, Sim.hitWhy; 22-nov-2026)
+    lane: 'as',   // (read, «Te leen»: carril 'diag'|'line' del equipo, no es coordenada; no se gira)
     ok: 'as'   // (blockPress: pulsación del bloqueo activo a tiempo o no; faltaba, viewtest lo vio el 18-nov-2026 al cambiar los partidos de bots)
   };
   // claves conocidas de los objetos anidados que flip toca o deja (viewtest falla si aparece otra: habría que clasificarla)
@@ -97,7 +98,7 @@
     ritual: 'on,phase,t,dur,bounces,n,u,player,rx,ry,pre,post,still,cyc,td,tu,v0,vu,vc,vi,press,jug', rally: 't,hits,digs', tm: 'assist,swing,lock',
     _rc: 'pace,wob,run,move,line,ft,who',
     lastPoint: 'team,reason,text,how,highlight,digs,streak,savedSetPoint,clutch,signal,touchedOut,landSide,hold,setWon,matchWon,assist,tool,move',
-    _snap: 'score,sets,setNo,serving,serverIdx,setScores,streakTeam,streakN,courtSwap3,pendingSet,setPoint,matchPoint,challenges,lastPoint',
+    _snap: 'score,sets,setNo,serving,serverIdx,setScores,streakTeam,streakN,courtSwap3,pendingSet,setPoint,matchPoint,challenges,lastPoint,rot',
     // (online de varios: idx = jugador en teams[team], tm = timing de su equipo y, en 6v6, los campos por plaza de sim.js SLOT_6)
     hum: 'team,idx,tm,hAct,ask6,ctrlBase,ctrlRole,ctrlOut,p,ai,aiBack,aim3,swingAim,aimIn,hitBuf,jsetQ,swingLive,swingShot,swingLock,swingHasAim,setWinOn,setCarry,setCarryK,setDirA,lastGrade,swingT0,swingShot0,swingSwapT,defRole,aimOn,aimLen,swingLen,aimSet,jdF,jdS,jdM,jdT,aimCarry,jsMv,jsAimD,jsetAim'
   };
@@ -166,7 +167,7 @@
     pointFlip(v.lastPoint);
     var sn = v._snap;
     if (sn && once(sn)) {
-      swap(sn.score); swap(sn.sets); swap(sn.serverIdx); swap(sn.challenges); pairs(sn.setScores);
+      swap(sn.score); swap(sn.sets); swap(sn.serverIdx); swap(sn.challenges); pairs(sn.setScores); if (sn.rot) swap(sn.rot);
       sn.serving = tf(sn.serving); sn.streakTeam = tf(sn.streakTeam); sn.setPoint = tf(sn.setPoint); sn.matchPoint = tf(sn.matchPoint);
       pointFlip(sn.lastPoint);
     }

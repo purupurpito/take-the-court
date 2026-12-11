@@ -522,6 +522,19 @@
     var back = venueForced; venueForced = '';
     if (venuePend) applyVenuePend(); else applyVenue(back);   // (si cambió el ajuste en la pausa, manda el ajuste)
   }
+  /** «Al azar» / «Sede de un club»: sede sorteada que se jugó en el último partido rápido de cada tipo. Al volver al menú, si sigue
+   *  siendo la sorteada, se sortea la siguiente y se monta en el fondo, para que la ayuda de Escenario diga la del próximo partido. */
+  var randPlayed = { hall: '', beach: '' };
+  function rerollPlayed() {
+    if (Q.map || !VB.Arena || !VB.Arena.reroll || !VB.Arena.randPick) return;
+    ['hall', 'beach'].forEach(function (k) {
+      var p = ctx.settings[k === 'beach' ? 'mapBeach' : 'mapHall'];
+      if ((p === 'rand' || p === 'club') && randPlayed[k] && VB.Arena.randPick(k) === randPlayed[k]) {
+        VB.Arena.reroll(k); if (!venueForced && venueNow() === k) applyVenue(k);
+        randPlayed[k] = '';   // (la nueva es la del próximo partido aunque el sorteo repita sede: startMatch ya no la vuelve a sortear)
+      }
+    });
+  }
   function demoGame() {
     applyVenuePend();
     if (Q.format === '6v6') forceVenue('hall');   // el 6v6 es de pabellón (la sim usa su pista 18×9): no se pinta sobre la playa
@@ -653,11 +666,17 @@
     var watch6 = !!fmt && qWatch && opts.format == null;
     var auto = !!opts.autopilot || watch6;
     applyVenuePend();
-    // «Al azar» / «Sede de un club»: cada partido rápido humano se sortea de nuevo (también la revancha). No en la Carrera (sede del
-    // local), ni con ?map= (pruebas), ni en autopilot (herramientas de medida: perf, drive)
+    // «Al azar» / «Sede de un club»: cada partido rápido humano en una sede sorteada distinta de la del anterior (también la revancha),
+    // pero el primero en la que ya enseñan el fondo del menú y la ayuda de la fila Escenario (venueHelpOf: randPick); al volver al menú
+    // se sortea la siguiente (rerollPlayed). No en la Carrera (sede del local), ni con ?map= (pruebas), ni en autopilot (perf, drive)
+    var randK = '';
     if (!cs && !auto && !rs && !Q.map && VB.Arena && VB.Arena.reroll) {
       var rk = fmt ? 'hall' : venueNow(), rp = ctx.settings[rk === 'beach' ? 'mapBeach' : 'mapHall'];
-      if (rp === 'rand' || rp === 'club') { VB.Arena.reroll(rk); if (venueNow() === rk) applyVenue(rk); }   // (6v6 desde la playa: lo monta forceVenue)
+      if (rp === 'rand' || rp === 'club') {
+        randK = rk;
+        var rCur = VB.Arena.randPick ? VB.Arena.randPick(rk) : '';
+        if (!rCur || rCur === randPlayed[rk]) { VB.Arena.reroll(rk); if (venueNow() === rk) applyVenue(rk); }   // (6v6 desde la playa: lo monta forceVenue)
+      }
     }
     // Carrera: VÓLEY PLAYA (sprint playa, 10-nov-2026): el partido se juega en Platja Llarga con sus reglas (sets a 21 y el 3r a
     // 15, pista 16×8, cambio de campo cada 7) aunque el ajuste «Escenario» sea el pabellón; el hub y quickSim cuentan con ellas
@@ -670,6 +689,7 @@
     if (cs && opts.venueMap && VB.Venues && VB.Venues.kindOf(opts.venueMap) === cv) cv = opts.venueMap;
     if (cv) forceVenue(cv); else unforceVenue();
     if (rs && rs.map && isMapId(rs.map) && mapNow() !== rs.map) forceVenue(rs.map);   // (retomar: la misma sede, también la sorteada)
+    if (randK) randPlayed[randK] = (VB.Arena.randPick && VB.Arena.randPick(randK)) || mapNow();   // (la sede sorteada que se juega)
     var cvK = cv ? (isMapId(cv) ? VB.Venues.kindOf(cv) : cv) : '';   // tipo ('hall' | 'beach') para la sim
     if (!auto) animHooks(cs);
     // banquillo y cambios (6v6): la Carrera trae bench / meSlot / meBench / names / coach (VB.Career.matchSetup); el Partido rápido 6v6
@@ -2342,6 +2362,7 @@
     ctx.frozen = false;
     restoreEndButtons();
     unforceVenue();   // Carrera en la playa: de vuelta al escenario del ajuste
+    rerollPlayed();   // (partido rápido en una sede al azar: el fondo ya enseña la del siguiente)
     setGame(demoGame());
     setState('menu');
     if (keep) { call('UI', 'refreshMenu'); if (VB.CareerUI && VB.CareerUI.syncMenu) { try { VB.CareerUI.syncMenu(); } catch (e) { } } }   // (partido guardado: a la portada, con «Seguir el partido»)
@@ -2821,9 +2842,10 @@
     if (intro.left > 0) {
       if (ctx.state !== 'playing') { if (ctx.state !== 'paused') introEnd(true); }
       else if (ctx.pvIntro) { /* (vertical: la previa espera a que se gire el móvil) */ }
-      else if (ctx.introSkipReq || (it && (it.hit || it.jump || it.switchPlayer || it.pause || it.confirm))) {
+      // (la pausa que pone input.js al desconectarse el mando no salta la previa: pausa, y al reanudar la previa sigue)
+      else if (ctx.introSkipReq || (it && (it.hit || it.jump || it.switchPlayer || (it.pause && it.padEvent !== 'disconnected') || it.confirm))) {
         introEnd(true);
-        if (it) { it.hit = it.jump = it.jset = it.switchPlayer = it.pause = it.confirm = false; }   // el botón que salta no golpea ni pausa
+        if (it) { it.hit = it.jump = it.jset = it.switchPlayer = it.confirm = false; if (it.padEvent !== 'disconnected') it.pause = false; }   // el botón que salta no golpea ni pausa
       }
     }
     if (it) {
@@ -2833,6 +2855,7 @@
       if (it.pause) {
         // Esc/Start/P: primero cierra un panel abierto; si no, pausa/reanuda (el aviso de colocador, antes que nada: «Ahora no»)
         if (call('UI', 'noteBack')) { }
+        else if (VB.Splat && VB.Splat.sheetOpen && VB.Splat.sheetOpen()) call('UI', 'back');   // (hoja SPLAT abierta, también sobre la Carrera: se cierra ella sola)
         else if (ctx.state === 'menu' && VB.CareerUI && VB.CareerUI.isOpen && VB.CareerUI.isOpen()) call('CareerUI', 'back');
         else if (!call('UI', 'back') && (ctx.state === 'playing' || ctx.state === 'paused')) ctx.actions.togglePause();
       }

@@ -636,12 +636,15 @@
 
   /** Escena de prueba: convierte el punto en una disputa en contra de tu equipo (con elección o tarjeta forzada). */
   function forced(st, e, g, D) {
+    // (choice / brake: la ficha se vuelve a armar 2 puntos después de cerrarse, o si no llegó a abrirse; así la escena siempre la
+    //  vuelve a enseñar —mobaudit recorre varios tamaños con la misma carga y la 1ª ficha ya se había cerrado—)
+    if (st.forceDone && (st.force === 'choice' || st.force === 'brake') && !st.choice && st.pts - (st.forcePt | 0) >= 2) st.forceDone = false;
     if (st.forceDone || e.setWon || e.matchWon) return D;
     // (solo un punto discutible de verdad: un bote dentro / fuera o lo que el árbitro ya vea como disputa; nunca una falta de saque)
     var sg = e.signal, ok = D || ((e.reason === 'in' || e.reason === 'out') && sg !== 'serveFault' && sg !== 'netBall' && sg !== 'touched' && e.lastKind !== 'serve');
     if (!ok) return D;
     var T = e.team === 1 ? 0 : st.force === 'choice' || st.force === 'brake' ? -1 : 1; if (T < 0) return D;
-    st.forceDone = true;
+    st.forceDone = true; st.forcePt = st.pts;
     D = D || { id: 900 + st.pts, team: T, kind: 'line', strength: 0.9, wrong: true, offer: false, auto: null, canRed: true, calledIn: e.reason === 'in' };
     D.team = T; D.forced = st.force;
     if (st.force === 'brake') { D.team = 0; D.auto = { role: 'player', pid: -1 }; D.brake = true; return D; }   // (ficha «Frenar a …»)
@@ -667,7 +670,7 @@
         var bn = first(bw.name), bid = ++st.idN; bn = bn.length > 10 ? bn.slice(0, 9) + '.' : bn;
         st.choice = { id: bid, D: D, at: now + CHOICE.at, until: now + CHOICE.at + CHOICE.dur, open: false, pick: '', by: '', capt: true, done: false, kind: 'brake', who: bw, wn: bn };
         st.wantHold = Math.max(st.wantHold || 0, CHOICE.hold);
-        st.choice.ev = { type: 'amb:choice', id: bid, kind: 'brake', opts: [{ k: 'protest', label: 'Frenar a ' + bn }, { k: 'drop', label: 'Dejarle' }], def: 'drop', dur: CHOICE.dur, sub: bn + ' va a por el 1r' };
+        st.choice.ev = { type: 'amb:choice', id: bid, kind: 'brake', opts: [{ k: 'protest', label: 'Frenar a ' + bn }, { k: 'drop', label: 'Dejarle' }], def: 'drop', dur: CHOICE.dur, sub: bn + ' va a protestar al árbitro' };
         return true;
       }
     }

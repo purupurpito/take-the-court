@@ -246,7 +246,7 @@
     p.lv = Math.min(LV_MAX, Math.floor(p.st / PER_LV));
     var last = null;
     for (var lv = lv0 + 1; lv <= p.lv; lv++) { var g = prize(c, s, lv); if (g) last = g; }
-    if (last) S.post(c, { b: 'seLv', vars: { lv: last.lv, st: p.st, prize: last.name, how: last.k === 'look' ? 'Póntelo en Jugador › Vestuario.' : last.k === 'title' ? 'Elígelo en Fama › Camino.' : 'Elígelo en Fama › Camino para tu ticket.' } });
+    if (last) S.post(c, { b: 'seLv', vars: { lv: last.lv, st: p.st, prize: last.name, how: last.k === 'look' ? 'Póntelo en Jugador › Vestuario.' : last.k === 'title' ? 'Elígelo en Vida › Camino.' : 'Elígelo en Vida › Camino para tu ticket.' } });
     return d;
   }
 
@@ -643,7 +643,7 @@
     var recs = '';
     REC_K.forEach(function (k) {
       var r = s.rec[k]; if (!r) return;
-      recs += '<dt>' + e(REC_NAME[k]) + '</dt><dd><b>' + (k === 'nota' ? nt(r.v) : r.v) + '</b><span class="muted">' + e((r.rival ? 'contra ' + r.rival + ', ' : '') + 'T' + r.s + (r.w ? ', ' + r.w : '') + (r.sim ? ' (simulado)' : '')) + '</span></dd>';
+      recs += '<dt>' + e(REC_NAME[k]) + '</dt><dd><b>' + (k === 'nota' ? nt(r.v) : r.v) + '</b><span class="muted">' + e((r.rival ? 'contra ' + r.rival + ', ' : '') + 'T' + r.s + (r.w ? ', ' + String(r.w).split(' · ').join(', ') : '') + (r.sim ? ' (simulado)' : '')) + '</span></dd>';
     });
     out += recs ? '<dl class="sp-kv ss-kv">' + recs + '</dl>' : '<p class="muted">Tus mejores partidos quedarán aquí.</p>';
     out += '</div>';

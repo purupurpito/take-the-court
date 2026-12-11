@@ -161,6 +161,16 @@ async function navFlows(CDP, sleep, vis, waitFor, ready, NOINTRO) {
         return true;
       };
       if (!await act('button,.mode', '^\\s*Jugar(?! ya)', '«Jugar» en el menú')) continue;
+      // con el navegador cargado el Enter/botón del mando puede tardar en procesarse: esperar a la página Jugar
+      // (y repetir «Jugar» una vez si la pulsación se perdió) antes de buscar la tarjeta
+      let playOk = await waitFor(pg, vis('#btnGym'), 4000);
+      const again = playOk ? null : await pg.evalJs(find('button,.mode', '^\\s*Jugar(?! ya)'));
+      if (again) {
+        if (touch) await tap(again.x, again.y);
+        else if (mode === 'mando') await pad(0); else await key('Enter', 'Enter', 13);
+        playOk = await waitFor(pg, vis('#btnGym'), 4000);
+      }
+      if (!check(playOk, mode + ': página Jugar (#mpPlay) con la tarjeta Entrenamiento')) continue;
       if (!await act('#btnGym,.m-gym', '', 'la tarjeta Entrenamiento')) continue;
       check(await waitFor(pg, vis('#mpGym'), 3000), mode + ': página Entrenamiento (#mpGym)');
       if (!await act('#mpGym .mi', '', 'la 1ª fila de ejercicio')) continue;

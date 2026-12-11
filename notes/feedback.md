@@ -22,8 +22,8 @@ toque». Rama `feedback` (desde main 1.22.0 = 34bffd4). La 1.23.0 queda reservad
   pestaña.
 
 ## Formulario (panel 'fb', `#pnFb`, sistema SPLAT)
-- Tipo en trazos de pincel (`.sp-tab` con `role=radio`): Sugerencia | Bug, preseleccionado por el botón; cambiar de tipo conserva el
-  borrador de cada uno (en memoria hasta enviarlo). El título del panel cambia: «Tu sugerencia» / «Avisar de un bug».
+- Tipo en trazos de pincel (`.sp-tab` con `role=radio`): Idea | Fallo, preseleccionado por el botón; cambiar de tipo conserva el
+  borrador de cada uno (en memoria hasta enviarlo). El título del panel cambia: «Tu sugerencia» / «Avisar de un fallo».
 - Texto obligatorio, 5-2000 caracteres (contador; aviso si es corto). En los bugs, «¿Dónde pasó? (si quieres)»: Partido, Carrera,
   Online, Menús, Otro (opcional; tocar el elegido lo quita).
 - Una línea con lo que se adjunta («Se adjunta: versión 1.22.1, Chrome 131 en Android 14, pantalla 844×390, calidad media, dónde estabas

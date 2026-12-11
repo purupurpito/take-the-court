@@ -985,7 +985,7 @@
     else if (c.mate) rows.push(card(c.mate.name || 'Tu pareja', 'Pareja, química', c.mate.chem | 0, feel(c.mate.chem | 0, ['Ni os miráis', 'Os falta rodaje', 'Os entendéis', 'Jugáis de memoria', 'Una sola cabeza']), s.rel.why.chem));
     rows.push(card(cs.agent, 'Agente', s.rel.ag, feel(s.rel.ag, ['Te contesta con monosílabos', 'Algo distante', 'Trabaja para ti', 'Se deja la piel por ti', 'Te consigue de todo']) + (s.rel.ag >= 70 ? '. Con esta confianza te busca actos pagados.' : ''), s.rel.why.ag));
     rows.push(card(cs.fam, 'Familia', s.rel.fam, feel(s.rel.fam, ['Te echan mucho de menos', 'Esperan tu llamada', 'Orgullo de casa', 'Tu mejor afición', 'Incondicionales']), s.rel.why.fam));
-    if (l.rival && l.rival.name) rows.push(card(l.rival.name, 'Rival personal, pique' + ((l.rival.w | 0) + (l.rival.l | 0) ? ' (duelos ' + (l.rival.w | 0) + '-' + (l.rival.l | 0) + ')' : ''), s.rel.heat,
+    if (l.rival && l.rival.name) rows.push(card(l.rival.name, 'Rival personal, pique' + ((l.rival.w | 0) + (l.rival.l | 0) ? ' (duelos\u00a0' + (l.rival.w | 0) + '\u2060-\u2060' + (l.rival.l | 0) + ')' : ''), s.rel.heat,
       s.rel.heat >= 80 ? 'Archienemigo: cada duelo vale doble.' : feel(s.rel.heat, ['Ni se acuerda de ti', 'Se fija en ti', 'Hay pique', 'Pique serio', 'A punto de estallar']), s.rel.why.heat, s.rel.arch || s.rel.heat >= 80 ? 'Archienemigo' : ''));
     var sr = seatRival(c);
     if (sr) rows.push(card(sr.name, sr.stat === 'start' ? 'Te aprieta desde el banquillo' : 'Te disputa el puesto', null,

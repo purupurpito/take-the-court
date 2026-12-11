@@ -10,6 +10,9 @@
  *  3) .prev: al ganar el remoto en una Carrera, la local queda en '<clave>.prev' (que no va a DOCS ni a TRACK).
  *  4) Fuera del menú syncDown no baja nada; menuReady() lo aplica. Tras la primera recarga, ganchos (Prog._reload,
  *     Career.hall._reset, UI.refreshMenu) en vez de recargar; la primera vez, recarga.
+ *  2b) también: un aviso de Carreras sin contestar vuelve a salir tras recargar (y no se sube nada de esa Carrera mientras tanto).
+ *  4c) Al volver a la pestaña no se sube nada antes de bajar y unir (la Carrera más avanzada de otro aparato no se pisa).
+ *  4b) push(true) (ocultar/cerrar): keepalive solo hasta 60 000 caracteres sumados; lo grande sale sin keepalive y sin estado de error.
  *  5) Tope de tamaño: 395 000 caracteres no generan PATCH, dejan el error «Tu Carrera es demasiado grande para la nube» y no se
  *     reintenta hasta el siguiente cambio.
  *  6) PATCH con {data, updatedAt, v}; readAll con pageSize=50; deleteAccount borra todo lo que lista readAll.
@@ -41,11 +44,14 @@ function boot(o) {
   const remote = new Map(Object.entries(o.remote || {}));
   const calls = [];
   const el = () => ({ setAttribute() { }, appendChild() { }, addEventListener() { }, querySelector() { return null; }, querySelectorAll() { return []; }, style: {}, hidden: true });
-  const document = { readyState: 'loading', visibilityState: 'visible', addEventListener() { }, getElementById() { return null }, createElement: el, body: el(), head: el() };
+  const dh = {};   // manejadores de document (visibilitychange: 4c)
+  const document = { readyState: 'loading', visibilityState: 'visible', addEventListener(t, f) { (dh[t] = dh[t] || []).push(f); }, getElementById() { return null }, createElement: el, body: el(), head: el() };
   const res = (status, j) => ({ ok: status >= 200 && status < 300, status, json: async () => j });
+  let kaLive = 0;   // bytes keepalive en vuelo (como Chrome: más de 64 KiB sumados → TypeError)
   async function fetch(url, opt) {
-    const m = (opt && opt.method) || 'GET';
-    calls.push({ url, method: m, body: opt && opt.body ? JSON.parse(opt.body) : null });
+    const m = (opt && opt.method) || 'GET', ka = !!(opt && opt.keepalive), n = opt && opt.body ? opt.body.length : 0;
+    calls.push({ url, method: m, body: opt && opt.body ? JSON.parse(opt.body) : null, keepalive: ka, size: n });
+    if (ka) { if (kaLive + n > 65536) throw new TypeError('keepalive: cuerpo demasiado grande'); kaLive += n; await sleep(1); kaLive -= n; }
     if (url.indexOf('identitytoolkit') >= 0) return res(200, {});
     const p = url.split('/documents/')[1] || '';
     if (m === 'GET' && /\/saves\?pageSize=/.test(url)) {
@@ -68,7 +74,7 @@ function boot(o) {
   else if (o.s4 === false) src = src.replace(/var S4_SYNC = (true|false);/, 'var S4_SYNC = false;');
   if (o.look) src = src.replace('var LOOK_SYNC = false;', 'var LOOK_SYNC = true;');
   vm.runInContext(src, ctx, { filename: 'js/account.js' });
-  return { ctx, VB: ctx.VB, A: ctx.VB.Account, LS, SS, remote, calls, reloads: () => reloads };
+  return { ctx, VB: ctx.VB, A: ctx.VB.Account, LS, SS, remote, calls, reloads: () => reloads, dh, document };
 }
 const S4 = { 'make-the-cut.profile': 'profile', 'make-the-cut.career6': 'career6', 'make-the-cut.career.mode': 'cmode', 'make-the-cut.legends': 'legends', 'make-the-cut.retos': 'retos' };
 
@@ -108,7 +114,7 @@ const S4 = { 'make-the-cut.profile': 'profile', 'make-the-cut.career6': 'career6
     const T = Date.now();
     // perfiles de dos dispositivos con profile.js real (en otro contexto)
     const pctx = { console, Math, Date, JSON, localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = String(v); }, removeItem(k) { delete this._m[k]; } } };
-    pctx.window = pctx; vm.createContext(pctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/profile.js'), 'utf8'), pctx);
+    pctx.window = pctx; vm.createContext(pctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/venues.js'), 'utf8'), pctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/profile.js'), 'utf8'), pctx);
     const PA = pctx.VB.Profile; pctx.localStorage._m['make-the-cut.devid'] = 'dA'; PA._reload();
     PA.noteMatch({ mode: '2v2', win: true, setsWon: 2, diff: 'normal', venue: 'palau' }); PA.noteMatch({ mode: '2v2', win: false, setsWon: 0, diff: 'normal', venue: 'palau' });
     const profA = pctx.localStorage._m['make-the-cut.profile'];
@@ -120,7 +126,7 @@ const S4 = { 'make-the-cut.profile': 'profile', 'make-the-cut.career6': 'career6
     const legR = J([leg('A', 90), leg('C', 70)].concat(Array.from({ length: 12 }, (_, i) => leg('R' + i, 10 + i))));
     const gymL = J({ v: 1, d: { serve: { b: 20, m: 2, n: 3, t: 5 } }, free: { rally: 4 }, xp: { serve: 2 } });
     const gymR = J({ v: 1, d: { serve: { b: 25, m: 3, n: 1, t: 9 } }, free: { rally: 11 }, xp: { serve: 3 } });
-    const b = boot({ s4: true, files: ['js/prog.js', 'js/badges.js', 'js/retos.js', 'js/profile.js'],
+    const b = boot({ s4: true, files: ['js/prog.js', 'js/badges.js', 'js/retos.js', 'js/venues.js', 'js/profile.js'],
       ls: { 'make-the-cut.profile': profA, 'make-the-cut.legends': legL, 'make-the-cut.career.mode': 'beach', 'make-the-cut.gym': gymL, 'make-the-cut.look': J({ v: 1, own: { a: 1 } }),
         'make-the-cut.career6': J({ mode: 'hall', seed: 1, a: 'local' }), 'make-the-cut.retos': J({ v: 1, lv: { r_aces: 1 } }),
         'make-the-cut.account.meta': J({ 'make-the-cut.profile': T - 5000, 'make-the-cut.legends': T - 5000, 'make-the-cut.career.mode': T - 5000, 'make-the-cut.gym': T - 5000, 'make-the-cut.look': T - 5000, 'make-the-cut.career6': T - 5000 }) } });
@@ -208,6 +214,24 @@ const S4 = { 'make-the-cut.profile': 'profile', 'make-the-cut.career6': 'career6
     const t = b.A._track(), d = b.A._docs();
     ok('.prev nunca en DOCS ni TRACK', !t['make-the-cut.career6.prev'] && !d['make-the-cut.career6.prev']);
   }
+  {
+    // aviso sin contestar y recarga: la cola vive en memoria; al volver a arrancar (sin META.up de career) se vuelve a preguntar
+    const T = Date.now();
+    const cA = J({ seed: 111, created: 1, season: 3, week: 10, notes: [1, 2, 3], player: { matches: 80 } }), cB = J({ seed: 222, created: 2, season: 1, week: 2, notes: [], player: { matches: 3 } });
+    const ls = { 'make-the-cut.career': cB, 'make-the-cut.account.meta': J({ 'make-the-cut.career': T - 1000 }) };
+    const b0 = boot({ ls }); ok('primera entrada con dos Carreras distintas: se pregunta', b0.A._merge({ career: { data: cA, at: T - 50000 } }, true).conflicts.length === 1);
+    const b = boot({ ls, remote: { career: { data: cA, at: T - 50000 } } });
+    await b.A.sync(); await sleep(50);
+    ok('recargar sin elegir: el aviso vuelve a salir y no se sube la Carrera local', b.A._conflicts().length === 1 && !b.calls.some(c => c.method === 'PATCH' && /career$/.test(c.url)) && b.remote.get('career').data === cA);
+    await b.A._push(); await b.A.sync();
+    ok('con el aviso abierto: ni _push ni otra bajada suben la Carrera ni vacían la cola', b.A._conflicts().length === 1 && !b.calls.some(c => c.method === 'PATCH' && /career$/.test(c.url)) && b.A._pendingDown());
+    const s = b.A._resolve('keepLocal'); await sleep(50);
+    ok('al elegir la local: se sube y se lanza la bajada pendiente', s === 'done' && b.remote.get('career').data === cB && !b.A._pendingDown());
+    // aparato ya unido (META.up con career): dos Carreras distintas siguen por la hora, sin preguntar
+    const b2 = boot({ ls: Object.assign({}, ls, { 'make-the-cut.account.meta.up': J({ 'make-the-cut.career': T - 60000 }) }), remote: { career: { data: cA, at: T - 50000 } } });
+    await b2.A.sync(); await sleep(50);
+    ok('aparato ya unido: sin aviso, gana la más reciente (la local)', b2.A._conflicts().length === 0 && b2.remote.get('career').data === cB);
+  }
 
   // ---------------------------------------------------------------- 4) solo en el menú
   console.log('4) Bajadas solo en el menú');
@@ -238,6 +262,42 @@ const S4 = { 'make-the-cut.profile': 'profile', 'make-the-cut.career6': 'career6
     const b3 = boot({ rl: true, remote: { settings: { data: '{"q":2}', at: T } }, ls: { 'make-the-cut.settings': '{"q":1}', 'make-the-cut.account.meta': J({ 'make-the-cut.settings': T - 9000 }) } });
     await b3.A.sync(); await sleep(400);
     ok('si cambian los ajustes, se recarga aunque ya se recargara una vez', b3.reloads() === 1);
+  }
+
+  // ---------------------------------------------------------------- 4b) keepalive al ocultar o cerrar (tope de 64 KiB en vuelo)
+  console.log('4b) keepalive');
+  {
+    const b = boot({ s4: true, ls: { 'make-the-cut.account.meta.up': J({ 'make-the-cut.career6': 1 }) } });
+    b.LS.setItem('make-the-cut.career6', J({ seed: 1, big: 'x'.repeat(120000) }));
+    b.LS.setItem('make-the-cut.squad', J({ v: 3, a: [] })); b.LS.setItem('make-the-cut.profile', J({ v: 1 }));
+    for (let i = 0; i < 3; i++) b.LS.setItem('make-the-cut.legends', J([{ name: 'n'.repeat(25000), num: i }]));
+    await b.A._push(true);
+    const pc = b.calls.filter(c => c.method === 'PATCH'), big6 = pc.find(c => /career6$/.test(c.url));
+    const kaSum = pc.filter(c => c.keepalive).reduce((s, c) => s + c.size, 0);
+    ok('push(true): la Carrera de 120 000 caracteres sale sin keepalive y llega', big6 && !big6.keepalive && b.remote.has('career6'));
+    ok('push(true): las pequeñas con keepalive, sin pasar de 60 000 sumadas', pc.some(c => c.keepalive && /squad$/.test(c.url)) && kaSum <= 60000, kaSum);
+    ok('push(true): todo sube y sin estado de error', ['career6', 'squad', 'profile', 'legends'].every(n => b.remote.has(n)) && b.A.status() === 'idle', b.A.status());
+  }
+
+  // ---------------------------------------------------------------- 4c) volver a la pestaña: primero se une, luego se sube
+  console.log('4c) volver a la pestaña');
+  {
+    const T = Date.now(), car = (week, matches) => J({ seed: 7, created: 1, season: 1, notes: [], week, player: { matches }, msgN: 0 });
+    // A: Carrera con un cambio sin subir (falló la subida al ocultar); B subió después una más avanzada
+    const o = st => ({ rl: true, state: st, remote: { career: { data: car(10, 10), at: T - 1000 } },
+      ls: { 'make-the-cut.career': car(4, 4), 'make-the-cut.account.meta': J({ 'make-the-cut.career': T - 5000 }), 'make-the-cut.account.meta.up': J({ 'make-the-cut.career': T - 20000 }) } });
+    const b = boot(o('menu'));
+    b.document.visibilityState = 'visible'; (b.dh.visibilitychange || []).forEach(f => f());
+    await sleep(60);
+    const sv = b.calls.filter(c => /\/saves/.test(c.url)), iG = sv.findIndex(c => c.method === 'GET'), iP = sv.findIndex(c => c.method === 'PATCH');
+    ok('al volver: ningún PATCH antes de bajar y unir', iG >= 0 && (iP < 0 || iP > iG), sv.map(c => c.method).join());
+    ok('al volver: se queda la Carrera más avanzada de la nube (semana 10) en el aparato y en la nube', JSON.parse(b.LS.getItem('make-the-cut.career')).week === 10 && JSON.parse(b.remote.get('career').data).week === 10);
+    const m = boot(o('match'));
+    m.document.visibilityState = 'visible'; (m.dh.visibilitychange || []).forEach(f => f());
+    await sleep(60);
+    ok('al volver en un partido: no sube nada y la bajada queda pendiente', !m.calls.some(c => c.method === 'PATCH') && m.A._pendingDown());
+    m.VB.ctx.state = 'menu'; await m.A.menuReady(); await sleep(60);
+    ok('…y menuReady() une antes de subir (semana 10)', JSON.parse(m.remote.get('career').data).week === 10 && JSON.parse(m.LS.getItem('make-the-cut.career')).week === 10);
   }
 
   // ---------------------------------------------------------------- 5) tope de tamaño

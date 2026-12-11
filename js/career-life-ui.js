@@ -185,7 +185,7 @@
     if (qph()) {   // móvil (movil-aire §5.4): «113 seguidores · Desconocido» + «Legado ↓» + «?» en una fila y la barra con lo que falta (≤ 140 px)
       var fx0 = 'Ganas seguidores con buenas notas, victorias, retos, títulos y premios. La fama trae patrocinadores y hace que los clubes te miren más (+' + String(Lf().offerBonus(c)).replace('.', ',') + ' de interés).';
       var ex = [l.streak >= 2 ? 'Racha de ' + l.streak + ' victorias' : '', 'Mejor racha: ' + (l.best | 0), l.bestNota ? 'Mejor nota: ' + String(l.bestNota).replace('.', ',') : '',
-        l.cards && (l.cards.n | 0) > 0 ? 'Sanciones: ' + (l.cards.y | 0) + ' amonestaciones, ' + (l.cards.r | 0) + ' penalizaciones' : ''].filter(Boolean);
+        l.cards && (l.cards.n | 0) > 0 ? 'Sanciones: ' + (l.cards.y | 0) + ((l.cards.y | 0) === 1 ? ' amonestación, ' : ' amonestaciones, ') + (l.cards.r | 0) + ((l.cards.r | 0) === 1 ? ' penalización' : ' penalizaciones') : ''].filter(Boolean);
       h += '<div class="card lf-fm lf-fph"><div class="lf-fr"><b class="lf-fn">' + num(f.fans) + '</b><span class="lf-ft">seguidores, <b>' + esc(f.name) + '</b></span>' +
         '<button type="button" class="cr-anb" data-act="anc" data-to="crAnLegacy">Legado ↓</button>' +
         H.q('Seguidores', fx0 + (l.cards && (l.cards.n | 0) > 0 ? ' En tu carrera: ' + ((l.cards.tot && l.cards.tot.y) | 0) + ' amonestaciones y ' + ((l.cards.tot && l.cards.tot.r) | 0) + ' penalizaciones' + ((l.cards.fair | 0) ? '; premios a la deportividad: ' + (l.cards.fair | 0) : '') + '.' : '')) + '</div>' +
@@ -196,7 +196,7 @@
       (f.next ? bar(f.p) + '<p class="muted" style="margin:0">' + sp(['Siguiente: ' + esc(f.next), 'faltan ' + num(f.to - f.fans)], 'v') + '</p>' : '<p class="muted">Lo máximo. Tu nombre ya es historia del vóley.</p>') +
       '<p class="muted">' + sp([l.streak >= 2 ? 'Racha de ' + l.streak + ' victorias (más seguidores por partido)' : '', 'Mejor racha: ' + (l.best | 0), l.bestNota ? 'Mejor nota: ' + String(l.bestNota).replace('.', ',') : ''], 'v') + '</p>' +
       // ambiente de Carrera: tarjetas de la temporada y de la carrera, premios a la deportividad (career-life.js cardsOf)
-      (l.cards && (l.cards.n | 0) > 0 ? '<p class="muted">' + sp(['Sanciones esta temporada: ' + (l.cards.y | 0) + ' amonestaciones, ' + (l.cards.r | 0) + ' penalizaciones',
+      (l.cards && (l.cards.n | 0) > 0 ? '<p class="muted">' + sp(['Sanciones esta temporada: ' + (l.cards.y | 0) + ((l.cards.y | 0) === 1 ? ' amonestación, ' : ' amonestaciones, ') + (l.cards.r | 0) + ((l.cards.r | 0) === 1 ? ' penalización' : ' penalizaciones'),
         'En tu carrera: ' + ((l.cards.tot && l.cards.tot.y) | 0) + ' y ' + ((l.cards.tot && l.cards.tot.r) | 0), (l.cards.fair | 0) ? 'Premios a la deportividad: ' + (l.cards.fair | 0) : ''], 'v') + '</p>' : '') +
       (function () {
         var fx = 'Ganas seguidores con buenas notas, victorias, retos, títulos y premios. La fama trae patrocinadores y hace que los clubes te miren más (+' + String(Lf().offerBonus(c)).replace('.', ',') + ' de interés).';

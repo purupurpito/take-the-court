@@ -981,9 +981,9 @@
     var short = c.short, banners = [nm.pad, up(short), chant, up(c.base || c.name).slice(0, 18), chantOf(c.lang, short, c.seed + 7)];
     banners = banners.filter(function (b, i) { return b && banners.indexOf(b) === i; }).slice(0, Math.max(2, body.nb));
     var id = 'g-' + c.cc + '-' + sanitize(c.idShort || short) + (c.idHash ? '-' + c.idHash : '') + (c.idSalt ? '-s' + c.idSalt : '') + '-' + (kind === 'hall' ? 'h' : 'b') + (c.intl ? 'x' : '');
-    var help = nm.name + (c.city ? ' · ' + c.city : '') + (kind === 'hall' ? ' · pista de 18 × 9' : ' · vóley playa, pista de 16 × 8');
+    var help = nm.name + (c.city ? ', ' + c.city : '') + (kind === 'hall' ? ', pista de 18 × 9' : ', vóley playa, pista de 16 × 8');
     return {
-      v: V, id: id, kind: kind, seed: c.seed, cc: c.cc, arch: body.arch, flavor: body.flavor, tier: c.tier, name: nm.name, short: nm.short, pad: nm.pad, help: help,
+      v: V, id: id, kind: kind, seed: c.seed, cc: c.cc, arch: body.arch, flavor: body.flavor, tier: c.tier, name: nm.name, short: nm.short, pad: nm.pad, help: help, city: c.city || '',
       night: body.night, lights: body.lights, sand: body.sand, pal: body.pal, p: body.p, txt: { banners: banners, chant: chant }, sig: body.sig
     };
   }
@@ -1177,7 +1177,7 @@
   }
   function withBeachName(out, club) {
     out.name = String(club.beach); out.short = beachShort(club.beach); out.pad = (up(out.name).length <= 18 ? up(out.name) : up(out.short)).slice(0, 18);
-    out.help = out.name + (club.city ? ' · ' + club.city : '') + ' · vóley playa, pista de 16 × 8';
+    out.help = out.name + (club.city ? ', ' + club.city : '') + ', vóley playa, pista de 16 × 8'; out.city = club.city || out.city || '';
     out.txt.banners[0] = out.pad;
     return out;
   }
@@ -1224,7 +1224,7 @@
     var body = kind === 'hall' ? hallSpec(c, tpl, 0) : beachSpec(c, tpl, 0), nm = looseName(c, kind, body.p.scen);
     var out = assemble(c, body, nm, kind, chantOf(c.lang, nm.short.slice(0, 3), c.seed));
     out.id = 'g-r-' + seed + '-' + (kind === 'hall' ? 'h' : 'b');
-    out.help = nm.name + (kind === 'hall' ? ' · pista de 18 × 9' : ' · vóley playa, pista de 16 × 8');
+    out.help = nm.name + (kind === 'hall' ? ', pista de 18 × 9' : ', vóley playa, pista de 16 × 8'); out.city = '';
     out.txt.banners = out.txt.banners.filter(function (b) { return b !== 'R' + (seed % 1000); });
     if (out.txt.banners.length < 2) out.txt.banners.push(up(nm.short));
     return out;

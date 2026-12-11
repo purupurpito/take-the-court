@@ -128,7 +128,10 @@
     return token().then(function (t) {
       var o = { method: method, headers: { Authorization: 'Bearer ' + t } };
       if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
-      if (keep) o.keepalive = true;
+      // keepalive (subir al ocultar o cerrar): el navegador rechaza (TypeError) los cuerpos keepalive que, sumados a los que están en
+      // vuelo, pasan de 64 KiB. keep = {left} es el presupuesto compartido por la tanda de push(true); lo que no cabe va sin keepalive
+      var n = o.body ? o.body.length : 0;
+      if (keep && n < 60000 && (typeof keep !== 'object' || n <= keep.left)) { o.keepalive = true; if (typeof keep === 'object') keep.left -= n; }
       return req(FS + path, o);
     }).then(function (r) {
       if (r.status === 404) return null;
@@ -158,21 +161,28 @@
   }
   function push(keep) {
     if (!acc || sesGone()) return Promise.resolve();
-    var ks = Object.keys(dirty).filter(function (k) { return !(big[k] && big[k] === meta[k]); });   // (lo demasiado grande espera a su siguiente cambio)
+    // (lo demasiado grande espera a su siguiente cambio; una Carrera con el aviso de conflicto sin contestar no se sube: la elección
+    // de resolve() la vuelve a marcar)
+    var ks = Object.keys(dirty).filter(function (k) { return !(big[k] && big[k] === meta[k]) && !conflicts.some(function (c) { return c.k === k; }); });
     dirty = {}; if (!ks.length) return Promise.resolve();
     setStatus('busy');
-    var fails = [];
-    return Promise.all(ks.map(function (k) { return writeDoc(k, keep).catch(function (e) { fails.push({ k: k, e: e }); }); })).then(function () {
+    var fails = [], kc = keep ? { left: 60000 } : false;   // presupuesto keepalive de toda la tanda (ver fs)
+    return Promise.all(ks.map(function (k) { return writeDoc(k, kc).catch(function (e) { fails.push({ k: k, e: e }); }); })).then(function () {
       if (!fails.length) { lastSync = Date.now(); setStatus('idle'); return; }
       var e0 = null;
       fails.forEach(function (f) { if (f.e && f.e.code === 'too_big') { if (!e0) e0 = f.e; } else { dirty[f.k] = 1; e0 = f.e; } });   // too_big: fuera de dirty
+      if (keep && !(e0 && e0.code === 'too_big')) { setStatus('idle'); return; }   // al ocultar o cerrar: se queda en dirty y se sube al volver, tras unir con la nube (sin «sin conexión»)
       setStatus('error', e0);   // (unavailable: se reintenta al volver la red)
     });
   }
+  // (al volver a verse no se sube nada antes de unir: en otro dispositivo pueden haber subido una Carrera más avanzada o más perfil y
+  // un PATCH a ciegas los pisaría; syncDown une con merge() y luego sube lo que quede, también lo que no cupo al ocultar. Fuera del
+  // menú queda pendiente y lo lanza menuReady())
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') push(true); else if (acc) syncDown(false); });
   window.addEventListener('pagehide', function () { push(true); });
   window.addEventListener('online', function () { if (acc) { markDirty(); push(); } });
-  function markDirty() { for (var k in DOCS) if ((meta[k] || 0) > (synced[k] || 0)) dirty[k] = 1; }
+  // (una Carrera que aún no se ha unido nunca con la cuenta no se marca aquí: la decide merge(), que pregunta si la de la nube es otra)
+  function markDirty() { for (var k in DOCS) if ((meta[k] || 0) > (synced[k] || 0) && !(CONFLICT[k] && !synced[k])) dirty[k] = 1; }
 
   // ---------------------------------------------------------------- unir dispositivo y cuenta
   function score(raw) { // progreso del escuadrón para decidir sin fechas (primera vez en este dispositivo)
@@ -239,7 +249,9 @@
         var pk = careerPick(L, Rd);
         if (pk === 'remote') { put(Rd); meta[k] = R.at; synced[k] = R.at; return; }
         if (pk === 'local' || (pk === 'tie' && first)) { meta[k] = Math.max(Lt, R.at + 1); dirty[k] = 1; return; }
-        if (!pk && first) { found.push({ k: k, remote: Rd, local: L, at: R.at }); return; }
+        // distintas: se pregunta la primera vez y también si esta clave aún no se ha unido nunca con la cuenta (synced vacío: un aviso
+        // sin contestar antes de recargar o cerrar la app vuelve a salir, en vez de decidir por la hora y pisar una de las dos)
+        if (!pk && (first || !synced[k])) { found.push({ k: k, remote: Rd, local: L, at: R.at }); return; }
       }
       if (MERGE[k]) {   // gym por máximo, look y retos por unión, perfil conmutativo, Salón de la Fama por unión (top 20)
         var Mx = MERGE[k](L, Rd, first || R.at > Lt);
@@ -331,7 +343,7 @@
    *  viejo y su siguiente save() pisaría lo que llegó). */
   function syncDown(atBoot) {
     if (!acc) return Promise.resolve();
-    if (!inMenu()) { pendingDown = true; return Promise.resolve(); }
+    if (!inMenu() || conflicts.length || view === 'conflict') { pendingDown = true; return Promise.resolve(); }   // (con el aviso de Carreras abierto no se une nada: lo lanza resolve() al acabar)
     pendingDown = false;
     setStatus('busy');
     // tras traer una partida de Make the Cut (js/migrate.js deja 'mig.first'): une como la primera entrada en un dispositivo
@@ -797,9 +809,10 @@
     P + '#account .ac-age input:checked,' + PP + '#account .ac-age input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 26 26\'%3E%3Crect x=\'1.5\' y=\'1.5\' width=\'23\' height=\'23\' rx=\'6\' fill=\'%23ffcb3d\' stroke=\'%2315102a\' stroke-width=\'3\'/%3E%3Cpath d=\'M7 13.5l4 4 8-9\' fill=\'none\' stroke=\'%2315102a\' stroke-width=\'3.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E")}',
     P + '#account .ac-age input:focus-visible,' + PP + '#account .ac-age input:focus-visible{outline:3px solid var(--sp-gold,#ffcb3d);outline-offset:-4px}',
     '#account .ac-legal{margin:0 0 10px;font:500 13px/1.4 var(--sp-ui);color:rgba(255,244,220,.82)}',
-    // (los dos enlaces, de 44 px de alto para el dedo: el párrafo va a líneas de 44 px)
-    '#account .ac-legal{line-height:44px}',
-    '#account .ac-legal a{display:inline-block;min-height:44px;padding:0 1px;color:var(--sp-gold,#ffcb3d);font-weight:700;line-height:44px;text-underline-offset:3px}',
+    // (los dos enlaces, de unos 44 px de alto para el dedo con relleno en línea, sin agrandar el renglón: el párrafo se lee seguido;
+    // los 12 y 18 px de margen dejan sitio al relleno sin pisar la casilla de arriba ni el botón de abajo)
+    '#account .ac-legal{margin:12px 0 18px;line-height:1.45}',
+    '#account .ac-legal a{display:inline;min-height:0;padding:15px 1px;color:var(--sp-gold,#ffcb3d);font-weight:700;line-height:inherit;text-underline-offset:3px}',
     // (con la hoja de la cuenta abierta, el pie de la portada —Legal y la versión— no asoma por debajo)
     'html.ac-open .menu-foot{visibility:hidden}',   // (clase y no :has(): un :has() en body recalcula estilos con cada cambio del DOM)
     PP + '#account .ac-legal{font-size:var(--ph-label)}',
@@ -1043,6 +1056,7 @@
     var er = pendRes.enter, rem = pendRes.remote; pendRes = { remote: false, enter: null };
     if (rem || (er && er.changed)) { reloadSoon(rem ? 'Carrera cargada desde tu cuenta' : 'Has entrado: progreso cargado desde tu cuenta'); return 'reload'; }
     toast(p2.k === 'make-the-cut.career6' ? 'Te quedas con la Carrera de pista de este dispositivo' : 'Te quedas con la Carrera de este dispositivo');
+    if (pendingDown) menuReady();   // la bajada que quedó en espera mientras estaba el aviso
     return 'done';
   }
   function gcFocus() { try { var b = root.querySelector('[data-ac=gOpen]'); if (b) b.focus({ preventScroll: true }); } catch (e) { } }
@@ -1107,7 +1121,7 @@
     FS_BASE: FS,
     // pruebas (tools/cuentatest.js): entrar sin la interfaz y borrar la cuenta al acabar
     menuReady: menuReady, S4_SYNC: S4_SYNC, mergeKey: mergeKey,
-    _enter: enter, _delete: deleteAccount, _mergeGym: mergeGym, _gymSync: GYM_SYNC, _mergeLook: mergeLook, _lookSync: LOOK_SYNC, _push: function () { markDirty(); return push(); },
+    _enter: enter, _delete: deleteAccount, _mergeGym: mergeGym, _gymSync: GYM_SYNC, _mergeLook: mergeLook, _lookSync: LOOK_SYNC, _push: function (keep) { markDirty(); return push(!!keep); },
     // pruebas (tools/synctest.js)
     _merge: merge, _docs: function () { return Object.assign({}, DOCS); }, _track: function () { return Object.assign({}, TRACK); },
     _mergeLegends: mergeLegends, _careerPick: careerPick, _merge: function (remote, first) { return merge(remote, first); }, _s4Sync: S4_SYNC, _conflicts: function () { return conflicts.slice(); }, _resolve: resolve,

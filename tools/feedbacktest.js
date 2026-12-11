@@ -307,7 +307,7 @@ async function browser() {
     await sleep(1500);
     await pg.evalJs("document.getElementById('btnSettings').click()"); await sleep(300);
     await pg.evalJs("(function(){var t=document.querySelector('#setTabs [data-tab=\"info\"]');if(t)t.click();})()"); await sleep(250);
-    check('Ajustes › Info: filas «Sugerir una mejora» y «Avisar de un bug»; el buzón, oculto', await pg.evalJs(vis('[data-go="fbsug"]')) && await pg.evalJs(vis('[data-go="fbbug"]')) && !(await pg.evalJs(vis('[data-go="fbview"]'))));
+    check('Ajustes › Info: filas «Sugerir una mejora» y «Avisar de un fallo»; el buzón, oculto', await pg.evalJs(vis('[data-go="fbsug"]')) && await pg.evalJs(vis('[data-go="fbbug"]')) && !(await pg.evalJs(vis('[data-go="fbview"]'))));
     await pg.evalJs("document.querySelector('[data-go=\"fbsug\"]').focus()");   // (un toque o un clic de verdad también lo enfoca)
     await click(pg, '[data-go="fbsug"]'); await sleep(350);
     let S = await st(pg);
@@ -329,7 +329,7 @@ async function browser() {
     // cambiar de tipo conserva cada borrador
     await click(pg, '[data-fbk="bug"]'); await sleep(120);
     S = await st(pg);
-    check('pasar a Bug: título «Avisar de un bug», «¿Dónde pasó?» y cuadro vacío', S.kind === 'bug' && S.title === 'Avisar de un bug' && await pg.evalJs(vis('.fb-where')) && (await pg.evalJs("document.getElementById('fbText').value")) === '', S);
+    check('pasar a Fallo: título «Avisar de un fallo», «¿Dónde pasó?» y cuadro vacío', S.kind === 'bug' && S.title === 'Avisar de un fallo' && await pg.evalJs(vis('.fb-where')) && (await pg.evalJs("document.getElementById('fbText').value")) === '', S);
     await click(pg, '[data-fbk="sug"]'); await sleep(120);
     check('volver a Sugerencia: el texto sigue ahí', (await pg.evalJs("document.getElementById('fbText').value")) === 'Hola qefi mas sedes');
     await click(pg, '#fbSend'); await sleep(400);

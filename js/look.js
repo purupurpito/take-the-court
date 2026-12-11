@@ -864,7 +864,11 @@
     if (u.chem) return 'Química: ' + chemLabel(u.chem, hall);
     if (u.online) return 'Online: termina tu primer partido';
     if (u.navidad) return 'Navidad: gana el Partido de Navidad (del 1 de diciembre al 6 de enero)';
-    if (u.adviento) return 'Calendario de adviento: casilla del ' + u.adviento + ' de diciembre (juega un partido ese día)';   // (js/adviento.js: 1 prenda por día del 1 al 31 de diciembre)
+    if (u.adviento) {   // (js/adviento.js: 1 prenda por día del 1 al 31 de diciembre; los días 1 a GIFT se regalan al entrar en diciembre, el resto pide un partido ese día)
+      var G = (VB.Adviento && +VB.Adviento.GIFT) || 7;   // look.js puede cargarse antes que adviento.js
+      return u.adviento <= G ? 'Calendario de adviento: regalo por entrar al juego en diciembre'
+        : 'Calendario de adviento: casilla del ' + u.adviento + ' de diciembre (juega un partido ese día)';
+    }
     return '';
   }
   /** Cómo se gana, una línea por alternativa (vacío si es de inicio). hall = Carrera de pista (nombres de logro de pista). */

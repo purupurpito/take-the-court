@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* TAKE THE COURT — tools/tv6test.js  (owner: camera_input)
  * Cámara de televisión del 6v6 (espectador, sprint 2; camera.js 'tv'): abre ?format=6v6, empieza el partido (CPU contra CPU con el
- * HUD de partido) y durante N s, cada 100 ms con el plano 'tv' (pasados 4 s: la transición desde el menú es larga), proyecta los pies
+ * HUD de partido) y durante N s, cada 100 ms con el plano 'tv' (1,5 s después de entrar el plano tv, y otra vez si sale y vuelve: la transición es larga), proyecta los pies
  * y la cabeza de todos los jugadores en pista y el balón. Comprueba:
  *   - JUG    todos los jugadores dentro del cuadro en el 100 % de los frames
  *   - BALON  balón dentro del cuadro en >= 98 % de los frames
@@ -15,9 +15,9 @@ const SIZE = process.argv[2] || '1280x720', SECS = +(process.argv[3] || 40), SEE
 setTimeout(() => { console.error('TIEMPO AGOTADO'); process.exit(2); }, SECS * 1000 + 90000).unref();
 const EXPR = `new Promise(function(r){
   var c=VB.ctx; c.actions.startMatch({points:11});
-  var t0=performance.now(),n=0,out=0,ballOut=0,maxX=0,maxZ=0,log=[],v=new c.THREE.Vector3();
+  var tvT=0,n=0,out=0,ballOut=0,maxX=0,maxZ=0,log=[],v=new c.THREE.Vector3();
   var iv=setInterval(function(){
-    if(VB.CameraRig.getDebug().shot!=='tv'||performance.now()-t0<4000)return; n++;
+    var sh=VB.CameraRig.getDebug().shot; if(sh!=='tv'){tvT=0;return;} if(!tvT)tvT=performance.now(); if(performance.now()-tvT<1500)return; n++;
     var cam=c.camera,g=c.game,bad=false; cam.updateMatrixWorld(true);
     maxX=Math.max(maxX,Math.abs(cam.position.x)); maxZ=Math.max(maxZ,cam.position.y);
     for(var i=0;i<g.players.length;i++){var p=g.players[i];

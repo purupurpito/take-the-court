@@ -7,6 +7,7 @@
  *      del menú con equipaciones al azar: el número de texturas de los atletas puede variar ±1-2 sin que haya fuga)
  *      GEN=n: además, n sedes GENERADAS por vuelta (js/venue-gen*.js; ids club:CC:SIGLAS, 3 de pista por cada 1 de playa, con al
  *      menos una piel de Palau H8/H9): con más de 4 por tipo la cola LRU de js/venues.js olvida las viejas (unregisterMap).
+ *      NAVIDAD=1|0: fuerza la decoración de Navidad encendida o apagada sea cual sea la fecha (añade debug=menu&navidad=N; sin ella, manda la fecha).
  * Sale con 1 si hay fugas o errores de JS en la página.
  */
 'use strict';
@@ -42,7 +43,11 @@ const EXPR = `(async function (laps, ngen) {
   // (base tras las fuentes y unos fotogramas más: un lienzo repintado con document.fonts.ready o una textura aún sin subir al tomar la
   //  base daba, de vez en cuando, una textura de diferencia sin fuga real: revisión de F3, 6 de 6 pasadas limpias con Q=low GEN=8)
   function frames(n) { return new Promise(function (res) { var k = 0; (function f() { if (++k > n) res(); else requestAnimationFrame(f); })(); }); }
-  async function settle() { try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { } await wait(500); await frames(4); }
+  async function settle() { try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { } await wait(500); await frames(4);
+    // sube a la GPU todo lo que hay en la escena aunque la cámara de la demo no lo enfoque (el trineo estrellado de Navidad, al fondo,
+    // se recorta por cámara): si no, la base y el fin dependían de lo que hubiera visto la cámara y daban FUGA falsa del 1-dic al 6-ene
+    var sv = []; c.scene.traverse(function (o) { if (o.isMesh || o.isPoints || o.isLine) { sv.push([o, o.frustumCulled]); o.frustumCulled = false; } });
+    await frames(3); sv.forEach(function (q) { q[0].frustumCulled = q[1]; }); }
   await go('palau'); await go('platja'); await go('palau'); await settle();
   var base = mem(), log = [];
   for (var l = 0; l < laps; l++) {
@@ -64,7 +69,7 @@ const EXPR = `(async function (laps, ngen) {
   let code = 0, page;
   try {
     page = await CDP.open({ size: SIZE });
-    await page.navigate('map=hall&seed=7' + (process.env.Q ? '&quality=' + process.env.Q : '')); await CDP.sleep(5000);   // (Q=low: impostores del público de las generadas)
+    await page.navigate('map=hall&seed=7' + (process.env.Q ? '&quality=' + process.env.Q : '') + (/^[01]$/.test(process.env.NAVIDAD || '') ? '&debug=menu&navidad=' + process.env.NAVIDAD : '')); await CDP.sleep(5000);   // (Q=low: impostores del público de las generadas)
     const v = await page.evalJs(EXPR, true);
     console.log('sedes:', v.seq.join(' → '));
     if (v.gens.length) console.log('generadas:', v.gens.join(' → ')); if (v.gens.length) console.log('registro al final:', JSON.stringify(v.reg));

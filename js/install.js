@@ -64,7 +64,9 @@
     for (var i = 0; i < 5; i++) {
       var y = 70 + i * 19, on = i === hl;
       h += '<rect x="26" y="' + y + '" width="68" height="15" rx="4" fill="' + (on ? GOLD : 'rgba(255,255,255,.12)') + '"/>';
-      if (on) h += (ico ? ico(34, y + 7.5, INK) : '') + '<text x="' + (ico ? 43 : 31) + '" y="' + (y + 10.5) + '" font-size="6.2" font-weight="800" fill="' + INK + '" font-family="Chivo,system-ui,sans-serif">' + label + '</text>';
+      // el rótulo no se sale de la fila: si a ojo no cabe (Chivo 800 ≈ 0,6 em por letra), se aprieta al sitio libre
+      var tx = ico ? 43 : 31, room = 94 - 3 - tx, fit = label.length * 6.2 * 0.6 > room ? ' textLength="' + room + '" lengthAdjust="spacingAndGlyphs"' : '';
+      if (on) h += (ico ? ico(34, y + 7.5, INK) : '') + '<text x="' + tx + '" y="' + (y + 10.5) + '" font-size="6.2" font-weight="800" fill="' + INK + '" font-family="Chivo,system-ui,sans-serif"' + fit + '>' + label + '</text>';
       else h += '<rect x="32" y="' + (y + 6) + '" width="' + (30 + (i * 7) % 20) + '" height="3" rx="1.5" fill="rgba(255,255,255,.35)"/>';
     }
     return h;
@@ -415,7 +417,7 @@
     P + '#inappHelp h2.sp-h{--sp-hs:clamp(24px,7vw,34px);margin:0;white-space:normal;line-height:1.02}',
     '#inappHelp .ia-intro{margin:0;font:500 15px/1.4 var(--sp-ui);color:rgba(255,244,220,.92)}',
     '#inappHelp .ia-intro b{color:var(--sp-gold)}',
-    '#inappHelp .ia-go{display:flex;flex-wrap:wrap;gap:20px 14px;align-items:center;margin:4px 0 0}',
+    '#inappHelp .ia-go{display:flex;flex-wrap:wrap;gap:20px 14px;align-items:center;margin:4px 0 18px}',
     P + '#inappHelp .ia-go .sp-btn{--sp-h:54px;--sp-fs:16px;--sp-px:22px;flex:1 1 auto}',
     P + '#inappHelp .ia-go .ia-open{--sp-h:60px;--sp-fs:18px;flex:1 1 100%}',
     '#inappHelp .ia-msg{margin:0;min-height:0;font:600 14px/1.35 var(--sp-ui);color:var(--sp-gold)}',
@@ -441,7 +443,7 @@
     '#inappHelp .ia-sheet{width:min(780px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;row-gap:8px;padding:12px 16px 12px;align-items:start;',
     'grid-template-areas:"h acts" "intro or" "intro steps" "go steps" "msg steps" "url steps";grid-template-rows:auto auto auto auto auto 1fr}',
     P + '#inappHelp .ia-k{display:none}' + P + '#inappHelp h2.sp-h{grid-area:h;--sp-hs:clamp(20px,6.6vh,28px)}#inappHelp .ia-intro{grid-area:intro;font-size:14px;line-height:1.35}',
-    '#inappHelp .ia-go{grid-area:go;gap:18px}#inappHelp .ia-msg{grid-area:msg}#inappHelp .ia-url{grid-area:url}#inappHelp .ia-or{grid-area:or;margin:0}',
+    '#inappHelp .ia-go{grid-area:go;gap:18px;margin:0 0 14px}#inappHelp .ia-msg{grid-area:msg}#inappHelp .ia-url{grid-area:url}#inappHelp .ia-or{grid-area:or;margin:0}',
     '#inappHelp .ia-steps{grid-area:steps;gap:10px;padding-top:8px}#inappHelp .ia-steps li{padding:8px 6px}#inappHelp .ia-steps svg{max-height:19vh;max-width:64px}#inappHelp .ia-ig{display:none}',
     '#inappHelp .ia-acts{grid-area:acts;justify-content:flex-end;align-self:start;margin:0 0 6px}',
     P + '#inappHelp .ia-go .sp-btn{--sp-h:44px;--sp-fs:14px}' + P + '#inappHelp .ia-go .ia-open{--sp-h:50px;--sp-fs:15px}' + P + '#inappHelp .ia-acts .sp-btn{--sp-h:44px;--sp-fs:15px}}',

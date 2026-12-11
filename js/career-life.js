@@ -170,7 +170,7 @@
     var l = ensure(c), ti = tierIdx(l.fameMax); if (ti <= l.celebAnn) return;
     var from = l.celebAnn; l.celebAnn = ti;
     celebCat().forEach(function (x) {
-      if (x.tier > from && x.tier <= ti) K()._msg(c, 'fans', 'Celebración nueva: ' + x.name, 'Ya puedes elegirla en Fama › Celebración. La harás en tus puntos grandes.');
+      if (x.tier > from && x.tier <= ti) K()._msg(c, 'fans', 'Celebración nueva: ' + x.name, 'Ya puedes elegirla en Vida › Fama. La harás en tus puntos grandes.');
     });
   }
   var FAME_LINE = ['', 'En tu barrio ya te paran por la calle para pedirte una foto.', 'Los comentaristas del circuito saben pronunciar tu apellido. Casi siempre.',
@@ -512,7 +512,7 @@
   }
   function applyEff(c, e) {
     var l = ensure(c), out = [];
-    if (e.coach) { c.coach = clamp((c.coach | 0) + e.coach, 0, 100); out.push('Entrenador ' + (e.coach > 0 ? '+' : '−') + Math.abs(e.coach)); }
+    if (e.coach) { c.coach = clamp((c.coach | 0) + e.coach, 0, 100); try { var Kf = K(c); if (Kf && Kf._coachFloor) Kf._coachFloor(c); } catch (er) { } out.push('Entrenador ' + (e.coach > 0 ? '+' : '−') + Math.abs(e.coach)); }
     if (e.chem && c.mate) { c.mate.chem = clamp((c.mate.chem | 0) + e.chem, 0, 100); out.push('Química ' + (e.chem > 0 ? '+' : '−') + Math.abs(e.chem)); }
     else if (e.chem && hall(c)) { c.chem = clamp((c.chem | 0) + e.chem, 0, 100); out.push('Química del equipo ' + (e.chem > 0 ? '+' : '−') + Math.abs(e.chem)); }   // (pista: la del equipo)
     if (e.fame) { var n = e.fame > 0 ? Math.max(e.fameMin || 10, l.fame * e.fame) : -l.fame * -e.fame; n = addFame(c, n); out.push((n >= 0 ? '+' : '−') + num(Math.abs(n)) + ' seguidores'); }
@@ -708,7 +708,7 @@
     var a = c.player, age = a.age | 0; if (age < DECLINE_AGE) return null;
     var r = rngOf(c.seed, 'age', c.season), d = age >= 35 ? 2 : 1, lost = [];
     ['jump', 'speed', 'react'].forEach(function (k) { var x = d + (r() < 0.4 ? 1 : 0) - (r() < 0.3 ? 1 : 0); if (x > 0 && a.st[k] > 20) { a.st[k] = Math.max(20, a.st[k] - x); lost.push(k); } });
-    if (lost.length) K(c)._msg(c, 'train', 'Los años pesan', 'Con ' + age + ' años el cuerpo ya no responde igual: pierdes algo de físico (' + lost.map(function (k) { return (VB.Prog && VB.Prog.LABEL && VB.Prog.LABEL[k] || k).toLowerCase(); }).join(', ') + '). Tu experiencia sigue intacta.' + (age >= RETIRE_AGE ? ' Puedes retirarte cuando quieras desde Fama › Legado.' : ''));
+    if (lost.length) K(c)._msg(c, 'train', 'Los años pesan', 'Con ' + age + ' años el cuerpo ya no responde igual: pierdes algo de físico (' + lost.map(function (k) { return (VB.Prog && VB.Prog.LABEL && VB.Prog.LABEL[k] || k).toLowerCase(); }).join(', ') + '). Tu experiencia sigue intacta.' + (age >= RETIRE_AGE ? ' Puedes retirarte cuando quieras desde el Legado, en Vida.' : ''));
     return lost;
   }
 

@@ -353,6 +353,9 @@
       if (R.k === 'spSave' && x.total && !x.match) tpl = '{X} salva {n} puntos de set';
       if (R.k === 'rally' && x.noTeam) tpl = R.v[1];
       if (R.k === 'streak' && x.noSet) tpl = R.v[1];
+      // partido a un solo set: «en el primer set» haría pensar que hubo más
+      var ssN = d.setScores || [], sgN = d.sets || [0, 0];
+      if (ssN.length <= 1 && Math.max(sgN[0] | 0, sgN[1] | 0) <= 1) tpl = tpl.replace(/ en el \{o\} set/g, '').replace(/el \{o\} set/g, 'el set');
       var o = { X: x.X, T: x.T, t: x.t, n: x.n != null ? x.n : m.n, o: ordw(m.setNo), s: x.s };
       var s = fill(tpl, o);
       // {X}/{T} en mitad de frase van en minúscula; a principio, mayúscula (también tras «¡»)

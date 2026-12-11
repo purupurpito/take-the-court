@@ -56,6 +56,8 @@
   // abajo, una sola salida). PHL() = solo el apaisado (html.ph): DÓNDE VA (raíl, medidas, la tira en la cabecera, encajar el dock en una línea).
   // En horizontal PH() == PHL(): la salida apaisada no cambia.
   function PH() { var de = typeof document !== 'undefined' && document.documentElement; return !!(de && de.classList && (de.classList.contains('ph') || de.classList.contains('pv'))); }
+  /** dónde están las opciones de la Carrera: en el móvil, Vida › Ajustes; en PC, Palmarés › Opciones */
+  function optsPath() { return PH() ? 'Vida › Ajustes' : 'Palmarés › Opciones'; }
   function PHL() { var de = typeof document !== 'undefined' && document.documentElement; return !!(de && de.classList && de.classList.contains('ph')); }
   /** (ronda 2, carrera-marco-v) VERT() = solo el vertical (html.pv; PV es el prefijo CSS): DÓNDE VA en vertical (cabecera de dos niveles, barra de abajo, Faro en hoja). */
   function VERT() { var de = typeof document !== 'undefined' && document.documentElement; return !!(de && de.classList && de.classList.contains('pv')); }
@@ -599,6 +601,9 @@
     '#career .roles.diffs button{min-height:64px}',
     '#career .dh{display:none;margin:6px 0 0}',
     '#career button.lnk{min-height:32px;padding:0 10px;font-size:13px;border-radius:9px;margin-left:8px;vertical-align:middle}',
+    '#career button.lnk.sp-btn{margin-left:14px}',
+    '#career p.cr-dif{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-bottom:6px}',
+    '#career p.cr-dif>button.lnk{margin-left:0}',
     '.is-touch #career button.lnk{min-height:44px}',
     // pantallas bajas (teléfono apaisado)
     '@media (max-height:520px){',
@@ -840,10 +845,11 @@
     Q + ' .cr-next{margin:4px 0 24px}',
     // partido de Carrera a medias («Retomar el partido»): el marcador grande y «Seguir el partido»
     Q + ' .cr-lock .cr-lock-sc{font:400 clamp(26px,6vh,40px)/1.1 var(--font-display,inherit);margin:6px 0 10px;letter-spacing:.02em}',
-    Q + ' .cr-tk{--sp-h:clamp(66px,15vh,116px);--sp-cs:clamp(34px,7.2vh,60px);--sp-tilt:-.8deg;cursor:default;margin:0 0 14px}',
+    // (--sp-h es solo el alto mínimo: el brochazo crece con el texto; el relleno de .sp-tk-main lo mete dentro de la pintura)
+    Q + ' .cr-tk{--sp-h:clamp(66px,15vh,116px);--sp-cs:clamp(34px,7.2vh,60px);--sp-tilt:-.8deg;cursor:default;margin:0 0 10px}',
     Q + ' .cr-tk:hover{transform:rotate(var(--sp-tilt))}',
     Q + ' .cr-tk .sp-tk-stub{gap:4px;padding-left:calc(3.5% + 12px)}',
-    Q + ' .cr-tk .sp-tk-main{padding:6px 22px 10px 10px;gap:2px}',
+    Q + ' .cr-tk .sp-tk-main{padding:18px 22px 16px 10px;gap:2px}',   // (el cuerpo del brochazo deja ~15 % arriba y abajo: la gota y la onda)
     Q + ' .cr-tk .sp-k{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px}',
     Q + ' .cr-tk .sp-k .sp-chip{font-size:11px;padding:1px 7px}',
     Q + ' .cr-tk .sp-t{font-size:clamp(16px,3.6vh,30px)}',
@@ -877,6 +883,7 @@
     // saque de firma (Jugador › Insignias): los rótulos se parten en líneas y el gesto, separado de las colas de los bocadillos
     Q + ' .cr-sig-l{margin-bottom:4px}',
     Q + ' .cr-sig-l>.sp-btn.sp-wrap{flex:1 1 calc(33.3% - 12px)}',   // (tres por fila: sola en su fila, la última se estiraba y se comía la letra)
+    Q + ' .cr-sig-l>.sp-btn.sp-wrap{--sp-px:clamp(22px,3.2vh,28px);--sp-py:10px}',   // (texto a la izquierda: más aire para que no toque las ondas de la mancha)
     Q + ' .cr-sig-l>.sp-btn.sp-wrap .sp-s{font-size:12px}',
     Q + ' .cr-sig>label{display:block;margin-top:20px}',
     Q + ' .sp-btn.sp-off>.sp-blob{filter:grayscale(.7) brightness(.8) drop-shadow(var(--sp-sh))}',
@@ -1049,6 +1056,7 @@
     ' ' + Q + ' .card>h3:first-child{margin-top:-20px}',
     ' ' + Q + ' .cr-next{margin:0 0 16px}',
     ' ' + Q + ' .cr-tk{--sp-h:54px;--sp-cs:32px;margin-bottom:8px}',
+    ' ' + Q + ' .cr-tk .sp-tk-main{padding-top:14px;padding-bottom:12px}',
     ' ' + Q + ' .cr-tk .sp-t{font-size:17px}',
     ' ' + Q + ' .cr-tk .sp-s+.sp-s{display:none}',
     ' ' + Q + ' .cr-go{margin-bottom:10px}',
@@ -1448,7 +1456,7 @@
     PQ + ' .cr-mail:active{transform:rotate(-3deg) scale(.92)}',
     PQ + ' .cr-mail .tb-b{position:absolute;top:-7px;right:-9px;min-width:20px;padding:1px 5px;border-radius:7px 9px 7px 8px;background:var(--sp-danger);color:#fff6e4;box-shadow:0 0 0 2px var(--sp-ink);font:700 12px/1.2 var(--sp-ui);font-style:normal;text-align:center;pointer-events:none}',
     // raíl: ítems de 44 (icono 22 + rótulo de 12 en una línea), 6 px entre ellos
-    PQ + ' #crTabs.sp-vtabs .tb-row{gap:var(--ph-gap-min);padding:0}',   // (8 = --ph-gap-min: 5×44 + 4×8 = 252, cabe a 568×320)
+    PQ + ' #crTabs.sp-vtabs .tb-row{gap:var(--ph-gap-min);padding:0}',   // (8 = --ph-gap-min; index.html pone la placa con padding 6px 4px y, a ≤340 de alto, gap 5: 5×44 + 4×5 + 12 = 252, cabe a 568×320)
     PQ + ' #crTabs.sp-vtabs .tab{height:44px;min-height:44px;padding:3px 2px 4px;gap:1px;--sp-tbs:12px}',
     PQ + ' #crTabs.sp-vtabs .tab svg{width:22px;height:22px}',
     PQ + ' #crTabs.sp-vtabs .tab .tb-t{font-size:12px;line-height:1.05}',
@@ -1607,7 +1615,7 @@
     PQ + ' .cf label .cr-q::before{content:"";position:absolute;inset:8px;z-index:-1;border-radius:50%;background:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-cream)}',
     PQ + ' .cf input{min-height:48px;height:48px;font-size:18px}',
     PQ + ' .cf .roles.diffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}',
-    PQ + ' .cf .roles.diffs button{min-height:44px;height:44px;padding:0 6px;font-size:var(--ph-label)}',
+    PQ + ' .cf .roles.diffs button{min-height:44px;height:44px;padding:0 6px;font-size:var(--ph-label);text-align:center}',
     PQ + ' .cf .dh{margin:6px 0 0;font-size:var(--ph-cap);line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}',
     PQ + ' .cf .dh~p.muted,' + PQ + ' .cf .seg~p.muted,' + PQ + ' .cf .roles~p.muted:not(.dh){display:none}',
     PQ + ' .cf .roles:not(.diffs){gap:10px 12px}',
@@ -1831,15 +1839,16 @@
     PQ + ' .cw-cph .cw-bk:is(.kf,:focus-visible){outline:none;background:var(--sp-gold)}' + PQ + ' .cw-cph .cw-bk:is(.kf,:focus-visible) .sp-t{color:var(--sp-ink)}',
     PQ + ' .cw-cph .cw-chr>:is(svg,.cw-crest,.cr-kit){flex:none;width:56px!important;height:56px!important;margin:0!important}',
     PQ + ' .cw-cph .cw-cn{margin:0;font-size:var(--ph-head)!important;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    PQ + ' .cw-cph .cw-ck{margin:2px 0 0;font:700 var(--ph-cap)/1.2 var(--sp-ui);color:var(--sp-gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    PQ + ' .cw-cph .cw-ck{margin:2px 0 0;font:700 var(--ph-cap)/1.2 var(--sp-ui);color:var(--sp-gold);white-space:normal;overflow:visible;text-overflow:clip}',
     PQ + ' .cw-cph .cw-cs{flex:none;margin:0 2px 0 0;text-align:center}',
     PQ + ' .cw-cph .cw-cs>b{display:block;font:400 26px/1 var(--sp-pop);color:var(--sp-gold)}',
     PQ + ' .cw-cph .cw-cs>small{font:700 var(--ph-cap)/1 var(--sp-ui)}',
     PQ + ' .cw-cph .cw-bond{margin:8px 0 4px;padding:7px 10px;border-radius:9px 12px 10px 13px;font:600 13px/1.25 var(--sp-ui);color:var(--sp-cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     PQ + ' .cw-cph .cw-bond.r{background:rgba(224,67,90,.25);box-shadow:inset 4px 0 0 var(--sp-danger,#e0435a)}',
     PQ + ' .cw-cph .cw-bond.g{background:rgba(47,191,113,.22);box-shadow:inset 4px 0 0 #2fbf71}',
-    PQ + ' .cw-cph .cw-chips{margin:6px 0 0!important;white-space:nowrap;overflow-x:auto;scrollbar-width:none}',
-    PQ + ' .cw-cph .cw-nick{margin:4px 0 0;font-size:var(--ph-cap);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    PQ + ' .cw-cph .cw-chips{margin:6px 0 0!important;display:flex;flex-wrap:wrap;gap:4px;white-space:normal;overflow:visible}',
+    PQ + ' .cw-cph .cw-chips>.chip{margin:0}',
+    PQ + ' .cw-cph .cw-nick{margin:4px 0 0;font-size:var(--ph-cap);white-space:normal;overflow:visible;text-overflow:clip}',
     // Club › Selección: franja de 44 (bandera · país · estado · confianza), el partido en grande primero, tabla de filas de 36, el torneo como pie
     PQ + ' .card.nt-strip{padding:2px 10px}',
     PQ + ' .nt-strip .nt-sr{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;white-space:nowrap}',
@@ -2026,7 +2035,7 @@
     PQ + ' .lf-fph>.lf-fb{display:grid;grid-template-columns:minmax(60px,1fr) auto;align-items:center;gap:10px;margin:4px 0 0}',
     PQ + ' .lf-fph>.lf-fb>.bar{height:8px;margin:0}',
     PQ + ' .lf-fph>.lf-fb>small{font:600 var(--ph-cap)/1.2 var(--sp-ui);white-space:nowrap;opacity:.88}',
-    PQ + ' .lf-fph>.lf-fx{margin:4px 0 0;font:600 var(--ph-cap)/1.3 var(--sp-ui);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    PQ + ' .lf-fph>.lf-fx{margin:4px 0 0;font:600 var(--ph-cap)/1.3 var(--sp-ui);opacity:.75;white-space:normal;overflow-wrap:anywhere}',   // (sin elipsis: las sanciones de la temporada solo se ven aquí)
     LV('life-') + ' .lf-item{min-height:54px;padding:5px 0;gap:10px;align-items:center}',
     LV('life-') + ' .lf-item>div{min-width:0}',
     LV('life-') + ' .lf-item>div>b{font-size:var(--ph-row);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -2306,6 +2315,7 @@
       if (hl && !hl.querySelector('.of-st')) {   // (la línea del club: solo las estrellas; liga y sede, a la «i»)
         var stS = hl.querySelector('.stars'); det = '<p>' + hl.innerHTML + '</p>' + det;
         if (stS) { var st2 = stS.cloneNode(true); st2.classList.add('of-st'); hl.innerHTML = ''; hl.appendChild(st2); hl.classList.add('of-hl'); }
+        else { var pm = hl.textContent.match(/Prestigio \d\/5/); if (pm) { hl.innerHTML = '<span class="of-st">' + pm[0] + '</span>'; hl.classList.add('of-hl'); } }   // (stars() ya es texto: «Prestigio N/5»)
       }
       if (bd) {
         var tg = bd.querySelector('.tag'), bad = tg && tg.classList.contains('r');
@@ -2510,7 +2520,7 @@
     head.innerHTML = backBtn() + ptHTML(c, 'me', 44, 'cr-pt', 'Retrato de ' + c.player.name) +
       '<div class="cr-title"><small>' + sp(['Carrera', 'Temporada ' + c.season, esc(L.name)], 'd') + '</small><b>' + sp([esc(c.player.name), esc(shortClub(k))], 's') + '</b></div>' +
       '<span class="cr-hcr sp-crest">' + crest(k, 40, c) + '</span>' + ovrStamp(C().playerOvr(c));
-    // (ronda 2, carrera-marco-v) vertical: una fila [‹][retrato 40][escudo] … [sobre][sello] y debajo el nombre y «T1 · Liga · club corto»
+    // (ronda 2, carrera-marco-v) vertical: una fila [‹][retrato 40][escudo] … [sobre][sello] y debajo el nombre y «Liga, club corto (T1)»
     if (VERT()) head.innerHTML = backBtn() + ptHTML(c, 'me', 40, 'cr-pt', 'Retrato de ' + c.player.name) + '<span class="cr-hcr sp-crest">' + crest(k, 40, c) + '</span>' + ovrStamp(C().playerOvr(c)) +
       '<div class="cr-title"><b>' + esc(c.player.name) + '</b><small>' + esc(L.name) + ', ' + esc(shortClub(k)) + ' (T' + c.season + ')</small></div>';
     // bandeja: lo no leído se marca como leído ANTES de pintar (el contador ya no sigue en la pestaña mientras la miras); el
@@ -2974,7 +2984,7 @@
         })() + '</p>' +
         '<p class="muted">' + sp(['Entreno: ' + esc(C().TRAIN[c.train].name), 'Fatiga ' + (c.fatigue | 0) + (C().fatigueMalus(c) ? ' (−' + C().fatigueMalus(c) + ' en tus atributos)' : ''),
           esc(chemTxt(c, c.mate.chem, C().chemBonus(c)))], 'v') + '</p>' +
-        (CD() ? '<p class="muted">Dificultad: <b>' + esc(dName(dkey(c))) + '</b><button class="lnk" data-tab="honors" data-s="opts" aria-label="Cambiar la dificultad">Cambiar</button></p>' : '') +
+        (CD() ? '<p class="muted cr-dif">Dificultad: <b>' + esc(dName(dkey(c))) + '</b><button class="lnk" data-tab="honors" data-s="opts" aria-label="Cambiar la dificultad">Cambiar</button></p>' : '') +
         '</div></div>' + (side ? '</div>' : '');
       if (!PH()) h += xm;
     } else h += storySide(c);
@@ -3267,12 +3277,12 @@
       return '<div class="card cr-lookp"><div class="cr-lkr">' + (k ? kitSw(k.kit) : '') + '<p class="cr-lkn"><b>' + have + '/' + all.length + '</b>' + (nu ? ', <span class="cr-lknu">' + plural(nu, 'nuevo', 'nuevos') + '</span>' : '') +
         (fit ? ' <small>' + esc(hallC ? 'En pista' : 'En playa') + ': ' + esc(lookName(X, fit.style) || '—') + '</small>' : '') + '</p>' +
         qBtn('Vestuario', 'Con los colores de tu club. Solo estética: no cambia cómo juegas. ' + (mine ? '' : (hallC ? 'Tu jugador lleva su aspecto de siempre hasta que guardes uno en el vestuario. ' : 'Llevas el aspecto de tu n.º 1 de Partido rápido hasta que guardes uno propio en el vestuario. ')) +
-          'Más objetos con la fama, los logros y los premios de la Carrera, o en Fama › Tienda. Lo que ganas vale también en Partido rápido.') +
+          'Más objetos con la fama, los logros y los premios de la Carrera, o en Vida › Tienda. Lo que ganas vale también en Partido rápido.') +
         '<div class="acts"' + (VERT() ? ' data-ph-dock' : '') + '><button class="pri" data-act="look-open"' + (can ? '' : ' disabled') + '>Vestuario ›</button></div></div></div>';   // (vertical: al dock)
     }
     h += '<p class="muted" style="margin:8px 0 0">' + sp(['Tienes ' + have + ' de ' + all.length + ' objetos', nu ? plural(nu, 'novedad sin ver', 'novedades sin ver') : ''], 'v') + '</p>' +
       '<div class="acts"><button class="pri" data-act="look-open"' + (can ? '' : ' disabled') + '>Abrir el vestuario</button></div>' +
-      '<p class="muted">Más objetos con la fama, los logros y los premios de la Carrera, o en Fama › Tienda. Lo que ganas vale también en Partido rápido.</p></div>';
+      '<p class="muted">Más objetos con la fama, los logros y los premios de la Carrera, o en Vida › Tienda. Lo que ganas vale también en Partido rápido.</p></div>';
     return h;
   }
   /** «Abrir el vestuario»: la Carrera se cierra (CareerUI.isOpen() false mientras tanto) y se abre la página del menú con el kit de tu
@@ -3431,7 +3441,7 @@
       var yl = ct.left | 0, st6 = isHall(c) ? ((c.stats.starts | 0) + (c.stats.subIn | 0) + (c.stats.bench | 0) ? ' Esta temporada: ' + (c.stats.starts | 0) + ' de inicio, ' + (c.stats.subIn | 0) + ' desde el banquillo, ' + (c.stats.bench | 0) + ' sin jugar.' : '')
         : ((c.stats.bench | 0) ? ' Esta temporada, ' + plural(c.stats.bench | 0, 'jornada', 'jornadas') + ' en el banquillo.' : '');
       var hint = C().ROLE_HINT ? C().ROLE_HINT[rl] : '';
-      h = '<div class="card cr-ctp"><div class="ph-kv">' + kv('Rol', esc(ct.role || '—')) + kv(yl === 1 ? 'Queda' : 'Quedan', yl === 1 ? 'Esta' : yl + ' temp.') + kv('Sueldo', ct.salary ? eur(ct.salary) + '/mes' : '—') +
+      h = '<div class="card cr-ctp"><div class="ph-kv">' + kv('Rol', esc(ct.role || '—')) + kv(yl === 1 ? 'Queda' : 'Quedan', yl === 1 ? 'Esta temp.' : yl + ' temp.') + kv('Sueldo', ct.salary ? eur(ct.salary) + '/mes' : '—') +
         kv('Ahorros', '<i class="sp-salpi" aria-hidden="true"></i>' + eur(c.money || 0)) + (lo ? kv('Cesión', 'Hasta el final') : kv('Firmado', 'T' + (ct.since || 1) + ', ' + (ct.years | 0) + ' temp.')) + '</div>' +
         '<div class="cr-ctl"><p class="muted cr-ctr">' + (hint ? '<b>' + esc(ct.role || '') + ':</b> ' + esc((C().ROLE_SHORT && C().ROLE_SHORT[rl]) || hint) : 'Sueldo, ahorros y renovación') + '</p>' +
         qBtn('Contrato', (ct.role || '') + ': ' + hint + st6 + ' Cobras el sueldo cada jornada (la mitad del mensual) y lo ahorras: sirve para el fisio (Jugador › Estado).' +
@@ -3444,7 +3454,7 @@
         ? ((c.stats.starts | 0) + (c.stats.subIn | 0) + (c.stats.bench | 0) ? ' Esta temporada: ' + (c.stats.starts | 0) + ' de inicio, ' + (c.stats.subIn | 0) + ' desde el banquillo, ' + (c.stats.bench | 0) + ' sin jugar.' : '')
         : ((c.stats.bench | 0) ? ' Esta temporada, ' + plural(c.stats.bench | 0, 'jornada', 'jornadas') + ' en el banquillo.' : '')) + '</p>' : '') +
       (brk ? '<p class="bench" style="margin:6px 0"><b>Promesa incumplida.</b> Te fichó como titular y te ha sentado: hasta final de temporada puedes irte sin pegas y los clubes se interesan más por ti.</p>' : '') +
-      '<p class="muted">Cobras el sueldo cada jornada (la mitad del mensual) y lo ahorras: sirve para el fisio (Jugador › Entreno).' + (lo ? '' : ' Al acabar la última temporada del contrato, el club te propone renovar (el rol depende de la confianza del entrenador) y eliges la duración.') + '</p></div>';
+      '<p class="muted">Cobras el sueldo cada jornada (la mitad del mensual) y lo ahorras: sirve para el fisio (Jugador › Estado).' + (lo ? '' : ' Al acabar la última temporada del contrato, el club te propone renovar (el rol depende de la confianza del entrenador) y eliges la duración.') + '</p></div>';
     var xtr = xReplace('transfer', c);   // (una extensión —cesiones— puede llevar la tarjeta del traspaso)
     if (xtr && /class="card x-top/.test(xtr)) return xtr + h;   // (con «x-top», antes del Contrato: «Cedido» a la vista en el móvil)
     var xa = PH() && xtr ? xtr.indexOf('<div class="card new x-go') : -1;   // (móvil: la respuesta del club —renovar, no— arriba del todo)
@@ -3625,7 +3635,7 @@
         (role !== c.player.roleKey ? '<p class="muted">Tu puesto (' + esc(posName(c.player.roleKey).toLowerCase()) + ') aún no se puede llevar en el 6 contra 6: juegas de ' + esc(posName(role).toLowerCase()) + '.</p>' : '') +
         '<p class="muted">' + sp(['Entreno: ' + esc(C().TRAIN[c.train].name), 'Fatiga ' + (c.fatigue | 0) + (C().fatigueMalus(c) ? ' (−' + C().fatigueMalus(c) + ' en tus atributos)' : ''),
           esc(chemTxt(c, c.chem, C().chemBonus(c)))], 'v') + '</p>' +
-        (CD() ? '<p class="muted">Dificultad: <b>' + esc(dName(dkey(c))) + '</b><button class="lnk" data-tab="honors" data-s="opts" aria-label="Cambiar la dificultad">Cambiar</button></p>' : '') +
+        (CD() ? '<p class="muted cr-dif">Dificultad: <b>' + esc(dName(dkey(c))) + '</b><button class="lnk" data-tab="honors" data-s="opts" aria-label="Cambiar la dificultad">Cambiar</button></p>' : '') +
         '</div></div>' + (side ? '</div>' : '');
       if (!PH()) h += xm;
     } else h += storySide(c);
@@ -3943,7 +3953,7 @@
       '<div><label>Puntos por set</label><div class="seg" role="group" aria-label="Puntos por set">' + H6.POINTS.map(function (v) {
         return '<button data-act="pts6" data-v="' + v + '" aria-pressed="' + (form.pts6 === v) + '">' + v + '</button>';
       }).join('') + '</div><p class="muted" style="margin:6px 0 0">Al mejor de 3 sets; el tercero, a 15. Con 15 la temporada se juega más rápido.</p></div>' + xCreateRows() + lookRow() +
-      (has ? '<div class="card confirm"><p>Ya tienes una Carrera de pista. Para empezar otra, abandónala antes en Palmarés › Opciones.</p><div class="acts"><button class="pri" data-act="openmode" data-m="hall">Abrir la Carrera de pista</button></div></div>' :
+      (has ? '<div class="card confirm"><p>Ya tienes una Carrera de pista. Para empezar otra, abandónala antes en ' + optsPath() + '.</p><div class="acts"><button class="pri" data-act="openmode" data-m="hall">Abrir la Carrera de pista</button></div></div>' :
         '<div class="acts"><button class="pri" data-act="create">' + createTxt() + '</button></div>') +
       '</div></div>';
     body.innerHTML = h;
@@ -4079,7 +4089,7 @@
     return '<div><label>Dificultad</label><div class="roles diffs" role="group" aria-label="Dificultad">' + DKEYS().map(function (k) {
       return '<button data-act="cdiff" data-d="' + k + '" aria-pressed="' + (form.diff === k) + '">' + esc(D[k].name) + '<small>' + esc(D[k].hint) + '</small></button>';
     }).join('') + '</div><p class="muted dh">' + esc(D[form.diff].name) + ': ' + esc(hn.charAt(0).toLowerCase() + hn.slice(1)) + '.</p>' +
-      '<p class="muted" style="margin:6px 0 0">Puedes cambiarla entre partidos en Palmarés › Opciones.</p></div>';
+      '<p class="muted" style="margin:6px 0 0">Puedes cambiarla entre partidos en ' + optsPath() + '.</p></div>';
   }
   /** Fila «Aspecto» de crear (v1 sin editor: la carrera nueva copia tu n.º 1, VB.CareerLife.initLook). */
   /** Filas de las extensiones en la pantalla de crear (createRow(form, hall, HLP); prólogo juvenil: «Inicio»). */
@@ -4122,7 +4132,7 @@
         return '<button data-act="role" data-r="' + k + '" aria-pressed="' + (form.role === k) + '">' + esc(R[k].name) + '<small>' + esc(R[k].hint) + '</small></button>';
       }).join('') + '</div><div class="card prev-box" style="margin:8px 0 0"><h3>' + sp(['Tus atributos', esc(R[form.role].name)], 'v') + '</h3><div class="prev">' + C().KEYS.map(function (k) { return '<span>' + esc(P && P.LABEL ? P.LABEL[k] : k) + ' <b>' + st[k] + '</b></span>'; }).join('') + '</div></div></div></div>' +
       '<div class="cf-col">' + (CD() ? createDiff() : '') + (PH() ? phRules(B) : '<div><label>Reglas de playa</label><p class="muted" style="margin:0">' + rulesTxt(B) + '</p></div>') + xCreateRows() + lookRow() +
-      (C().has('beach') ? '<div class="card confirm"><p>Ya tienes una Carrera de playa. Para empezar otra, abandónala antes en Palmarés › Opciones.</p><div class="acts"><button class="pri" data-act="openmode" data-m="beach">Abrir la Carrera de playa</button></div></div>' :
+      (C().has('beach') ? '<div class="card confirm"><p>Ya tienes una Carrera de playa. Para empezar otra, abandónala antes en ' + optsPath() + '.</p><div class="acts"><button class="pri" data-act="openmode" data-m="beach">Abrir la Carrera de playa</button></div></div>' :
         '<div class="acts"><button class="pri" data-act="create">' + createTxt() + '</button></div>') +
       '</div></div>';
     body.innerHTML = h;
@@ -4717,7 +4727,7 @@
     // carrera, una frase corta como la de Partido rápido
     var chip = '';
     var hl = isHall(c);
-    if (!c) t = C().lost && C().lost() ? 'Guardado dañado: crea otro jugador' : 'De Regional para arriba, en playa o en pista';   // (móvil: una línea)
+    if (!c) t = C().lost && C().lost() ? 'Guardado dañado: crea otro jugador' : 'Desde Regional, en playa o en pista';   // (móvil: una línea)
     else if (xTake(c) && xFn(xTake(c), 'hero')) { var xq = xTry(xTake(c), 'hero', [c], {}) || {}; chip = xq.chip || ''; t = xq.line || xq.title || ''; }
     else if (lockPeek()) { chip = 'Partido a medias'; t = lockPeek().sub; }
     else if (c.phase === 'pick') { chip = plural((c.offers || []).length, 'oferta', 'ofertas'); t = 'Elige club'; }
@@ -4801,6 +4811,11 @@
     PW + ' .cr-dock>.sp-patch .sp-t{font-size:clamp(17px,5.2vw,22px);line-height:1.08}',
     PW + ' .cr-dock>.sp-btn:not(.sp-patch) .sp-t{font-size:clamp(14px,4vw,17px);line-height:1.1}',
     PW + ' .cr-dock>.sp-btn:not(.sp-patch) small{display:block;font-size:12px!important}',
+    // con 3 botones (de baja: jornada / Ver baja / partido ½ XP) el parche no cabe en 2 líneas: secundarios más estrechos, título en 1 línea
+    PW + ' .cr-dock:has(>:nth-child(3))>.sp-btn:not(.sp-patch){flex:1 1 0;--sp-px:6px}',
+    PW + ' .cr-dock:has(>:nth-child(3))>.sp-patch{flex:2.2 1 0}',
+    PW + ' .cr-dock:has(>:nth-child(3))>.sp-patch .sp-t{white-space:nowrap;font-size:clamp(14px,4.2vw,18px);line-height:1}',
+    PW + ' .cr-dock:has(>:nth-child(3))>.sp-patch .sp-s{font-size:12px;line-height:1.05}',
     PW + ' .cr-dock>.sp-btn:not(.sp-patch) .sp-blob .sp-f>path+path,' + PW + ' .cr-dock>.sp-btn:not(.sp-patch) .sp-blob .sp-f circle{display:none}',
     // barra de los 5 apartados abajo (los de horizontal: Partido, Jugador, Club, Liga, Vida), icono 24 + rótulo 12, la activa con la mancha
     PW + ' .cr-tabs.pv-tbar{grid-area:tb;position:relative;display:block;min-height:0;margin:0;padding:4px 4px var(--pv-gb);overflow:visible;background:var(--sp-ink);box-shadow:0 -2px 0 rgba(255,244,220,.12),0 -10px 18px -8px rgba(0,0,0,.55);z-index:3}',
@@ -5131,7 +5146,7 @@
       CF + ' .cf-col>div:has(>.diffs){order:3;grid-row:auto}',
       CF + ' .cf .roles.diffs{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}',
       CF + ' .cf label:has(>.cr-q){margin-bottom:20px}',
-      CF + ' .cf .roles.diffs button{height:44px;min-height:44px;padding:0 2px;font-size:14px;white-space:nowrap}',
+      CF + ' .cf .roles.diffs button{height:44px;min-height:44px;padding:0 6px;font-size:14px;white-space:nowrap;text-align:center}',
       CF + ' .cf .roles.diffs button small{display:none}',
       CF + ' .cf .dh{margin:8px 0 0;font-size:var(--pv-cap);line-height:1.35;display:block}',
       CF + ' .cf-col>div:has(>.cf-cc){order:4}',

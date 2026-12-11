@@ -923,6 +923,8 @@
   function afterMatch(c, sum, f) {
     if (!sum) return;
     var w = ensure(c), T = c.career || {};
+    // «Antes del debut» ya no toca si se juega sin haberla visto: a la bandeja, y «Primera victoria/derrota» queda delante
+    if (Array.isArray(w.mentor.q)) w.mentor.q = w.mentor.q.filter(function (q) { if (q && q.id === 'debut') { inbox(c, q); return false; } return true; });
     if (!sum.bench && sum.sets) addH2h(w, sum.rival, sum.sets, sum.season);
     try { rivAfter(c, w, sum, f); } catch (e) { try { console.error('CareerWorld riv', e); } catch (e2) { } }
     try { refAfter(c, w, sum, f); } catch (e) { try { console.error('CareerWorld arb', e); } catch (e2) { } }

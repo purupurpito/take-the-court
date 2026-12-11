@@ -190,6 +190,16 @@
     stamp.classList.toggle('sp-dot', un > 0);
     stamp.setAttribute('aria-label', 'Reto del día' + (dd && dd.mapName ? ' en ' + dd.mapName : '') + ', ' + (m ? 'hoy ' + MED[m].toLowerCase() : 'sin jugar'));
   }
+  /** Billete de la Carrera (.sp-tk) y #menu.has-cont-mj (esconde el logotipo en el móvil). También lo llama ui.js syncHero en cuanto enseña
+   *  u oculta #btnCont (VB.MenuJugador.hero), para que no haya un rato (hasta el siguiente tick de 1,2 s) con el billete vacío y el logotipo
+   *  empujando la portada fuera de la pantalla a 568x320. */
+  function hero(live) {
+    if (live === undefined) { var c0 = career(); live = c0 && c0.player ? c0 : null; }
+    if (live) ticket(live);
+    var hc = !!(bCont && !bCont.hidden); if (menu.classList.contains('has-cont-mj') !== hc) menu.classList.toggle('has-cont-mj', hc);
+  }
+  VB.MenuJugador = VB.MenuJugador || {};
+  VB.MenuJugador.hero = function () { try { hero(); } catch (e) { try { console.error('[VB][ERROR] menu-jugador hero: ' + (e && e.message || e)); } catch (e2) { } } };
   function sync(force) {
     if (!VB.ctx || VB.ctx.state !== 'menu') return;
     var c = career(), live = c && c.player ? c : null, a = prog();
@@ -197,8 +207,7 @@
     if (live) { num = live.player.num | 0; lvl = (live.player.lvl | 0) || 1; }
     S.sync();   // colores de la equipación (Ajustes o el club de la Carrera) en :root
     stampSync();
-    if (live) ticket(live);
-    var hc = !!(bCont && !bCont.hidden); if (menu.classList.contains('has-cont-mj') !== hc) menu.classList.toggle('has-cont-mj', hc);
+    hero(live);
     var hb = bLook ? Math.round(bLook.getBoundingClientRect().height) : 0;
     var sig = [S.kit(), num, lvl, live ? 1 : 0, hb].join('|');
     if (!force && sig === lastSig && headKey) return;

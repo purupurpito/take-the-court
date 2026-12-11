@@ -419,6 +419,19 @@
     return { k: 'renew', role: ROLE_LV()[rl + 1], salary: Math.round(s / 50) * 50, years: clampI(Math.max(2, left + 1), 2, 3), seg: seg(c) };
   }
   function lastSeason(c, y) { return (c.phase === 'off' ? c.season + 1 : c.season) + y - 1; }
+  /** Transferible en verano: las ofertas de fin de temporada ya salieron (endOffers), así que el agente vuelve a sondear con el
+   *  interés de transferible y añade las de clubes nuevos (sin quitar ni repetir las que ya tenías; sin invitaciones a prueba,
+   *  que son una por ventana). Solo con la ventana de verano abierta (no retenida por una cesión). */
+  function relist(c) {
+    if (!c.listed || !endOpen(c)) return;
+    var cur = c.offers = c.offers || [], have = {}, add = [];
+    cur.forEach(function (o) { if (o) have[o.club] = 1; });
+    try { add = (K(c)._genOffers(c, false) || []).filter(function (o) { return o && !o.trial && !have[o.club]; }); } catch (e) { add = []; }
+    if (add.length) {
+      c.offers = cur.filter(function (o) { return o && !o.trial; }).concat(add, cur.filter(function (o) { return o && o.trial; }));   // (la prueba, la última)
+      msg(c, 'offer', 'Más ofertas', 'Al saberse que quieres salir, tu agente tiene ' + plural(add.length, 'oferta nueva', 'ofertas nuevas') + '. Míralas en Club › Ofertas.');
+    } else msg(c, 'offer', 'Sin ofertas nuevas', 'Tu agente ha avisado a los clubes, pero de momento ninguno más se ha interesado.');
+  }
   /** Pedir el traspaso: 'renew' | 'yes' | 'loan' | 'no' | '' (no se puede). */
   function askOn(c) {
     var l = ensure(c); if (askWhy(c)) return '';
@@ -432,6 +445,7 @@
     if (l.mood >= NUM.WARN || c.broken === c.season || (c.contract.left | 0) <= 1 || c.coach < 30) {
       c.listed = true; c.coach = clampI(c.coach + NUM.ASK_COACH_YES, 0, 100); l.mood = clampI(l.mood + NUM.LIST_MOOD, 0, 100);
       msg(c, 'coach', 'Traspaso: de acuerdo', 'No quiero a nadie a disgusto. Te ponemos en la lista: escucharemos ofertas.');
+      relist(c);
       return 'yes';
     }
     var na = nextAt(c);
@@ -459,13 +473,15 @@
     }
     if (q.k === 'renew' && a === 'leave') {
       c.listed = true; c.coach = clampI(c.coach + NUM.LISTED, 0, 100); l.mood = clampI(l.mood + NUM.LIST_MOOD, 0, 100); l.ask = null;
-      msg(c, 'coach', 'Has pedido el traspaso', 'Entiendo que quieras irte, pero no me gusta. Tu agente ya avisa a los clubes: llegarán más ofertas' + (off ? '.' : ' (a mitad de temporada basta con una nota media más baja).'));
+      msg(c, 'coach', 'Has pedido el traspaso', 'Entiendo que quieras irte, pero no me gusta. Tu agente ya avisa a los clubes' + (off ? '.' : ': llegarán más ofertas (a mitad de temporada basta con una nota media más baja).'));
+      relist(c);
       return 'ok';
     }
     if (a === 'insist' && (q.k === 'no' || q.k === 'loan')) {
       c.listed = true; c.coach = clampI(c.coach + NUM.INSIST, 0, 100); l.mood = clampI(l.mood + NUM.LIST_MOOD, 0, 100);
       l.ask = null; if (q.k === 'loan') { l.want = null; if (l.optBy === 'club') { l.opts = []; l.optAt = ''; } }
       msg(c, 'coach', 'Te has plantado', 'Has insistido. El club te pone en la lista, pero el vestuario lo ha notado.');
+      relist(c);
       return 'ok';
     }
     if (a === 'ok' && q.k === 'no') {
@@ -554,7 +570,7 @@
       meter(l.mood, 'Malestar', mv.col) + '<p class="muted">' + H.sp(['Malestar ' + l.mood + ' de 100', '<span class="tag ' + mv.tag + '">' + H.esc(mv.name) + '</span>'], 'v') + '</p>';
     var acts = c.listed ? btn('transfer', 'Retirar la petición', { on: 0 }) : btn('ln-ask', 'Pedir el traspaso', { cls: 'warn', off: !!aw });
     acts += btn('ln-loan', 'Pedir una cesión', { off: !!lw });
-    if (c.listed) h += '<p>Estás en la lista de transferibles: llegan más ofertas.</p>';
+    if (c.listed) h += '<p>Estás en la lista de transferibles' + (c.phase === 'off' ? '.' : ': llegan más ofertas.') + '</p>';
     h += '<div class="acts">' + acts + '</div>';
     var lc = function (t) { return t.charAt(0).toLowerCase() + t.slice(1); };
     var why = [!c.listed && aw && !/Contesta/.test(aw) ? 'Traspaso: ' + lc(aw) : '', lw && !/Contesta/.test(lw) ? 'Cesión: ' + lc(lw) : ''].filter(Boolean);

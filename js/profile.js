@@ -133,7 +133,7 @@
     out.px = n0(o.px, 1e9);
     ['ven', 'ach', 'hit', 'sen'].forEach(function (f) {
       var s = isObj(o[f]) ? o[f] : {}, r = {};
-      Object.keys(s).forEach(function (k) { if (okKey(k) && (f !== 'hit' || HIT_BY[k]) && s[k]) r[k] = dayOf(s[k]) || 1; });
+      Object.keys(s).forEach(function (k) { if (okKey(k) && (f !== 'hit' || HIT_BY[k]) && (f !== 'ven' || !venGen(k)) && s[k]) r[k] = dayOf(s[k]) || 1; });
       out[f] = sorted(r);
     });
     var bd = isObj(o.bd) ? o.bd : {}, rb = {};
@@ -247,7 +247,11 @@
     if (!R || typeof R.profileXP !== 'function') return 0;
     try { return n0(R.profileXP(), 1e8); } catch (e) { return 0; }
   }
-  function venAll() { return VB.VENUES && typeof VB.VENUES === 'object' ? Object.keys(VB.VENUES).length : 6; }
+  /* Sedes generadas (Carrera, partido rápido al azar): id 'g-...' o gen:true; van y vienen de VB.VENUES, no cuentan. */
+  function venGen(id) { var d = VB.VENUES && VB.VENUES[id]; return String(id).indexOf('g-') === 0 || !!(d && d.gen); }
+  function venFixed(id) { return okKey(id) && !venGen(id) && (!VB.VENUES || !!VB.VENUES[id]); }
+  function venKeys(s) { return Object.keys(s.ven).filter(function (k) { return !venGen(k); }); }
+  function venAll() { return VB.VENUES && typeof VB.VENUES === 'object' ? Object.keys(VB.VENUES).filter(function (k) { return !venGen(k); }).length : 6; }
   function bdTotal() { return VB.Badges && VB.Badges.LIST ? VB.Badges.LIST.length : 12; }
   function achInfo() {
     var CL = VB.CareerLife;
@@ -309,7 +313,7 @@
     var x = 0, g = gymData();
     GYM_IDS.forEach(function (id) { for (var m = 1; m <= Math.min(3, g[id].m); m++) x += GYM_XP[m - 1]; });
     Object.keys(s.bd).forEach(function (k) { for (var l = 1; l <= s.bd[k]; l++) x += BD_XP[l - 1]; });
-    x += ACH_XP * Object.keys(s.ach).length + VEN_XP * Object.keys(s.ven).length;
+    x += ACH_XP * Object.keys(s.ach).length + VEN_XP * venKeys(s).length;
     Object.keys(s.car).forEach(function (k) { x += TIT_XP * s.car[k].tit; });
     Object.keys(s.hit).forEach(function (k) { x += HIT_BY[k] ? HIT_BY[k].xp : 0; });
     return x + retosXP();
@@ -330,7 +334,7 @@
   function stats(s) {
     s = s || state();
     return { m: s.base.m + sumDev(s, 'm'), w: s.base.w + sumDev(s, 'w'), m2: sumDev(s, 'm2'), m6: sumDev(s, 'm6'), mc: sumDev(s, 'mc'),
-      gy: sumDev(s, 'gy'), ven: Object.keys(s.ven).length, venAll: venAll() };
+      gy: sumDev(s, 'gy'), ven: venKeys(s).length, venAll: venAll() };
   }
 
   // ---------------------------------------------------------------- premios por nivel (alternativa {lvl} de VB.Look, T9)
@@ -440,7 +444,7 @@
     d.xp += gain; d.m++; if (win) d.w++;
     if (o.mode === '6v6') d.m6++; else if (o.mode === 'career') d.mc++; else d.m2++;
     var ven = typeof o.venue === 'string' ? o.venue : '';
-    if (okKey(ven) && !s.ven[ven]) { s.ven[ven] = today(); s.ven = sorted(s.ven); }
+    if (venFixed(ven) && !s.ven[ven]) { s.ven[ven] = today(); s.ven = sorted(s.ven); }
     stamp++;
     var r = check();
     stashHitos(r);
@@ -523,6 +527,7 @@
   function venTab(s) {
     var VV = VB.VENUES && typeof VB.VENUES === 'object' ? VB.VENUES : {}, items = [];
     Object.keys(VV).forEach(function (id) {
+      if (venGen(id)) return;
       var aid = 'ven:' + id, have = !!s.ven[id], nm = VV[id] && VV[id].name || id;
       items.push({ aid: aid, name: nm, icon: IC.ven, have: have, tier: 0, t: have ? msOf(s.ven[id]) : 0, src: '', how: 'Juega un partido en ' + nm, isNew: have && !s.seen[aid] });
     });

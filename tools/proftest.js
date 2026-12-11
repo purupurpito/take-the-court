@@ -74,6 +74,17 @@ console.log('2) noteMatch');
   const g = P.noteGym('serve');
   ok('noteGym suma gy (hito «modos» cuando hay de todo)', P.stats().gy === 1 && (g.hitos.indexOf('modos') >= 0 || !!JSON.parse(st.getItem('make-the-cut.profile')).hit.modos));
 }
+{ // sedes generadas (Carrera / partido rápido al azar: id 'g-...', gen:true) no cuentan ni se guardan; perfiles viejos se limpian
+  const T = Date.now() - 864e5;
+  const old = { v: 1, base: { xp: 0, m: 0, w: 0 }, dev: {}, px: 0, ven: { palau: T, 'g-es-x-h': T, 'g-r-7-b': T }, ach: {}, hit: {}, bd: {}, car: {}, ann: 1, pin: [], pt: 0, seen: {} };
+  const st = fakeStorage({ 'make-the-cut.profile': J(old) });
+  const VB = load(st), P = VB.Profile;
+  ['g-es-val-h', 'g-r-123-b', 'g-fr-par-h'].forEach(id => { VB.VENUES[id] = { name: 'Gen ' + id, gen: true }; });
+  ['g-es-val-h', 'g-r-123-b', 'g-fr-par-h', 'palau'].forEach(v => P.noteMatch({ mode: 'career', win: true, setsWon: 2, diff: 'normal', venue: v }));
+  const s = P.stats(), sed = P.album().tabs.find(t => t.id === 'sedes');
+  const o = JSON.parse(st.getItem('make-the-cut.profile'));
+  ok('sedes generadas: ni cuentan, ni salen en el álbum, ni se guardan (y se limpian las viejas)', s.ven === 1 && s.venAll === 6 && sed.items.length === 6 && J(Object.keys(o.ven)) === '["palau"]', J(s) + ' ' + J(Object.keys(o.ven)));
+}
 
 // ------------------------------------------------------------------ 3) dos dispositivos y 500 casos
 console.log('3) Dos dispositivos y fusión');

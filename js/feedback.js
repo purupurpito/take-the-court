@@ -2,7 +2,7 @@
  * Sugerencias y avisos de fallos de los jugadores (1.22.1, 23-nov-2026; Ferran: «crea un boton de sugerencias y otro de bugs, que
  * guarde el feedback de los usuarios para poder resolverlo cuando toque»). Diseño y decisiones en notes/feedback.md.
  *
- *  - Dónde: Ajustes › Info («Sugerir una mejora» / «Avisar de un bug», desde la portada y desde la pausa) y una fila de dos manchas
+ *  - Dónde: Ajustes › Info («Sugerir una mejora» / «Avisar de un fallo», desde la portada y desde la pausa) y una fila de dos manchas
  *    pequeñas en la pausa del partido (#btnPSug / #btnPBug). ui.js abre el panel 'fb' (#pnFb, sistema SPLAT) y llama a mount().
  *  - Formulario: tipo (Idea o Fallo, preseleccionado por el botón), texto (5-2000 caracteres) y, en los bugs, «¿Dónde pasó?»
  *    opcional (Partido, Carrera, Online, Menús, Otro). Enviar / Cancelar. Teclado, mando y táctil como el resto de paneles: todo
@@ -151,7 +151,7 @@
   // ------------------------------------------------------------------ validación
   function norm(t) { return String(t == null ? '' : t).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim(); }
   function validate(o) {
-    if (!o || KINDS.indexOf(o.kind) < 0) return 'Elige si es una sugerencia o un bug.';
+    if (!o || KINDS.indexOf(o.kind) < 0) return 'Elige si es una idea o un fallo.';
     var t = norm(o.text);
     if (t.length < MIN) return 'Escribe un poco más (al menos ' + MIN + ' letras).';
     if (t.length > MAX) return 'Es demasiado largo: como mucho ' + MAX + ' caracteres.';
@@ -359,7 +359,7 @@
     mount: mount, submit: submit, flush: flush, validate: validate, canSend: canSend, context: context, ctxLine: ctxLine, viewerUrl: viewerUrl,
     queue: queue, errors: function () { return errs.slice(); },
     /** Título del panel según el tipo elegido ahora mismo. */
-    title: function () { return M && M.kind === 'bug' ? 'Avisar de un bug' : 'Tu sugerencia'; },
+    title: function () { return M && M.kind === 'bug' ? 'Avisar de un fallo' : 'Tu sugerencia'; },
     kind: function () { return M ? M.kind : ''; },
     // pruebas (tools/feedbacktest.js)
     _setFetch: function (f) { F = f || null; }, _env: env, _ctxJson: ctxJson, _clean: clean, _pushErr: pushErr, _newId: newId,

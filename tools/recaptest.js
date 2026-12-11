@@ -218,6 +218,22 @@ for (const k in cases) {
   ok(H(cases[k], 777) === H(cases[k], 777), 'regla ' + k + ': determinista con la misma semilla');
   checkTexts(vs, 'titular ' + k);
 }
+// partido a un solo set: sin «en el primer set» (ni {o} sin rellenar)
+{
+  const one = { sets: [1, 0], setScores: [[15, 12]], to: 15, pl: pl0 };
+  const oneCases = {
+    comeback: [{ k: 'comeback', team: 1, n: 5, setNo: 1 }], streak: [{ k: 'streak', team: 0, n: 7, setNo: 1 }],
+    rally: [{ k: 'rally', team: 0, n: 16, setNo: 1 }], spSave: [{ k: 'spSave', team: 0, n: 3, setNo: 1, who: { num: 1, team: 0 }, won: true }]
+  };
+  for (const k in oneCases) {
+    const vs = twoSeeds(Object.assign({}, one, { moments: oneCases[k] }));
+    ok(vs.length === 2 && vs.every(v => v && !/primer set|\{o\}|  |\bset,|el set set/.test(v)), 'un solo set, ' + k + ': ' + JSON.stringify(vs));
+    checkTexts(vs, 'titular un set ' + k);
+  }
+  ok(twoSeeds(Object.assign({}, one, { moments: oneCases.spSave })).some(v => /se lleva el set!$/.test(v)), 'un solo set, spSave: «se lleva el set!»');
+  ok(twoSeeds(Object.assign({}, one, { moments: oneCases.rally })).some(v => /^Jugada de 16 toques, y se la lleva tu pareja$/.test(v)), 'un solo set, rally: coma bien puesta');
+  ok(twoSeeds(Object.assign({}, dull, { moments: [{ k: 'comeback', team: 0, n: 6, setNo: 2 }] })).some(v => /en el segundo set$/.test(v)), 'tres sets: sigue «en el segundo set»');
+}
 // orden de la tabla: spSave gana a todo lo demás; cierre gana a remontada; aces gana a racha
 const mix = Object.assign({}, cases.comebackSet, { close: cases.closeAce.close, moments: cases.streak.moments.concat(cases.spSave.moments), pl: cases.aces.pl });
 ok(/salva 3 puntos de set/.test(H(mix)), 'orden: puntos de set salvados primero (' + H(mix) + ')');

@@ -580,7 +580,7 @@
     var sum = VB.Career && VB.Career.watchDone ? VB.Career.watchDone(res, mode) : null;
     if (!sum) return { title: 'Partido visto', html: '<p>No se ha podido apuntar la jornada.</p>' };
     var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
-    return { title: sum.win ? 'Victoria' : 'Derrota', kicker: [sum.label || 'Jornada', 'Lo has visto desde la grada'],
+    return { title: sum.win ? 'Victoria' : 'Derrota', kicker: String(sum.label || 'Jornada').split(' · ').concat(['Lo has visto desde la grada']),
       html: '<p><b>' + (sum.sets ? sum.sets[0] + '-' + sum.sets[1] : '') + '</b> contra ' + esc(sum.rivalName || 'el rival') + '.</p>' +
         '<p>Por verlo entero: <b>+' + (sum.xp | 0) + ' de experiencia</b>' + (sum.lvlUp ? ' y subes de nivel' : '') + '.</p>' };
   }

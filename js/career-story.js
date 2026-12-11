@@ -287,7 +287,7 @@
       var L = VB.CareerLife;
       if (L && L.applyEff) out = out.concat(L.applyEff(c, core));
       else {   // (sin career-life: lo mínimo, sin fama, dinero ni entreno)
-        if (core.coach) { c.coach = clamp((c.coach | 0) + core.coach, 0, 100); out.push('Entrenador ' + sgn(core.coach)); }
+        if (core.coach) { c.coach = clamp((c.coach | 0) + core.coach, 0, 100); try { var Kf = K(c); if (Kf && Kf._coachFloor) Kf._coachFloor(c); } catch (er) { } out.push('Entrenador ' + sgn(core.coach)); }
         if (core.chem && c.mate) { c.mate.chem = clamp((c.mate.chem | 0) + core.chem, 0, 100); out.push('Química ' + sgn(core.chem)); }
         else if (core.chem && isH(c)) { c.chem = clamp((c.chem | 0) + core.chem, 0, 100); out.push('Química del equipo ' + sgn(core.chem)); }
         if (core.fatigue) { c.fatigue = clamp((c.fatigue | 0) + core.fatigue, 0, 100); out.push('Fatiga ' + sgn(core.fatigue)); }

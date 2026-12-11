@@ -1553,13 +1553,19 @@
     // punto anulado por challenge (sim, endReview): en el MISMO paso vuelve a pitar el punto ('point') y luego 'challengeResult' con
     // overturned (como en ui.js, onEvents/untally). Antes de ese 'point', las estadísticas y la nota en directo vuelven a como
     // estaban antes del punto anulado (con su set y su partido: VB.Rating.undo).
-    var ovr = false;
-    for (var oi = 0; oi < evs.length; oi++) if (evs[oi] && evs[oi].type === 'challengeResult' && evs[oi].overturned) ovr = true;
+    // El lote puede juntar muchos pasos (main.js ffRun, «Saltar» del banquillo): solo se deshace antes del 'point' que se vuelve a
+    // pitar, el último 'point' anterior a cada challengeResult anulado.
+    var uix = {}, lp = -1;
+    for (var oi = 0; oi < evs.length; oi++) {
+      var oe = evs[oi]; if (!oe) continue;
+      if (oe.type === 'point') lp = oi;
+      else if (oe.type === 'challengeResult' && oe.overturned && lp >= 0) { uix[lp] = true; lp = -1; }
+    }
     for (var i = 0; i < evs.length; i++) {
       var e = evs[i]; if (!e) continue;
       if (e.type === 'newMatch') { var ka = M && M.g === g ? M.amb : null; M = newM(g); if (ka) M.amb = ka; continue; }
       if (!M || M.g !== g) M = newM(g);
-      if (ovr && e.type === 'point') { ovr = false; unpoint(M); }
+      if (uix[i]) unpoint(M);
       // punto de castigo (tarjeta roja, Sim.penalty): ni estadísticas, ni jugada en la nota, ni consigna; la nota y el ambiente lo ven
       if (e.type === 'point' && e.penalty) { if (M.rt) VB.Rating.feed(M.rt, e, who); if (M.amb) VB.Ambiente.feed(M.amb, e, g); continue; }
       var s;
@@ -2111,7 +2117,7 @@
     c.pendingQ = nextQs(c, moves);
     c.phase = 'off';
     if (!extAny('holdOffers', [c])) endOffers(c);   // una extensión (cesión en curso…) puede retrasarlas: luego llama a _endOffers(c)
-    life(c, 'season');
+    life(c, 'season'); coachFloor(c);   // (un efecto de fin de temporada no baja la confianza del suelo del rol)
     c.trophies.forEach(function (t) { if (t && t.season === c.season && !t.d) t.d = sd.d; });   // premios de career-life: su sello
     extCall('postSeason', [c]);
   }
@@ -2274,13 +2280,14 @@
     c = c || load(); if (!c || lockOf(c)) return null;   // (partido a medias con candado: nada avanza)
     var f = myFixture(c), n = f && next(c); if (!n || !n.bench) return null;
     var xb = n.out || null;   // baja de una extensión (lesión…): sin promesa incumplida ni mensaje del entrenador
-    var r = rng(hash(c.seed, 'bench-m', c.season, f.week)), me = myClub(c);
+    var r = rng(hash(c.seed, 'bench-m', c.season, f.kind === 'league' ? f.week : f.kind + f.round)), me = myClub(c);   // (copa: sin week, la ronda)
     var alt = (c.squad || []).slice().sort(function (a, b) { return ovrOf(b.st) - ovrOf(a.st); })[0];
     var oa = 0.5 * mateOvr(c) + 0.5 * (alt ? ovrOf(alt.st) : clubOvr(me)) + FORM_SIM * mateFormCap(c, me, c.mate.form | 0);
     var q = quickSim(oa + (r() - 0.5) * 4, n.ovrSim + (r() - 0.5) * 4, r, PTS);
     var wr = watchRes(w); if (wr) q = wr;
     var win = q.sets[0] > q.sets[1];
     var wx = wr ? addXP(c.player, Math.round((40 + 22 * WATCH_NOTA + (win ? 40 : 0)) * league(me.lvl).xp * 0.5 * cd(c).xp * XP_K)) : null;
+    if (wx) c.player.matches = Math.max(0, (c.player.matches | 0) - 1);   // (addXP cuenta un partido: visto desde la grada no lo es)
     var rl = roleIdx(c), why = xb ? xb.why : benchWhy(c), first = !(c.stats.bench | 0);
     c.benchWk = wkKey(c);
     // dificultad: la jornada sin ti también cuenta en su nivel (la media del rival y el entreno dependen de él; antes de finishRound)
@@ -2335,7 +2342,7 @@
   function requestTransfer(on) {
     var c = load(); if (!c || c.phase === 'pick' || !!on === !!c.listed) return false;
     c.listed = !!on;
-    if (on) { c.coach = clamp(c.coach - LISTED_COACH, 0, 100); msg(c, 'coach', 'Has pedido el traspaso', 'Entiendo que quieras jugar más arriba, pero no me gusta. Tu agente ya avisa a los clubes: llegarán más ofertas (a mitad de temporada basta con una nota media de 6,5).'); }
+    if (on) { c.coach = clamp(c.coach - LISTED_COACH, 0, 100); coachFloor(c); msg(c, 'coach', 'Has pedido el traspaso', 'Entiendo que quieras jugar más arriba, pero no me gusta. Tu agente ya avisa a los clubes: llegarán más ofertas (a mitad de temporada basta con una nota media de 6,5).'); }
     else { c.coach = clamp(c.coach + 3, 0, 100); msg(c, 'coach', 'Sigues con nosotros', 'Me alegra que retires la petición de traspaso. A trabajar.'); }
     save(c); return true;
   }
@@ -3483,7 +3490,7 @@
     c.pendingMoves = moves; c.pendingOvr = nextOvrs6(c, moves);
     c.phase = 'off';
     if (!extAny('holdOffers', [c])) endOffers6(c);   // (como en la playa: una extensión puede retrasarlas)
-    life(c, 'season');   // premios, títulos a fama, objetivo del patrocinador y logros
+    life(c, 'season'); coachFloor(c);   // premios, títulos a fama, objetivo del patrocinador y logros (y el suelo del rol)
     c.trophies.forEach(function (t) { if (t && t.season === c.season && !t.d) t.d = sd.d; });   // premios de career-life: su sello
     extCall('postSeason', [c]);
   }
@@ -3775,11 +3782,12 @@
   function benchNext6(c, w) {   // (w.res: como benchNext, el partido visto entero)
     c = c || load6(); if (!c || lockOf(c)) return null;
     var f = myFixture6(c), n = f && next6(c); if (!n || !n.bench) return null;
-    var r = rng(hash(c.seed, 'bench6', c.season, f.week)), me = myClub(c);
+    var r = rng(hash(c.seed, 'bench6', c.season, f.kind === 'league' ? f.week : 'ko' + f.ko + '-' + f.round)), me = myClub(c);   // (eliminatorias: sin week, la ronda)
     var q = quickSim(me.ovr - 1 + (r() - 0.5) * 4, n.ovrSim + (r() - 0.5) * 4, r, c.points);
     var wr = watchRes(w); if (wr) q = wr;
     var win = q.sets[0] > q.sets[1];
     var wx = wr ? addXP(c.player, Math.round((40 + 22 * WATCH_NOTA + (win ? 40 : 0)) * xpMul6(lg6(c, me.lid)) * 0.5 * cd(c).xp * XP_K6)) : null;
+    if (wx) c.player.matches = Math.max(0, (c.player.matches | 0) - 1);   // (addXP cuenta un partido: visto desde la grada no lo es)
     var why = whyText6(c), all = q.setScores.reduce(function (s, x) { return s + x[0] + x[1]; }, 0);
     c.benchWk = wkKey6(c); pay(c);
     if (!c.dUse || typeof c.dUse !== 'object') c.dUse = dZeros();
@@ -3892,7 +3900,7 @@
   var requestTransfer6 = withC6(function (c, on) {
     if (c.phase === 'pick' || !!on === !!c.listed) return false;
     c.listed = !!on;
-    if (on) { c.coach = clamp(c.coach - LISTED_COACH, 0, 100); msg(c, 'coach', 'Has pedido el traspaso', 'Entiendo que quieras jugar más arriba, pero no me gusta. Tu agente ya avisa a los clubes, también a los de fuera: llegarán más ofertas (a mitad de temporada basta con una nota media de 6,5).'); }
+    if (on) { c.coach = clamp(c.coach - LISTED_COACH, 0, 100); coachFloor(c); msg(c, 'coach', 'Has pedido el traspaso', 'Entiendo que quieras jugar más arriba, pero no me gusta. Tu agente ya avisa a los clubes, también a los de fuera: llegarán más ofertas (a mitad de temporada basta con una nota media de 6,5).'); }
     else { c.coach = clamp(c.coach + 3, 0, 100); msg(c, 'coach', 'Sigues con nosotros', 'Me alegra que retires la petición de traspaso. A trabajar.'); }
     return true;
   });
@@ -4260,7 +4268,7 @@
     SOFT: SOFT, softFor: softFor, diffLabel: diffLabel, MATE_CAP: MATE_CAP, mateFormCap: mateFormCap, BENCH: BENCH, PROMOTE_AT: PROMOTE_AT, ROLE_FLOOR: ROLE_FLOOR, ROLE_HINT: ROLE_HINT, ROLE_SHORT: ROLE_SHORT,
     BROKEN_BONUS: BROKEN_BONUS, PAY_WEEK: PAY_WEEK, PHYSIO_FAT: PHYSIO_FAT, benchNext: benchNext, benchWhy: benchWhy, BENCH_REST: BENCH_REST, physio: physio, physioCost: physioCost, roleIdx: roleIdx, _beachTrophies: beachTrophies,
     // vida de la Carrera (career-life.js)
-    _msg: msg, _addXP: addXP, _wkKey: wkKey, XP_K: XP_K,
+    _msg: msg, _coachFloor: coachFloor, _addXP: addXP, _wkKey: wkKey, XP_K: XP_K,
     // jefes de la Carrera (career-life.js bossSt)
     _genSt: genSt,
     // dificultad de la Carrera (12-nov-2026)

@@ -92,7 +92,7 @@
     if (!sp || !sp.id) return '';
     var id = sp.id, kind = sp.kind === 'beach' ? 'beach' : 'hall', L = GEN[kind];
     if (VB.VENUES[id] && !VB.VENUES[id].gen) return id;   // (un id generado nunca pisa una sede a mano)
-    if (!VB.VENUES[id]) VB.VENUES[id] = { kind: kind, name: sp.name, short: sp.short, pad: sp.pad, tier: sp.tier, help: sp.help, sand: sp.sand || undefined,
+    if (!VB.VENUES[id]) VB.VENUES[id] = { kind: kind, name: sp.name, short: sp.short, pad: sp.pad, tier: sp.tier, help: String(sp.help || '').split(' · ').join(', '), city: sp.city, sand: sp.sand || undefined,
       lights: sp.lights || undefined, night: !!sp.night, gen: true };
     if (!ready[id] && VB.Arena && VB.Arena.registerMap && canGen(kind)) {
       var def = null;

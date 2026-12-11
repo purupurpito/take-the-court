@@ -44,6 +44,7 @@ for (const mode of ['beach', 'hall']) {
   ok(end && /\+\d+ de experiencia/.test(end.html) && end.title === 'Victoria', 'la hoja final dice la experiencia');
   ok(after.last && after.last.watch === true && after.last.xp > 0, 'la jornada apunta la experiencia (' + (after.last && after.last.xp) + ')');
   ok(after.player.xp + after.player.lvl * 1e6 > xp0, 'el jugador gana experiencia');
+  ok((after.player.matches | 0) === (before.player.matches | 0), 'visto desde la grada no cuenta como partido jugado (' + (before.player.matches | 0) + ' → ' + (after.player.matches | 0) + ')');
   ok(JSON.stringify(after.last.sets) === JSON.stringify(res.sets), 'con el resultado visto');
   ok(JSON.stringify([after.week, after.phase, (after.notes || []).length, after.stats.bench | 0]) !== wk0, 'la jornada avanza');
   // «Ver la jornada» sigue sin experiencia y sin tocar el tope

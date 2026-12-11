@@ -3151,7 +3151,25 @@
   function snapOf(g) {
     return { score: g.score.slice(), sets: g.sets.slice(), setNo: g.setNo, serving: g.serving, serverIdx: g.serverIdx.slice(),
       setScores: g.setScores.map(function (s) { return s.slice(); }), streakTeam: g.streakTeam, streakN: g.streakN, courtSwap3: g.courtSwap3,
-      pendingSet: g.pendingSet, setPoint: g.setPoint, matchPoint: g.matchPoint, challenges: g.challenges.slice(), lastPoint: g.lastPoint };
+      pendingSet: g.pendingSet, setPoint: g.setPoint, matchPoint: g.matchPoint, challenges: g.challenges.slice(), lastPoint: g.lastPoint,
+      // 6v6: rotación previa al punto (ids por zona 1-6, datos planos para copyGame y la vista); endReview la usa si el punto cerró el set
+      rot: g.rot ? [g.rot[0].map(function (q) { return q.id; }), g.rot[1].map(function (q) { return q.id; })] : null };
+  }
+  /** endReview (6v6): deshace la rotación del punto anulado. Mismo set: solo el giro del side-out (wOld recuperó el saque), así un cambio
+   *  hecho dentro de la ventana del challenge se conserva. Si el punto cerró el set y ya corrió nextSet (resetRot / subsNewSet), vuelve la
+   *  rotación de la instantánea; con banquillo, el que ya no está en pista se cambia por el que entró en la alineación del set nuevo. */
+  function snapRot(g, s, wOld, setNo0) {
+    if (!g.rot) return;
+    if (s.setNo === setNo0) { if (wOld !== s.serving) g.rot[wOld].unshift(g.rot[wOld].pop()); refreshZones(g); return; }
+    if (!s.rot) return;
+    for (var t = 0; t < 2; t++) {
+      var R = g.rot[t], pool = g.roster ? g.roster[t] : R, cur = R.slice(), nw = [], left, z, i;
+      for (z = 0; z < s.rot[t].length; z++) { var q = null; for (i = 0; i < pool.length; i++) if (pool[i].id === s.rot[t][z]) { q = pool[i]; break; } nw.push(q && cur.indexOf(q) >= 0 ? q : null); }
+      left = cur.filter(function (p) { return nw.indexOf(p) < 0; });
+      for (z = 0; z < nw.length; z++) if (!nw[z]) nw[z] = left.shift();
+      for (z = 0; z < R.length; z++) R[z] = nw[z];
+    }
+    refreshZones(g);
   }
   /** Challenges que le quedaban a team en el set de la llamada c (si ya empezó el set siguiente, los de la instantánea). */
   function chalLeft(g, c, team) {
@@ -3181,6 +3199,7 @@
       g.score = s.score; g.sets = s.sets; g.setNo = s.setNo; g.serving = s.serving; g.serverIdx = s.serverIdx; g.setScores = s.setScores;
       g.streakTeam = s.streakTeam; g.streakN = s.streakN; g.courtSwap3 = s.courtSwap3; g.pendingSet = s.pendingSet;
       g.setPoint = s.setPoint; g.matchPoint = s.matchPoint; g.challenges = s.challenges; g.lastPoint = s.lastPoint;
+      snapRot(g, s, wOld, setNo0);   // 6v6: la rotación de antes del punto (point la vuelve a girar abajo si toca side-out)
       if (g.stats) { // el punto anulado no cuenta: ni el marcador ni su motivo, peloteo, cómo, saque/remate/bloqueo, falta o maestría
         g.stats.points--; g.stats.won[wOld]--;
         var su = g.stats._undo; g.stats._undo = null;

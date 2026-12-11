@@ -55,10 +55,13 @@ const KEYS = { ArrowLeft: ['ArrowLeft', 37], ArrowUp: ['ArrowUp', 38], KeyJ: ['j
     for (let i = 0; i < 40 && !(await g("g.mode==='serve'&&g.serveAuth&&g.server===g.ctrl&&g.server.team===0&&g.serveState==='ready'")); i++) await sleep(150);
     await tap('KeyJ', 40);
     const t0 = Date.now();
+    const tLeft = () => g("g.mode!=='serve'||g.serveState!=='toss'?-9:VB.Sim.hitWindow(g,g.server).t/Math.max(0.05,VB.ctx.timeScale)");
     while (Date.now() - t0 < 2500) {
-      const t = await g("g.mode!=='serve'||g.serveState!=='toss'?-9:VB.Sim.hitWindow(g,g.server).t/Math.max(0.05,VB.ctx.timeScale)");
+      let t = await tLeft();
       if (t === -9 || t == null) break;
-      if (how && how.during) await how.during();
+      // (during puede tardar: flechas 160 ms y una captura; el tiempo que queda se vuelve a medir DESPUÉS, si no el clic llegaba
+      // tarde con el t de antes: saque flojo o sin golpe, y 1d salía null)
+      if (how && how.during) { await how.during(); t = await tLeft(); if (t === -9 || t == null) break; }
       if (t > 0.25) { await sleep(60); continue; }
       await sleep(Math.max(0, t * 1000 - 25));
       if (how && how.key) await tap('KeyJ', 40); else await mclick(pt.x, pt.y, 'left', 40);
@@ -90,15 +93,21 @@ const KEYS = { ArrowLeft: ['ArrowLeft', 37], ArrowUp: ['ArrowUp', 38], KeyJ: ['j
     const L1 = await lastHit();
     check('1d el clic saca y el balón va adonde apunta el cursor (bote previsto cerca del punto: dispersión del timing)', ok1 && !!L1 && d2(L1.pl, L1.aim) < 2.2 && d2(L1.a3, L1.aim) < 0.2, L1 && { bote: L1.pl.map(v => +v.toFixed(2)), cursor: L1.aim, diana: L1.a3 });
     // ---------------- 2. fuera del lienzo / encima del HUD ----------------
-    await move(P1.x, P1.y); await sleep(150);
+    // («el último punto» es el último PÍXEL del cursor sobre la pista, input.js PTR; main.js lo proyecta con la cámara viva, así que tras
+    // el saque, con la cámara ya en otra jugada, el suelo bajo ese píxel es otro: se compara el píxel guardado, no el simAim del paso 1)
+    const P2 = { x: Math.round(P1.x), y: Math.round(P1.y) };
+    const ptr = () => E('(function(){var p=VB.Input._debug().ptr;return {cx:p.cx,cy:p.cy,valid:p.valid,aimOn:p.aimOn,aim:!!VB.ctx.simAim};})()');
+    const kept = p => !!p && p.valid && p.aimOn && p.aim && p.cx === P2.x && p.cy === P2.y;
+    await move(P2.x, P2.y); await sleep(150);
+    const pa = await ptr();
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: W + 40, y: H / 2, buttons: 0 }); await sleep(150);
-    const sb = await E('VB.ctx.simAim && [VB.ctx.simAim[0], VB.ctx.simAim[1]]');
-    check('2a cursor fuera de la ventana: se queda el último punto', !!sb && Math.hypot(sb[0] - sa[0], sb[1] - sa[1]) < 0.2, { simAim: sb });
+    const pb = await ptr();
+    check('2a cursor fuera de la ventana: se queda el último punto', kept(pa) && kept(pb), { antes: pa, fuera: pb });
     const hb = await E("(function(){var b=document.querySelector('#btnHudPause,#hudPause,[data-hud=pause],#btnPause');if(!b||b.hidden)return null;var r=b.getBoundingClientRect();return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null;})()");
     if (hb) {
       await move(hb.x, hb.y); await sleep(150);
-      const sc = await E('VB.ctx.simAim && [VB.ctx.simAim[0], VB.ctx.simAim[1]]');
-      check('2b encima del botón de pausa no apunta (se queda el último punto)', !!sc && Math.hypot(sc[0] - sa[0], sc[1] - sa[1]) < 0.2, { simAim: sc });
+      const pc = await ptr();
+      check('2b encima del botón de pausa no apunta (se queda el último punto)', kept(pc), { pausa: pc });
     } else console.log('  (sin botón de pausa a la vista: 2b sin comprobar)');
     // ---------------- 3. remate en el aire hacia el cursor ----------------
     // jugada propia preparada a mano (la colocación del compañero) con la entrada real: Espacio salta, el cursor apunta, clic remata
